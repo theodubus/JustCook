@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0001-questions-de-depart.md, dont l'empreinte suit.
+reponse = "reponses"
+texte = ""
+par = "Théo"
+date = "2026-10-31"
+canal = "conversation"
+citation = "1. Défaut\n2. Défaut\n3. Défaut\n4. Défaut\n5. Défaut\n6. Pour la question 6 : le cadrage est un artifact Claude, exporté en Markdown, et l'export a perdu ce qui y était intégré (la roadmap, le schéma d'architecture). L'original : https://claude.ai/artifact/7hzyYWkv3qMUG7sb84DFYx#a63555a8-6c5b. Lis-le, et archive à côté du cadrage ce que l'export avait perdu.\n7. Défaut"
+empreinte = "sha256:a7834191da4e0da75fc1e8d14e2fac82b53b59c91e3c6f30471fbaa2cc6d208e"

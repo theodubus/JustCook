@@ -151,3 +151,15 @@ Parade du cadrage contre un périmètre qui gonfle. Les phases n'ont pas de
 date ; l'inventaire vient en premier, car toutes les autres briques en
 dépendent (section « Roadmap »). Le détail des six phases était un contenu
 intégré, perdu à l'export du document archivé.
+
+## F-0019 — Méthode : la roadmap enchaîne cinq phases puis un « plus tard », séparés par cinq portes d'usage réel
+
+> statut : supposé · source : fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.contenus-integres.md#roadmap--6-phases-5-portes-dusage-réel
+
+Le schéma de la roadmap, retrouvé dans l'original du cadrage (J-2026-10-31-E),
+complète F-0018. Phase 0, fondations : prototypes, choix du framework,
+modèle de données, CI, banc d'essai IA. Phase 1, inventaire sans friction.
+Phase 2, repas du soir. Phase 3, semaine et courses. Phase 4, partage et
+publication (serveur, foyer, iOS, dépôt public, licence). Plus tard, régimes
+et nutrition. Les cinq portes, une après chaque phase, se franchissent sur un
+critère d'usage réel ; leur texte exact est dans l'archive.
