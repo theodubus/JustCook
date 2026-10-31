@@ -1,0 +1,16 @@
+<!-- socle: couche=backlog zone=publique -->
+# B-0006 — Décider l'hébergement
+
+> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@b93c1450
+
+Une des cinq décisions qui conditionnent la phase 0
+(fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#décisions-à-prendre).
+
+- Options : local-first seul, serveur auto-hébergé seul, cloud managé.
+- Recommandation du cadrage : local-first, avec un serveur auto-hébergé
+  optionnel ; le cloud managé est écarté (F-0008,
+  fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#architecture-et-hébergement).
+- Comment trancher : validé si l'app reste utile sans serveur.
+
+Décision coûteuse à défaire : elle se conclut par une demande à l'humain.
+Le serveur domestique et son GPU sont une question ouverte (B-0010).

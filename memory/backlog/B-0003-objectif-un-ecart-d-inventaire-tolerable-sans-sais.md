@@ -1,0 +1,13 @@
+<!-- socle: couche=backlog zone=publique -->
+# B-0003 — Objectif : un écart d'inventaire tolérable sans saisie systématique
+
+> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@b891fe12 · après : B-0011
+
+Objectif F-0004, tiré du cadrage (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#vision-objectifs-et-principes). Le
+cadrage en fait le risque principal (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#risques-et-parades).
+
+Les parades prévues : un niveau de confiance par lot, qui baisse avec le
+temps et remonte à chaque confirmation ; au plus 1 à 2 questions de
+réconciliation par jour ; la consommation estimée des produits récurrents ;
+la mesure de l'écart lors d'un contrôle mensuel. Le seuil « tolérable »
+n'est pas chiffré : il se fixe dans les spécifications (B-0011).
