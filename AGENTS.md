@@ -15,9 +15,21 @@ Où est quoi :
   `memory/decisions/`, le travail à faire et ses jalons sous
   `memory/backlog/`.
 - `memory/archives/` : le cadrage d'origine et ses schémas.
+- `src/` : les outils Python du dépôt (ADR-0013), sans dépendance hors de
+  la bibliothèque standard ; `src/cas_essai` vérifie la forme des cas
+  d'essai du domaine (`docs/specs/cas-d-essai.md`). Leurs tests sont sous
+  `tests/`, leurs réglages dans `pyproject.toml`.
 
-Aucun code encore : le langage et les commandes viendront avec le squelette
-de l'app, une fois le framework mobile choisi ; cette section les dira.
+Commandes :
+
+- `python3 -m pytest -q --ignore=mutants` : tous les tests, dont la forme
+  de tous les cas d'essai de docs/specs.
+- `PYTHONPATH=src python3 -m cas_essai docs/specs` : la forme des cas
+  seule, un défaut par ligne.
+
+L'app n'a pas encore de code : son langage et ses commandes viendront avec
+son squelette, une fois le framework mobile choisi ; cette section les
+dira.
 
 <!-- socle:debut — section posée par l'installeur, régénérée à chaque mise à jour -->
 

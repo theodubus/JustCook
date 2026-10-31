@@ -1,3 +1,7 @@
 # Trace locale des hooks du socle (voir AGENTS.md)
 /.socle/trace/
 __pycache__/
+
+# Dossier de travail et résultats de mutmut (balayage de mutation)
+/mutants/
+/mutmut-results.txt

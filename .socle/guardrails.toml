@@ -53,6 +53,10 @@ paths = [".socle/git-hooks/*", ".github/workflows/*.yml", ".claude/settings.json
 # code = ["src/parser/**"]
 # docs = ["docs/parser.md"]
 
+[[docmap]]
+code = ["src/cas_essai/**"]
+docs = ["docs/specs/cas-d-essai.md"]
+
 # Valeurs citées dans la doc, liées à leur source. Dans la doc :
 # <!-- valeur:nom -->42<!-- /valeur -->
 # [[values]]
@@ -85,3 +89,4 @@ spec_paths = ["memory/decisions/**"]
 # hebdomadaire l'imprime, à recopier) ;
 # un plafond non nul écrit sans sa raison de mesure assouplit le cliquet.
 # "src/lib.rs" = { max = 0 }
+"src/cas_essai/verificateur.py" = { max = 0 }

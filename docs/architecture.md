@@ -121,10 +121,13 @@ par D-0017.
 ## Le dépôt
 
 Aujourd'hui : docs (spécification, architecture, spécifications par
-fonction), memory (la mémoire du socle et ses décisions), .socle (le
-socle). Viendront l'app, le banc d'essai et, s'il est retenu, le serveur ;
-leur disposition se fixe avec le squelette de l'app, une fois le framework
-choisi ([ADR-0001](../memory/decisions/ADR-0001-ou-vit-la-documentation-du-projet.md)).
+fonction et cas d'essai du domaine), memory (la mémoire du socle et ses
+décisions), .socle (le socle), et les outils Python du dépôt sous src, avec
+leurs tests sous tests : le vérificateur des cas, puis le banc d'essai
+([ADR-0013](../memory/decisions/ADR-0013-les-outils-python-du-depot-vivent-sous-src-leurs-t.md)).
+Viendront l'app et, s'il est retenu, le serveur ; leur disposition se fixe
+avec le squelette de l'app, une fois le framework choisi
+([ADR-0001](../memory/decisions/ADR-0001-ou-vit-la-documentation-du-projet.md)).
 
 La qualité tient à quatre gardes : les cas d'essai du domaine, rejoués par
 chaque implémentation ; le banc d'essai de l'IA ; une CI verte exigée avant

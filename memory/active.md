@@ -5,11 +5,11 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La phase 0, jalon B-0023, sur la branche `ccr-35b701f9-ryyris`, partie de
-`ccr-25ca98f8-5demnw` (commit 4d5aac2), celle de la pull request 2 vers
-main, ouverte et non fusionnée. B-0013 est clos : la spécification du
-modèle de données est approuvée par D-0017 (J-2026-10-31-Q). Prêts :
-B-0014, le format des cas d'essai, et B-0016, le banc d'essai.
+La phase 0, jalon B-0023. Une branche par lot (J-2026-10-31-R) :
+B-0013 sur `ccr-35b701f9-ryyris` (pull request 3, empilée sur la 2) ;
+B-0014, le format des cas et son vérificateur, fait sur
+`ccr-35b701f9-ryyris-b0014` (J-2026-10-31-S). Prêts ensuite : B-0016, le
+banc d'essai, et B-0015, les règles et leurs cas.
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -33,10 +33,11 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 
 ## Prochaines étapes
 
-- B-0014 : le format JSON des cas d'essai d'ADR-0003 et son vérificateur
-  Python, sur le modèle de docs/specs/modele-de-donnees.md.
 - B-0016 : les schémas des tâches d'IA, le format du corpus, le lanceur
-  Python et ses tests.
+  Python et ses tests, sous src/banc_ia (ADR-0013).
+- B-0015 : une spécification par règle (stock, conversions, DLC,
+  confiance) avec ses cas au format de docs/specs/cas-d-essai.md, soumise à
+  Théo par une demande.
 - Quand B-0016 est fait, B-0010 devient prêt : reposer à Théo les questions
   du cadrage (D-0007 à D-0012).
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
