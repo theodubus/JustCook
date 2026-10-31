@@ -1,6 +1,23 @@
 # JustCook
 
-À compléter : ce que fait le projet, sa structure, ses commandes.
+Un assistant de cuisine open source, Android d'abord : il connaît le stock,
+propose en quelques secondes un repas faisable selon l'envie et le temps,
+et organise les courses pour que rien ne se perde. L'inventaire tolère
+l'imprécision plutôt qu'il n'exige une saisie exacte ; l'IA, locale par
+défaut, ne fait que percevoir et créer.
+
+Où est quoi :
+
+- `docs/specification.md` : ce que fait l'app, phase par phase, et ses
+  mesures ; `docs/architecture.md` : ses briques et ses choix ;
+  `docs/specs/` : une spécification par fonction, approuvée avant son code.
+- `memory/` : la mémoire du socle ; les décisions d'architecture sont sous
+  `memory/decisions/`, le travail à faire et ses jalons sous
+  `memory/backlog/`.
+- `memory/archives/` : le cadrage d'origine et ses schémas.
+
+Aucun code encore : le langage et les commandes viendront avec le squelette
+de l'app, une fois le framework mobile choisi ; cette section les dira.
 
 <!-- socle:debut — section posée par l'installeur, régénérée à chaque mise à jour -->
 

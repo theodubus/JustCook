@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0012 — Faire couvrir par un contrôle les valeurs attendues des cas d'essai en données
 
-> statut : ouvert · origine : D-0005@8aa37097 · lu : backlog@db6b9328, ADR-0003@08664c8d
+> statut : ouvert · origine : D-0005@8aa37097 · après : B-0014 · lu : backlog@db6b9328, ADR-0003@08664c8d, B-0014@eaa46cc8
 
 ADR-0003 écrit les cas d'essai du domaine en fichiers JSON, rejoués par
 chaque implémentation. Le contrôle du socle qui protège les valeurs

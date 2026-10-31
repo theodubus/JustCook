@@ -1,0 +1,14 @@
+<!-- socle: couche=backlog zone=publique -->
+# B-0034 — Livrer la saisie par photo de ticket et les correspondances apprises
+
+> statut : ouvert · origine : B-0011 · après : B-0031, B-0030 · lu : backlog@4eb72722, B-0011@1d2f2202, B-0030@618ed4ac, B-0031@9bec4c33
+
+Le canal le plus rentable du cadrage, mesuré sur le banc d'essai.
+
+## Critères d'acceptation
+
+- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- le score de chaque fournisseur sur le corpus est publié dans la spécification
+- un deuxième ticket de la même enseigne résout sans IA les libellés déjà appris
+- le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
+- la CI est verte et la PR relue

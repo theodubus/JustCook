@@ -46,18 +46,18 @@ consigne ma réponse. » ; « Ne pousse rien sur main. »
 
 ## Prochaines étapes
 
-- Fait : D-0001 (J-2026-10-31-D), schémas du cadrage archivés
-  (J-2026-10-31-E), spécification approuvée par D-0002 (J-2026-10-31-G),
-  D-0003 répondue : dix ADR acceptées (J-2026-10-31-H).
-- En attente de Théo : D-0004, les vingt fichiers protégés de la mise à
-  jour du socle ; D-0005, ADR-0002 et ADR-0003 réexpliquées.
-- La mise à jour attend dans un stash local (« mise-a-jour-socle-en-attente-
-  de-D-0004 ») : les contrôles de fin de tour refusent des fichiers protégés
-  changés sans validation. Si le conteneur l'a perdu, la refaire : clone
-  neuf de la branche main de theodubus/memory dans /tmp/socle, puis
-  l'installeur ; les empreintes doivent redonner celles de D-0004.
-- Après D-0004 validée : sortir le stash, commiter la mise à jour,
-  `verify --fast`, pousser, ouvrir la pull request vers main sans la
-  fusionner.
-- Après D-0005 : une demande par question ouverte, le backlog en jalons,
-  l'ordre des jalons soumis par une demande.
+- Fait : D-0001 à D-0006 répondues ; spécification (D-0002), architecture
+  et ses douze ADR acceptées (D-0003, D-0005, D-0006) ; socle mis à jour
+  (D-0004) ; pull request 2 ouverte vers main, non fusionnée ; backlog
+  planifié en jalons (J-2026-10-31-L).
+- En attente de Théo : D-0016, l'ordre des jalons ; D-0007 à D-0015, les
+  questions ouvertes et les décisions d'hébergement, de langage du serveur
+  et de licence.
+- À la réponse à D-0016 : clore B-0011, puis la phase 0 commence par la
+  spécification du modèle de données (B-0013) et le banc d'essai (B-0016).
+- À chaque réponse : la consigner mot pour mot, clore le sujet qu'elle
+  tranche. Un changement de statut d'un sujet cité casse les citations des
+  sujets nouveaux de la branche : les recalculer (`socle show`, puis citer
+  l'empreinte actuelle).
+- Si la pull request 2 est fusionnée avant la suite : repartir de main
+  sur la même branche.

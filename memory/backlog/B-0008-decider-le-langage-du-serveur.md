@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0008 — Décider le langage du serveur
 
-> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@156089a4 · après : B-0006
+> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@156089a4 · après : B-0005, B-0006 · pour : humain
 
 Une des cinq décisions qui conditionnent la phase 0
 (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#décisions-à-prendre).
@@ -12,3 +12,6 @@ Une des cinq décisions qui conditionnent la phase 0
 
 Ne se pose que si l'hébergement retient un serveur (B-0006). Décision
 coûteuse à défaire : elle se conclut par une demande à l'humain.
+
+Posée à Théo le 2026-10-31 : D-0014. Sa recommandation lie le langage du
+serveur au framework retenu, d'où l'attente de B-0005.
