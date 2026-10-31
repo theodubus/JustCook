@@ -1,0 +1,158 @@
+# Architecture de JustCook
+
+Comment l'app tient la [spécification](specification.md), approuvée par
+D-0002 : ses briques, son modèle de données, ses deux parcours principaux,
+et les choix qui restent ouverts. Chaque choix fait a sa décision (ADR),
+sous memory/decisions ; chaque choix ouvert a son sujet au backlog, et se
+tranche par une demande.
+
+Point de départ : le
+[schéma cible du cadrage](../memory/archives/806c4323-Cadrage___Assistant_cuisine_1.contenus-integres.md#architecture-cible--téléphone-serveur-optionnel-services-externes).
+Il nomme Flutter, SQLite et FastAPI : ce sont des recommandations, pas encore
+des décisions.
+
+## Vue d'ensemble
+
+L'app fonctionne seule sur le téléphone ; le serveur, optionnel, ajoute le
+partage en foyer, l'IA lourde et l'interface web.
+
+```mermaid
+flowchart TB
+    subgraph tel["Téléphone · Android d'abord, iOS ensuite"]
+        app["Application : écrans, parcours, validation en un geste"]
+        dom["Domaine : code pur et testé"]
+        sto[("Stockage local : journal de mouvements et entités")]
+        ia["Fournisseur d'IA : niveau embarqué"]
+        con["Connecteurs"]
+        app --> dom
+        app --> sto
+        app --> ia
+        app --> con
+    end
+    subgraph srv["Serveur auto-hébergé, optionnel"]
+        api["API, synchronisation, sauvegardes chiffrées"]
+        ias["IA serveur, par Ollama"]
+        web["Interface web : semaine, recettes"]
+        cos["Connecteurs : Bring!, import de recettes"]
+    end
+    subgraph ext["Services externes"]
+        off["Open Food Facts"]
+        byok["Fournisseur cloud, clé de l'utilisateur"]
+        tiers["Bring! et sites de recettes"]
+    end
+    sto <-->|"synchronisation du journal, foyer"| api
+    ia -.->|"tâches lourdes"| ias
+    ia -.->|"si une clé est mise"| byok
+    con -->|"sans serveur"| off
+    con -->|"sans serveur"| tiers
+    cos --> tiers
+```
+
+Le domaine ne dépend de rien : l'application lui passe des valeurs et
+l'heure, et range ses résultats. Sans serveur, les connecteurs du téléphone
+parlent directement aux services externes.
+
+## Les briques
+
+| Brique | Rôle | Décisions |
+| --- | --- | --- |
+| Application | Écrans et parcours ; toute saisie finit sur l'écran de validation ; textes par catalogue | [ADR-0011](../memory/decisions/ADR-0011-aucun-texte-en-dur-interface-unites-et-noms-d-alim.md) |
+| Domaine | Stock depuis le journal, conversions, péremption, confiance, score des recettes, plan et courses ; l'heure en paramètre | [ADR-0002](../memory/decisions/ADR-0002-le-domaine-metier-est-du-code-pur-isole-et-teste-a.md), [ADR-0003](../memory/decisions/ADR-0003-les-cas-d-essai-du-domaine-s-ecrivent-en-donnees-h.md) |
+| Stockage local | Le journal en ajout seul, les autres entités datées, tout identifié par UUID | [ADR-0004](../memory/decisions/ADR-0004-le-stock-est-la-somme-d-un-journal-de-mouvements-e.md) |
+| Fournisseur d'IA | Une interface par tâche, un schéma JSON par sortie, trois niveaux interchangeables, les correspondances apprises d'abord | [ADR-0007](../memory/decisions/ADR-0007-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md) |
+| Connecteurs | Open Food Facts, Bring!, recettes en ligne, fournisseur cloud : chacun optionnel, l'app continue sans | [ADR-0009](../memory/decisions/ADR-0009-les-services-externes-sont-des-connecteurs-optionn.md) |
+| Coffre et réglages | Les clés dans le coffre de la plateforme, la liste des services sortants | [ADR-0010](../memory/decisions/ADR-0010-les-donnees-restent-sur-l-appareil-aucune-telemetr.md) |
+| Serveur optionnel | Synchronisation et foyer, sauvegardes, IA serveur, interface web, connecteurs | B-0006, B-0007, B-0008 |
+| Banc d'essai | Le corpus annoté et son lanceur Python, hors de l'app | [ADR-0008](../memory/decisions/ADR-0008-un-banc-d-essai-de-l-ia-versionne-dans-le-depot-ju.md) |
+
+## Le modèle de données
+
+Le stock est la somme d'un journal de mouvements ; l'aliment est séparé du
+produit ; chaque lot porte une confiance
+([ADR-0004](../memory/decisions/ADR-0004-le-stock-est-la-somme-d-un-journal-de-mouvements-e.md),
+[ADR-0005](../memory/decisions/ADR-0005-l-aliment-canonique-est-separe-du-produit-et-une-q.md),
+[ADR-0006](../memory/decisions/ADR-0006-chaque-lot-porte-une-confiance-qui-baisse-avec-le.md)).
+
+| Entité | Ce qu'elle relie | Dès la phase |
+| --- | --- | --- |
+| Aliment | La notion canonique, ses noms par langue, sa conservation, ses conversions, ses étiquettes de régime et allergènes | 0 |
+| Produit | Un article du commerce, rattaché à un aliment | 0 |
+| Lot | Ce qui est physiquement là : aliment, emplacement, DLC, ouverture, dernière confirmation | 0 |
+| Mouvement | Une entrée immuable du journal d'un lot, avec sa source et son auteur | 0 |
+| Correspondance | Un libellé de ticket appris, par enseigne, vers un aliment | 1 |
+| Recette et ingrédient | Une recette, ses portions et ses étapes ; chaque ingrédient vise un aliment | 2 |
+| Plan de repas | Un repas prévu : date, recette, portions, statut | 3 |
+| Article de courses | Un besoin d'achat, avec sa raison et son état côté Bring! | 3 |
+| Foyer et membre | Le partage, les goûts, le nombre de couverts | 4 |
+
+Toutes portent un UUID et une date de modification dès leur création, pour
+que la synchronisation de la phase 4 n'exige aucune migration de fond. Le
+détail des champs va dans la spécification du modèle de données, sous
+[docs/specs](specs/README.md).
+
+## Deux parcours
+
+**Une saisie, par exemple un ticket**
+
+1. L'utilisateur photographie le ticket.
+2. Les libellés déjà appris pour cette enseigne se résolvent sans IA.
+3. Le reste part à la tâche « ticket », au niveau d'IA choisi pour elle.
+4. La sortie est rejetée si elle ne respecte pas son schéma JSON.
+5. L'écran de validation montre les lignes ; un geste les confirme, la voix
+   les corrige.
+6. Chaque ligne devient un mouvement « ajout » ; le domaine recalcule le
+   stock, la DLC estimée et la confiance ; la correction apprise est gardée.
+
+**Le repas du soir**
+
+1. L'utilisateur dit son envie, son temps, sa faim, le nombre de couverts.
+2. La tâche « requête du soir » en tire des critères, affichés et
+   modifiables.
+3. Le domaine classe les recettes des trois sources selon le stock, sa
+   confiance et la péremption ; une recette générée passe d'abord les règles
+   de sécurité alimentaire.
+4. L'app rend deux ou trois propositions.
+5. « J'ai fait cette recette » écrit un mouvement « consommation » par
+   ingrédient, que l'utilisateur ajuste.
+
+## Le dépôt
+
+Aujourd'hui : docs (spécification, architecture, spécifications par
+fonction), memory (la mémoire du socle et ses décisions), .socle (le
+socle). Viendront l'app, le banc d'essai et, s'il est retenu, le serveur ;
+leur disposition se fixe avec le squelette de l'app, une fois le framework
+choisi ([ADR-0001](../memory/decisions/ADR-0001-ou-vit-la-documentation-du-projet.md)).
+
+La qualité tient à quatre gardes : les cas d'essai du domaine, rejoués par
+chaque implémentation ; le banc d'essai de l'IA ; une CI verte exigée avant
+toute fusion ; la revue de chaque PR.
+
+## Les choix encore ouverts
+
+Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
+
+| Choix | Recommandation du cadrage | Comment il se tranche | Sujet |
+| --- | --- | --- | --- |
+| Framework mobile | Flutter | deux prototypes de trois jours, Flutter et Kotlin avec Compose Multiplatform ([ADR-0012](../memory/decisions/ADR-0012-le-framework-mobile-se-departage-par-deux-prototyp.md)), puis une demande avec les mesures | B-0005 |
+| Modèle d'IA embarqué | Gemma 4 E2B ou E4B, par LiteRT-LM | mesuré dans les mêmes prototypes, sur le téléphone de référence | B-0005 |
+| Hébergement | l'app seule, plus un serveur auto-hébergé optionnel ; pas de cloud managé | une demande ; le critère : l'app reste utile sans serveur | B-0006 |
+| Synchronisation | maison, par union des journaux | un prototype à deux appareils, puis une demande | B-0007 |
+| Langage du serveur | Python, avec FastAPI | une demande, si un serveur est retenu | B-0008 |
+| Licence | AGPL v3 pour garder ouverts les forks hébergés, MIT pour l'adoption | une demande, avant la publication | B-0009 |
+
+## Les décisions
+
+| ADR | Décision |
+| --- | --- |
+| [ADR-0001](../memory/decisions/ADR-0001-ou-vit-la-documentation-du-projet.md) | Où vit la documentation du projet |
+| [ADR-0002](../memory/decisions/ADR-0002-le-domaine-metier-est-du-code-pur-isole-et-teste-a.md) | Le domaine métier est du code pur, isolé et testé avant toute interface |
+| [ADR-0003](../memory/decisions/ADR-0003-les-cas-d-essai-du-domaine-s-ecrivent-en-donnees-h.md) | Les cas d'essai du domaine s'écrivent en données, hors de tout langage |
+| [ADR-0004](../memory/decisions/ADR-0004-le-stock-est-la-somme-d-un-journal-de-mouvements-e.md) | Le stock est la somme d'un journal de mouvements en ajout seul, chaque entité identifiée par un UUID |
+| [ADR-0005](../memory/decisions/ADR-0005-l-aliment-canonique-est-separe-du-produit-et-une-q.md) | L'aliment canonique est séparé du produit, et une quantité est précise ou un niveau |
+| [ADR-0006](../memory/decisions/ADR-0006-chaque-lot-porte-une-confiance-qui-baisse-avec-le.md) | Chaque lot porte une confiance, qui baisse avec le temps et remonte à chaque confirmation |
+| [ADR-0007](../memory/decisions/ADR-0007-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md) | L'IA passe par une couche fournisseur à trois niveaux, et chaque sortie est un JSON strict validé par l'utilisateur |
+| [ADR-0008](../memory/decisions/ADR-0008-un-banc-d-essai-de-l-ia-versionne-dans-le-depot-ju.md) | Un banc d'essai de l'IA, versionné dans le dépôt, juge chaque fournisseur et chaque changement de prompt |
+| [ADR-0009](../memory/decisions/ADR-0009-les-services-externes-sont-des-connecteurs-optionn.md) | Les services externes sont des connecteurs optionnels, et l'app reste entière sans eux |
+| [ADR-0010](../memory/decisions/ADR-0010-les-donnees-restent-sur-l-appareil-aucune-telemetr.md) | Les données restent sur l'appareil : aucune télémétrie, et les clés de l'utilisateur chiffrées sur l'appareil |
+| [ADR-0011](../memory/decisions/ADR-0011-aucun-texte-en-dur-interface-unites-et-noms-d-alim.md) | Aucun texte en dur : interface, unités et noms d'aliments passent par des catalogues localisés |
+| [ADR-0012](../memory/decisions/ADR-0012-le-framework-mobile-se-departage-par-deux-prototyp.md) | Le framework mobile se départage par deux prototypes de trois jours, Flutter et Kotlin avec Compose Multiplatform |

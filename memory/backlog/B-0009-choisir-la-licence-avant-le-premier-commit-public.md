@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0009 — Choisir la licence avant le premier commit public
 
-> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@701220ac
+> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@701220ac · après : B-0064
 
 Une des cinq décisions qui conditionnent la phase 0
 (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#décisions-à-prendre).
@@ -15,3 +15,7 @@ Le dépôt est privé à ce jour (constaté le 2026-10-31) : la licence se chois
 avant de le rendre public. La réponse peut venir de la question 5 de D-0001 ;
 sinon, une demande. Vérifier aussi sa compatibilité avec l'ODbL des données
 d'Open Food Facts (F-0016).
+
+Posée à Théo le 2026-10-31 (D-0015), puis retirée à sa demande : elle se
+repose avant la publication du dépôt, en phase 4, qui l'attend
+(J-2026-10-31-M).

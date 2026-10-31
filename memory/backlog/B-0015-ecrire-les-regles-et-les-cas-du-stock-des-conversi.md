@@ -1,0 +1,12 @@
+<!-- socle: couche=backlog zone=publique -->
+# B-0015 — Écrire les règles et les cas du stock, des conversions, des DLC et de la confiance
+
+> statut : ouvert · origine : B-0011 · après : B-0014 · lu : backlog@4eb72722, ADR-0003@08664c8d, ADR-0006@ed7a3e75, B-0011@1d2f2202, B-0014@eaa46cc8
+
+Quatre règles du domaine, spécifiées avec leurs exemples avant leur code (ADR-0003, ADR-0006).
+
+## Critères d'acceptation
+
+- une spécification par règle, approuvée par Théo par une demande
+- les cas couvrent chaque phrase de chaque règle, cas limites compris : correction, unité incompatible, produit ouvert, péremption passée
+- tous les cas passent le vérificateur

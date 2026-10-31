@@ -1,6 +1,23 @@
 # JustCook
 
-À compléter : ce que fait le projet, sa structure, ses commandes.
+Un assistant de cuisine open source, Android d'abord : il connaît le stock,
+propose en quelques secondes un repas faisable selon l'envie et le temps,
+et organise les courses pour que rien ne se perde. L'inventaire tolère
+l'imprécision plutôt qu'il n'exige une saisie exacte ; l'IA, locale par
+défaut, ne fait que percevoir et créer.
+
+Où est quoi :
+
+- `docs/specification.md` : ce que fait l'app, phase par phase, et ses
+  mesures ; `docs/architecture.md` : ses briques et ses choix ;
+  `docs/specs/` : une spécification par fonction, approuvée avant son code.
+- `memory/` : la mémoire du socle ; les décisions d'architecture sont sous
+  `memory/decisions/`, le travail à faire et ses jalons sous
+  `memory/backlog/`.
+- `memory/archives/` : le cadrage d'origine et ses schémas.
+
+Aucun code encore : le langage et les commandes viendront avec le squelette
+de l'app, une fois le framework mobile choisi ; cette section les dira.
 
 <!-- socle:debut — section posée par l'installeur, régénérée à chaque mise à jour -->
 
@@ -40,7 +57,7 @@ toujours, et une session neuve n'a que la mémoire.
 | --- | --- | --- |
 | Canonique | `memory/canonical.md` | faits avec statut et preuve ; ne change qu'avec une preuve nouvelle |
 | Actif | `memory/active.md` | chantier en cours, prochaines étapes ; réécrit, borné |
-| Décisions | `memory/decisions/` | une ADR par fichier ; seul son statut change ensuite |
+| Décisions | `memory/decisions/` | une ADR par fichier, le seul registre des décisions du projet ; seul son statut change ensuite |
 | Journal | `memory/journal/` | une entrée datée par événement ; ajout seul |
 | Backlog | `memory/backlog/` | sujets avec statut et origine, ordonnés par `après` et leurs jalons (l'état en calcule les prêts) ; clos avec une référence, puis rangés par `socle archive` |
 | Demandes | `memory/requests/` | décisions humaines en file, au contrat du skill `socle-request` |
@@ -71,9 +88,13 @@ tests, puis la mémoire canonique, puis le journal.
 Une décision qui revient à l'humain se pose en demande, qui se lit seule
 quand le contexte est perdu, et dont le lien se donne dans la conversation.
 L'humain répond dans la conversation ; l'agent consigne sa réponse mot pour
-mot, sans jamais la choisir, et la recopie au journal. Une décision prise en
-séance, l'humain présent (approuver une spécification, trancher une question
-ouverte), se consigne aussitôt de même. Comment : le skill `socle-request`.
+mot, sans jamais la choisir, et la recopie au journal. Une décision qui
+demande du contexte, approuver un document compris, s'écrit toujours en
+demande ; jamais dans le widget de questions de l'agent, où l'humain lit un
+texte brut sans liens à suivre (le hook le refuse). Ce que l'humain tranche
+dans la conversation, de lui-même ou sur une question courte posée dans le
+texte de la réponse, se consigne aussitôt de même, en séance. Comment : le
+skill `socle-request`.
 
 ### Lire la mémoire à la demande
 
@@ -128,7 +149,8 @@ se cite dans le texte.
 - compléter un SHA de tête, inventer un identifiant ou une référence : le hook les refuse ;
 - écrire dans un fichier protégé (politique, adaptateur, verrou du moteur, hooks, CI, réponses humaines) ;
 - répondre à la place de l'humain (`socle answer` sans `--relayed` ni citation), ou lancer `socle approve` ou `socle private install`, réservés à l'humain ;
-- contourner un hook (`--no-verify`) : le hook de l'agent le refuse sur le dépôt du projet, et la CI exécute tout.
+- contourner un hook (`--no-verify`) : le hook de l'agent le refuse sur le dépôt du projet, et la CI exécute tout ;
+- poser une question à l'humain dans le widget de questions de l'agent : le hook le refuse.
 
 ### Ce qui tourne tout seul
 

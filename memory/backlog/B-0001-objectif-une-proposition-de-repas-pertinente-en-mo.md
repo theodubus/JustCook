@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0001 — Objectif : une proposition de repas pertinente en moins de 30 secondes
 
-> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@e3b0c442 · après : B-0011
+> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@e3b0c442 · après : B-0050
 
 Objectif F-0002, tiré du cadrage (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#vision-objectifs-et-principes).
 
@@ -11,5 +11,6 @@ faisables avec le stock, en priorité avec les produits qui périment. Trois
 sources : favoris, recherche en ligne, recette générée. Le score selon le
 stock et la péremption est du code déterministe (F-0010).
 
-Atteint quand un mois d'usage réel le confirme ; la façon de chronométrer
-l'interaction se fixe dans les spécifications (B-0011).
+Atteint quand un mois d'usage réel le confirme. Mesure approuvée avec la
+spécification (O1, D-0002) : médiane ≤ 30 s, chronométrée par l'app de
+l'ouverture de la requête au choix d'une proposition.

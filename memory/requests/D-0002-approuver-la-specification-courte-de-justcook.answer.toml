@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0002-approuver-la-specification-courte-de-justcook.md, dont l'empreinte suit.
+reponse = "approuver"
+texte = ""
+par = "Théo"
+date = "2026-10-31"
+canal = "conversation"
+citation = "Approuver D0002"
+empreinte = "sha256:4edaf115322f5e7c2bb4dc2874ef168c261d9d166f7a230ff6cb40f00db37747"
