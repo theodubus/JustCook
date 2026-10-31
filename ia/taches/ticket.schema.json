@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:justcook:tache:ticket:1",
+  "title": "Tâche « ticket », version 1",
+  "description": "Les lignes d'aliments d'un ticket de caisse photographié, à valider par l'utilisateur. Le conditionnement est donné tel qu'imprimé ; la conversion en unités de base est une règle du code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["enseigne", "date", "lignes"],
+  "properties": {
+    "enseigne": {
+      "description": "L'enseigne, telle qu'imprimée ; null si illisible.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "date": {
+      "description": "La date d'achat, AAAA-MM-JJ ; null si illisible.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "lignes": {
+      "description": "Une entrée par ligne d'aliment, dans l'ordre du ticket ; les lignes qui ne sont pas des aliments sont omises.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/ligne"}
+    }
+  },
+  "$defs": {
+    "ligne": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["libelle", "aliment", "nombre", "conditionnement"],
+      "properties": {
+        "libelle": {
+          "description": "Le libellé tel qu'imprimé.",
+          "type": "string",
+          "minLength": 1
+        },
+        "aliment": {
+          "description": "Le nom de l'aliment, en français, au singulier, sans marque ; null si la ligne n'est pas reconnue.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "nombre": {
+          "description": "Le nombre d'articles achetés.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "conditionnement": {
+          "description": "Le contenu d'un article, ou le poids pesé ; null s'il n'est pas lisible.",
+          "anyOf": [{"$ref": "#/$defs/quantite"}, {"type": "null"}]
+        }
+      }
+    },
+    "quantite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valeur", "unite"],
+      "properties": {
+        "valeur": {"type": "number", "exclusiveMinimum": 0},
+        "unite": {"enum": ["g", "kg", "ml", "cl", "l", "piece"]}
+      }
+    }
+  }
+}

@@ -25,4 +25,6 @@ Les spécifications écrites :
 - [le modèle de données](modele-de-donnees.md), en phase 0 (B-0013),
   approuvée par D-0017 ;
 - [le format des cas d'essai du domaine](cas-d-essai.md), en phase 0
-  (B-0014), et son vérificateur.
+  (B-0014), et son vérificateur ;
+- [le banc d'essai de l'IA](banc-d-essai.md), en phase 0 (B-0016) : les
+  schémas des tâches, le format du corpus, la note et le lanceur.

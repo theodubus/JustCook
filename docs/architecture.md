@@ -123,8 +123,11 @@ par D-0017.
 Aujourd'hui : docs (spécification, architecture, spécifications par
 fonction et cas d'essai du domaine), memory (la mémoire du socle et ses
 décisions), .socle (le socle), et les outils Python du dépôt sous src, avec
-leurs tests sous tests : le vérificateur des cas, puis le banc d'essai
+leurs tests sous tests : le vérificateur des cas et le banc d'essai
 ([ADR-0013](../memory/decisions/ADR-0013-les-outils-python-du-depot-vivent-sous-src-leurs-t.md)).
+Les schémas des tâches d'IA sont sous ia/taches, le corpus du banc sous
+banc/corpus
+([ADR-0014](../memory/decisions/ADR-0014-le-banc-note-chaque-sortie-par-le-f1-de-ses-elemen.md)).
 Viendront l'app et, s'il est retenu, le serveur ; leur disposition se fixe
 avec le squelette de l'app, une fois le framework choisi
 ([ADR-0001](../memory/decisions/ADR-0001-ou-vit-la-documentation-du-projet.md)).
@@ -162,3 +165,5 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0010](../memory/decisions/ADR-0010-les-donnees-restent-sur-l-appareil-aucune-telemetr.md) | Les données restent sur l'appareil : aucune télémétrie, et les clés de l'utilisateur chiffrées sur l'appareil |
 | [ADR-0011](../memory/decisions/ADR-0011-aucun-texte-en-dur-interface-unites-et-noms-d-alim.md) | Aucun texte en dur : interface, unités et noms d'aliments passent par des catalogues localisés |
 | [ADR-0012](../memory/decisions/ADR-0012-le-framework-mobile-se-departage-par-deux-prototyp.md) | Le framework mobile se départage par deux prototypes de trois jours, Flutter et Kotlin avec Compose Multiplatform |
+| [ADR-0013](../memory/decisions/ADR-0013-les-outils-python-du-depot-vivent-sous-src-leurs-t.md) | Les outils Python du dépôt vivent sous src, leurs tests sous tests, sans dépendance hors de pytest |
+| [ADR-0014](../memory/decisions/ADR-0014-le-banc-note-chaque-sortie-par-le-f1-de-ses-elemen.md) | Le banc note chaque sortie par le F1 de ses éléments justes en tous leurs champs, et une sortie hors schéma vaut zéro |
