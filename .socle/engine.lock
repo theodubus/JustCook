@@ -1,0 +1,8 @@
+# Verrou du moteur — écrit par l'installeur, jamais à la main.
+# La CI recalcule l'empreinte ; un moteur altéré dans le projet fait échouer `moteur.empreinte`.
+version = "0.1.0"
+mode = "projet"
+engine_dir = ".socle/engine"
+fingerprint = "sha256:c610470f56d6f699857c9ac96b0f68e63023c92d4fef619e1c27d9140b0a9ba6"
+files = 85
+format = 3
