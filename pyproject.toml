@@ -1,0 +1,10 @@
+# Réglages des outils Python du dépôt (ADR-0013) : rien d'autre ici.
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.mutmut]
+source_paths = ["src/"]
+# Les tests qui balaient le dépôt lisent ses spécifications et leurs cas.
+also_copy = ["docs/"]
