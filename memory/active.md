@@ -27,9 +27,23 @@ ses critères d'acceptation et ce qu'elle attend (après), groupées en jalons
 (forme : jalon). Tu me soumets la spécification, puis l'architecture, puis
 l'ordre des jalons ; j'approuve en séance, et tu consignes mon approbation. »
 
+Consigne de Théo, valable au-delà de ce tour, texte exact (donnée en
+réponse au widget qui lui soumettait la spécification) :
+
+« Ne me pose pas de question comme ça, tu écris une demande et tu m'envoie
+le lien dans le chat, comme ça moi je lis le contexte et je te reponds,
+c'est illisible en texte brut dans un widget »
+
+Donc : aucune question par widget ; chaque approbation se soumet par une
+demande poussée, dont le lien se donne dans la conversation, et sa réponse
+se relaie mot pour mot (`socle answer --relayed`).
+
 ## Prochaines étapes
 
-- Poser les questions de D-0001 une par une, consigner les réponses.
-- Archiver la roadmap et le schéma d'architecture lus dans l'artifact.
-- Spécification, architecture, ordre des jalons : chacun soumis à Théo et
-  son approbation consignée en séance.
+- Fait : D-0001 répondue (J-2026-10-31-D) ; schémas du cadrage archivés
+  (J-2026-10-31-E).
+- En attente : D-0002, l'approbation de la spécification
+  (docs/specification.md).
+- Ensuite : l'architecture et ses ADR, soumises par une demande ; puis les
+  demandes des questions ouvertes, le backlog en jalons, et l'ordre des
+  jalons soumis par une demande.
