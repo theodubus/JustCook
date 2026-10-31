@@ -50,9 +50,14 @@ consigne ma réponse. » ; « Ne pousse rien sur main. »
   (J-2026-10-31-E), spécification approuvée par D-0002 (J-2026-10-31-G),
   D-0003 répondue : dix ADR acceptées (J-2026-10-31-H).
 - En attente de Théo : D-0004, les vingt fichiers protégés de la mise à
-  jour du socle, changés dans l'arbre et non commités ; D-0005, ADR-0002 et
-  ADR-0003 réexpliquées.
-- Après D-0004 validée : commiter la mise à jour, `verify --fast`, pousser,
-  ouvrir la pull request vers main sans la fusionner.
+  jour du socle ; D-0005, ADR-0002 et ADR-0003 réexpliquées.
+- La mise à jour attend dans un stash local (« mise-a-jour-socle-en-attente-
+  de-D-0004 ») : les contrôles de fin de tour refusent des fichiers protégés
+  changés sans validation. Si le conteneur l'a perdu, la refaire : clone
+  neuf de la branche main de theodubus/memory dans /tmp/socle, puis
+  l'installeur ; les empreintes doivent redonner celles de D-0004.
+- Après D-0004 validée : sortir le stash, commiter la mise à jour,
+  `verify --fast`, pousser, ouvrir la pull request vers main sans la
+  fusionner.
 - Après D-0005 : une demande par question ouverte, le backlog en jalons,
   l'ordre des jalons soumis par une demande.
