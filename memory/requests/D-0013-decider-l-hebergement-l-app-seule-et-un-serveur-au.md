@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0013 — Décider l'hébergement : l'app seule, et un serveur auto-hébergé optionnel
 
-> date : 2026-10-31 · origine : B-0006@c84d4673 · lu : F-0008@51bd7ddd, B-0022@e89b09f1, B-0058@cdf4339e, B-0059@eeda3652, B-0060@8366f8d9, B-0061@fb41a6b8, B-0007@b881cf44, B-0008@b52ee97b, ADR-0004@88391ca8
+> date : 2026-10-31 · retirée : à la demande de Théo, chaque point se demande au moment où il sert (J-2026-10-31-M@1a8f1082) · origine : B-0006@c84d4673 · lu : F-0008@51bd7ddd, B-0022@e89b09f1, B-0058@cdf4339e, B-0059@eeda3652, B-0060@8366f8d9, B-0061@fb41a6b8, B-0007@b881cf44, B-0008@b52ee97b, ADR-0004@88391ca8
 
 ## Décision demandée
 
@@ -27,6 +27,7 @@ toutes les fonctions des phases 1 à 3, mais un seul appareil.
 
 ## Éléments cités
 
+- J-2026-10-31-M@1a8f1082 — l'entrée du journal qui consigne la consigne de Théo : chaque point se demande au moment où il sert ; d'où le retrait de cette demande.
 - B-0006@c84d4673 — le sujet « décider l'hébergement », que cette demande tranche.
 - F-0008@51bd7ddd — le fait supposé du cadrage : open source, auto-hébergeable, sans service payant.
 - B-0022@e89b09f1 — le prototype de synchronisation à deux appareils, qui attend cette décision.

@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0012 — Choisir comment l'app sollicite l'utilisateur
 
-> date : 2026-10-31 · origine : B-0010@3c15cd69 · lu : B-0036@6ce2cc06, ADR-0006@ed7a3e75
+> date : 2026-10-31 · retirée : à la demande de Théo, chaque point se demande au moment où il sert (J-2026-10-31-M@1a8f1082) · origine : B-0010@3c15cd69 · lu : B-0036@6ce2cc06, ADR-0006@ed7a3e75
 
 ## Décision demandée
 
@@ -22,6 +22,7 @@ périme demain. Ta réponse fixe le comportement de la phase 1.
 
 ## Éléments cités
 
+- J-2026-10-31-M@1a8f1082 — l'entrée du journal qui consigne la consigne de Théo : chaque point se demande au moment où il sert ; d'où le retrait de cette demande.
 - B-0010@3c15cd69 — le sujet du backlog qui tient les six questions ouvertes du cadrage ; celle-ci en est la sixième.
 - B-0036@6ce2cc06 — la vue du stock et les questions de réconciliation, en phase 1.
 - ADR-0006@ed7a3e75 — la décision acceptée de la confiance par lot, qui choisit les questions du jour.

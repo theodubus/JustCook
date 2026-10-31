@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0009 — Choisir les enseignes que le banc d'essai de tickets couvre
 
-> date : 2026-10-31 · origine : B-0010@3c15cd69 · lu : B-0017@c1021060, ADR-0008@c704b862
+> date : 2026-10-31 · retirée : à la demande de Théo, chaque point se demande au moment où il sert (J-2026-10-31-M@1a8f1082) · origine : B-0010@3c15cd69 · lu : B-0017@c1021060, ADR-0008@c704b862
 
 ## Décision demandée
 
@@ -22,6 +22,7 @@ faut : les enseignes, et à peu près la part de tes courses dans chacune
 
 ## Éléments cités
 
+- J-2026-10-31-M@1a8f1082 — l'entrée du journal qui consigne la consigne de Théo : chaque point se demande au moment où il sert ; d'où le retrait de cette demande.
 - B-0010@3c15cd69 — le sujet du backlog qui tient les six questions ouvertes du cadrage ; celle-ci en est la troisième.
 - B-0017@c1021060 — la constitution du corpus du banc, qui attend cette réponse.
 - ADR-0008@c704b862 — la décision acceptée du banc d'essai de l'IA.

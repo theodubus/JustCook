@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0010 — Dire si Bring! reste la liste de courses de référence
 
-> date : 2026-10-31 · origine : B-0010@3c15cd69 · lu : B-0055@5af9cb3d, F-0017@286c3ade, ADR-0009@fbe494c5
+> date : 2026-10-31 · retirée : à la demande de Théo, chaque point se demande au moment où il sert (J-2026-10-31-M@1a8f1082) · origine : B-0010@3c15cd69 · lu : B-0055@5af9cb3d, F-0017@286c3ade, ADR-0009@fbe494c5
 
 ## Décision demandée
 
@@ -22,6 +22,7 @@ rester ; si personne d'autre ne s'en sert, la liste de l'app peut suffire.
 
 ## Éléments cités
 
+- J-2026-10-31-M@1a8f1082 — l'entrée du journal qui consigne la consigne de Théo : chaque point se demande au moment où il sert ; d'où le retrait de cette demande.
 - B-0010@3c15cd69 — le sujet du backlog qui tient les six questions ouvertes du cadrage ; celle-ci en est la quatrième.
 - B-0055@5af9cb3d — le connecteur Bring! et ses secours, en phase 3.
 - F-0017@286c3ade — le fait supposé du cadrage : Bring! n'a pas d'API publique, son intégration reste optionnelle.

@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0015 — Choisir la licence du projet
 
-> date : 2026-10-31 · origine : B-0009@65e82769 · lu : F-0008@51bd7ddd, F-0016@6aeb2246, B-0065@881527e3
+> date : 2026-10-31 · retirée : à la demande de Théo, chaque point se demande au moment où il sert (J-2026-10-31-M@1a8f1082) · origine : B-0009@65e82769 · lu : F-0008@51bd7ddd, F-0016@6aeb2246, B-0065@881527e3
 
 ## Décision demandée
 
@@ -31,6 +31,7 @@ l'adoption par d'autres projets, vers MIT ou Apache.
 
 ## Éléments cités
 
+- J-2026-10-31-M@1a8f1082 — l'entrée du journal qui consigne la consigne de Théo : chaque point se demande au moment où il sert ; d'où le retrait de cette demande.
 - B-0009@65e82769 — le sujet « choisir la licence avant le premier commit public », que cette demande tranche.
 - F-0008@51bd7ddd — le fait supposé du cadrage : open source, auto-hébergeable, sans service payant.
 - F-0016@6aeb2246 — le fait supposé du cadrage : les données d'Open Food Facts sont sous ODbL.

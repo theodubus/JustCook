@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0016-approuver-l-ordre-des-jalons-du-backlog.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-10-31"
+canal = "conversation"
+citation = "Valider D0016"
+empreinte = "sha256:958afa5cfcb312752baebae6de75c77a62a3409d402b3b68b1c84beed7a7199d"

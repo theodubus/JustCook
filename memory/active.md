@@ -5,59 +5,34 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Questions de départ (D-0001), puis planification à la main depuis le
-cadrage, sur la branche `ccr-25ca98f8-5demnw`.
+La phase 0, jalon B-0023, sur la branche `ccr-25ca98f8-5demnw`, celle de la
+pull request 2 vers main, ouverte et non fusionnée. La planification est
+close (B-0011, J-2026-10-31-N) ; ses premières tâches prêtes : B-0013, la
+spécification du modèle de données, et B-0016, le banc d'essai.
 
-Consigne de Théo pour ce chantier, texte exact :
+Consignes de Théo, valables au-delà du tour, texte exact :
 
-« D'abord les questions de départ de D-0001 : pose-les-moi une par une, avec
-leur réponse par défaut, et consigne chaque réponse mot pour mot. Pour la
-question 6 : le cadrage est un artifact Claude, exporté en Markdown, et
-l'export a perdu ce qui y était intégré (la roadmap, le schéma
-d'architecture). L'original :
-https://claude.ai/artifact/7hzyYWkv3qMUG7sb84DFYx#a63555a8-6c5b. Lis-le, et
-archive à côté du cadrage ce que l'export avait perdu.
-
-Ensuite la planification, à la main, depuis le cadrage. Pars des faits
-supposés et des sujets que l'initialisation a posés : complète-les et
-ordonne-les, n'en duplique aucun. Une spécification courte, puis une
-architecture courte, dans la documentation du projet ; chaque choix en ADR,
-chaque question ouverte en demande, chaque tâche en sujet du backlog avec
-ses critères d'acceptation et ce qu'elle attend (après), groupées en jalons
-(forme : jalon). Tu me soumets la spécification, puis l'architecture, puis
-l'ordre des jalons ; j'approuve en séance, et tu consignes mon approbation. »
-
-Consigne de Théo, valable au-delà de ce tour, texte exact (donnée en
-réponse au widget qui lui soumettait la spécification) :
-
-« Ne me pose pas de question comme ça, tu écris une demande et tu m'envoie
-le lien dans le chat, comme ça moi je lis le contexte et je te reponds,
-c'est illisible en texte brut dans un widget »
-
-Donc : aucune question par widget ; chaque approbation se soumet par une
-demande poussée, dont le lien se donne dans la conversation, et sa réponse
-se relaie mot pour mot (`socle answer --relayed`).
-
-Consigne de Théo pour la mise à jour du socle, extraits exacts : « Mets à
-jour le socle de ce dépôt depuis la branche main de theodubus/memory, puis
-ouvre une pull request vers main, sans la fusionner. » ; « Je n'ai pas de
-terminal pour socle approve. » ; « Je réponds dans la conversation ;
-consigne ma réponse. » ; « Ne pousse rien sur main. »
+- « Ne me pose pas de question comme ça, tu écris une demande et tu m'envoie
+  le lien dans le chat, comme ça moi je lis le contexte et je te reponds,
+  c'est illisible en texte brut dans un widget » (J-2026-10-31-F).
+- « Demande moi chaque autre point au moment ou tu en as besoin »
+  (J-2026-10-31-M). Donc : une demande se pose quand le sujet qui l'attend
+  devient prêt ; D-0007 à D-0015, retirées, se reprennent alors, empreintes
+  relues ; un sujet qui revient à Théo prend « pour : humain » quand il
+  devient prêt.
+- « Ne pousse rien sur main. » ; une pull request se fait « sans la
+  fusionner » (J-2026-10-31-N).
 
 ## Prochaines étapes
 
-- Fait : D-0001 à D-0006 répondues ; spécification (D-0002), architecture
-  et ses douze ADR acceptées (D-0003, D-0005, D-0006) ; socle mis à jour
-  (D-0004) ; pull request 2 ouverte vers main, non fusionnée ; backlog
-  planifié en jalons (J-2026-10-31-L).
-- En attente de Théo : D-0016, l'ordre des jalons ; D-0007 à D-0015, les
-  questions ouvertes et les décisions d'hébergement, de langage du serveur
-  et de licence.
-- À la réponse à D-0016 : clore B-0011, puis la phase 0 commence par la
-  spécification du modèle de données (B-0013) et le banc d'essai (B-0016).
-- À chaque réponse : la consigner mot pour mot, clore le sujet qu'elle
-  tranche. Un changement de statut d'un sujet cité casse les citations des
-  sujets nouveaux de la branche : les recalculer (`socle show`, puis citer
-  l'empreinte actuelle).
-- Si la pull request 2 est fusionnée avant la suite : repartir de main
-  sur la même branche.
+- B-0013 : écrire la spécification du modèle de données sous docs/specs,
+  puis la soumettre à Théo par une demande.
+- B-0016 : les schémas des tâches d'IA, le format du corpus, le lanceur
+  Python et ses tests.
+- Quand B-0016 est fait, B-0010 devient prêt : reposer à Théo les questions
+  du cadrage (D-0007 à D-0012).
+- Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
+  celle du commit où la citation paraît ; commiter avant de changer une
+  entrée citée par une entrée nouvelle.
+- Si la pull request 2 est fusionnée avant la suite : repartir de main sur
+  la même branche.

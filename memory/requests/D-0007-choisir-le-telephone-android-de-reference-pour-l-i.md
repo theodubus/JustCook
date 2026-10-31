@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0007 — Choisir le téléphone Android de référence pour l'IA embarquée
 
-> date : 2026-10-31 · origine : B-0010@3c15cd69 · lu : B-0018@04d6e4f6, B-0019@97aa3518, ADR-0012@4427fd1a, F-0009@1666f279
+> date : 2026-10-31 · retirée : à la demande de Théo, chaque point se demande au moment où il sert (J-2026-10-31-M@1a8f1082) · origine : B-0010@3c15cd69 · lu : B-0018@04d6e4f6, B-0019@97aa3518, ADR-0012@4427fd1a, F-0009@1666f279
 
 ## Décision demandée
 
@@ -26,6 +26,7 @@ vive et sa version d'Android.
 
 ## Éléments cités
 
+- J-2026-10-31-M@1a8f1082 — l'entrée du journal qui consigne la consigne de Théo : chaque point se demande au moment où il sert ; d'où le retrait de cette demande.
 - B-0010@3c15cd69 — le sujet du backlog qui tient les six questions ouvertes du cadrage ; celle-ci en est la première.
 - B-0018@04d6e4f6 — le prototype Flutter de trois jours, qui attend cette réponse.
 - B-0019@97aa3518 — le prototype Kotlin avec Compose Multiplatform, qui l'attend aussi.

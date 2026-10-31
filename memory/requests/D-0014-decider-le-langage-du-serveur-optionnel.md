@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0014 — Décider le langage du serveur optionnel
 
-> date : 2026-10-31 · origine : B-0008@b52ee97b · lu : D-0013@6366323c, B-0005@3772859c, B-0058@cdf4339e, ADR-0002@7bcee571, ADR-0003@08664c8d, ADR-0012@4427fd1a
+> date : 2026-10-31 · retirée : à la demande de Théo, chaque point se demande au moment où il sert (J-2026-10-31-M@1a8f1082) · origine : B-0008@b52ee97b · lu : D-0013@6366323c, B-0005@3772859c, B-0058@cdf4339e, ADR-0002@7bcee571, ADR-0003@08664c8d, ADR-0012@4427fd1a
 
 ## Décision demandée
 
@@ -30,6 +30,7 @@ du framework la conclure.
 
 ## Éléments cités
 
+- J-2026-10-31-M@1a8f1082 — l'entrée du journal qui consigne la consigne de Théo : chaque point se demande au moment où il sert ; d'où le retrait de cette demande.
 - B-0008@b52ee97b — le sujet « décider le langage du serveur », que cette demande tranche.
 - D-0013@6366323c — la demande sur l'hébergement : sans serveur, cette question tombe.
 - B-0005@3772859c — le sujet « décider le framework mobile », dont la règle recommandée dépend.

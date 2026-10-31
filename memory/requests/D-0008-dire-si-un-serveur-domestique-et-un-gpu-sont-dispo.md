@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0008 — Dire si un serveur domestique et un GPU sont disponibles
 
-> date : 2026-10-31 · origine : B-0010@3c15cd69 · lu : B-0006@c84d4673, ADR-0007@e7cb6fe1, ADR-0008@c704b862, B-0060@8366f8d9, D-0013@6366323c
+> date : 2026-10-31 · retirée : à la demande de Théo, chaque point se demande au moment où il sert (J-2026-10-31-M@1a8f1082) · origine : B-0010@3c15cd69 · lu : B-0006@c84d4673, ADR-0007@e7cb6fe1, ADR-0008@c704b862, B-0060@8366f8d9, D-0013@6366323c
 
 ## Décision demandée
 
@@ -25,6 +25,7 @@ une carte graphique, sa mémoire.
 
 ## Éléments cités
 
+- J-2026-10-31-M@1a8f1082 — l'entrée du journal qui consigne la consigne de Théo : chaque point se demande au moment où il sert ; d'où le retrait de cette demande.
 - B-0010@3c15cd69 — le sujet du backlog qui tient les six questions ouvertes du cadrage ; celle-ci en est la deuxième.
 - B-0006@c84d4673 — le sujet « décider l'hébergement », que cette réponse éclaire sans le trancher.
 - ADR-0007@e7cb6fe1 — la décision acceptée des trois niveaux d'IA interchangeables.

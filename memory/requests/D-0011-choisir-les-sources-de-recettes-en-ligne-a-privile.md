@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0011 — Choisir les sources de recettes en ligne à privilégier
 
-> date : 2026-10-31 · origine : B-0010@3c15cd69 · lu : B-0043@eda363fa, ADR-0009@fbe494c5
+> date : 2026-10-31 · retirée : à la demande de Théo, chaque point se demande au moment où il sert (J-2026-10-31-M@1a8f1082) · origine : B-0010@3c15cd69 · lu : B-0043@eda363fa, ADR-0009@fbe494c5
 
 ## Décision demandée
 
@@ -22,6 +22,7 @@ une liste ouverte, plus de choix.
 
 ## Éléments cités
 
+- J-2026-10-31-M@1a8f1082 — l'entrée du journal qui consigne la consigne de Théo : chaque point se demande au moment où il sert ; d'où le retrait de cette demande.
 - B-0010@3c15cd69 — le sujet du backlog qui tient les six questions ouvertes du cadrage ; celle-ci en est la cinquième.
 - B-0043@eda363fa — la recherche de recettes en ligne, en phase 2.
 - ADR-0009@fbe494c5 — la décision acceptée : les données structurées de la page d'abord, l'IA en secours.
