@@ -80,15 +80,18 @@ produit ; chaque lot porte une confiance
 | Lot | Ce qui est physiquement là : aliment, emplacement, DLC, ouverture, dernière confirmation | 0 |
 | Mouvement | Une entrée immuable du journal d'un lot, avec sa source et son auteur | 0 |
 | Correspondance | Un libellé de ticket appris, par enseigne, vers un aliment | 1 |
+| Mesure | Les mesures des objectifs O1 à O3, gardées sur l'appareil | 1 |
 | Recette et ingrédient | Une recette, ses portions et ses étapes ; chaque ingrédient vise un aliment | 2 |
+| Réalisation | Une recette cuisinée : l'historique « déjà fait » et l'origine des mouvements de consommation | 2 |
 | Plan de repas | Un repas prévu : date, recette, portions, statut | 3 |
 | Article de courses | Un besoin d'achat, avec sa raison et son état côté Bring! | 3 |
-| Foyer et membre | Le partage, les goûts, le nombre de couverts | 4 |
+| Foyer et membre | Implicites dès la première ouverture, pour que chaque mouvement ait un auteur ; le partage, les goûts, le nombre de couverts | 0, partagés en 4 |
 
 Toutes portent un UUID et une date de modification dès leur création, pour
 que la synchronisation de la phase 4 n'exige aucune migration de fond. Le
-détail des champs va dans la spécification du modèle de données, sous
-[docs/specs](specs/README.md).
+détail des champs est dans la
+[spécification du modèle de données](specs/modele-de-donnees.md), approuvée
+par D-0017.
 
 ## Deux parcours
 
