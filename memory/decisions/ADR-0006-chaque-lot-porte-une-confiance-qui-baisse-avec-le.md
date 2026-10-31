@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0006 — Chaque lot porte une confiance, qui baisse avec le temps et remonte à chaque confirmation
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@11c3633d, F-0004@fb675890, F-0006@101ed347, ADR-0003@9b4e7d0b
+> statut : acceptée · date : 2026-10-31 · lu : decisions@11c3633d, F-0004@fb675890, F-0006@101ed347, ADR-0003@9b4e7d0b
 
 ## Contexte
 

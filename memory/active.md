@@ -38,11 +38,21 @@ Donc : aucune question par widget ; chaque approbation se soumet par une
 demande poussée, dont le lien se donne dans la conversation, et sa réponse
 se relaie mot pour mot (`socle answer --relayed`).
 
+Consigne de Théo pour la mise à jour du socle, extraits exacts : « Mets à
+jour le socle de ce dépôt depuis la branche main de theodubus/memory, puis
+ouvre une pull request vers main, sans la fusionner. » ; « Je n'ai pas de
+terminal pour socle approve. » ; « Je réponds dans la conversation ;
+consigne ma réponse. » ; « Ne pousse rien sur main. »
+
 ## Prochaines étapes
 
-- Fait : D-0001 répondue (J-2026-10-31-D) ; schémas du cadrage archivés
-  (J-2026-10-31-E) ; spécification approuvée par D-0002 (J-2026-10-31-G).
-- En attente : D-0003, l'approbation de l'architecture (docs/architecture.md)
-  et de ses douze ADR, toutes « proposées » jusqu'à la réponse.
-- Ensuite : une demande par question ouverte, le backlog en jalons, et
+- Fait : D-0001 (J-2026-10-31-D), schémas du cadrage archivés
+  (J-2026-10-31-E), spécification approuvée par D-0002 (J-2026-10-31-G),
+  D-0003 répondue : dix ADR acceptées (J-2026-10-31-H).
+- En attente de Théo : D-0004, les vingt fichiers protégés de la mise à
+  jour du socle, changés dans l'arbre et non commités ; D-0005, ADR-0002 et
+  ADR-0003 réexpliquées.
+- Après D-0004 validée : commiter la mise à jour, `verify --fast`, pousser,
+  ouvrir la pull request vers main sans la fusionner.
+- Après D-0005 : une demande par question ouverte, le backlog en jalons,
   l'ordre des jalons soumis par une demande.

@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0011 — Aucun texte en dur : interface, unités et noms d'aliments passent par des catalogues localisés
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@bf9c699b, F-0011@dfe90356
+> statut : acceptée · date : 2026-10-31 · lu : decisions@bf9c699b, F-0011@dfe90356
 
 ## Contexte
 

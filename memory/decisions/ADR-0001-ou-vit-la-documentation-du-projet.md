@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0001 — Où vit la documentation du projet
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@e3b0c442, F-0007@641d7cc0, B-0011@fd92fa2f, D-0002@b5d9b895
+> statut : acceptée · date : 2026-10-31 · lu : decisions@e3b0c442, F-0007@641d7cc0, B-0011@fd92fa2f, D-0002@b5d9b895
 
 ## Contexte
 

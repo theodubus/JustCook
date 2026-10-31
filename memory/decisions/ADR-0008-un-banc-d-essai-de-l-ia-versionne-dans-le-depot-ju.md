@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0008 — Un banc d'essai de l'IA, versionné dans le dépôt, juge chaque fournisseur et chaque changement de prompt
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@bfd27452, F-0010@427f48d2, F-0013@15087d3b, ADR-0010@889a5311
+> statut : acceptée · date : 2026-10-31 · lu : decisions@bfd27452, F-0010@427f48d2, F-0013@15087d3b, ADR-0010@889a5311
 
 ## Contexte
 

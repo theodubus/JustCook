@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0004 — Le stock est la somme d'un journal de mouvements en ajout seul, chaque entité identifiée par un UUID
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@739fb4fc, F-0014@5487e2e7, B-0007@78944df8
+> statut : acceptée · date : 2026-10-31 · lu : decisions@739fb4fc, F-0014@5487e2e7, B-0007@78944df8
 
 ## Contexte
 

@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0012 — Le framework mobile se départage par deux prototypes de trois jours, Flutter et Kotlin avec Compose Multiplatform
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@e9fb83a0, B-0005@67399b18, F-0012@6aaf7355, F-0009@1666f279, ADR-0002@d29ac694
+> statut : acceptée · date : 2026-10-31 · lu : decisions@e9fb83a0, B-0005@67399b18, F-0012@6aaf7355, F-0009@1666f279, ADR-0002@d29ac694
 
 ## Contexte
 

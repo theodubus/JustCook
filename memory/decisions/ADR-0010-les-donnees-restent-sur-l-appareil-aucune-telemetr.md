@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0010 — Les données restent sur l'appareil : aucune télémétrie, et les clés de l'utilisateur chiffrées sur l'appareil
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@e5094784, F-0013@15087d3b, F-0009@1666f279
+> statut : acceptée · date : 2026-10-31 · lu : decisions@e5094784, F-0013@15087d3b, F-0009@1666f279
 
 ## Contexte
 

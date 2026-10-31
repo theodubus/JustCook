@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0005 — L'aliment canonique est séparé du produit, et une quantité est précise ou un niveau
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@ffd4fd75, F-0015@429b70de, F-0006@101ed347
+> statut : acceptée · date : 2026-10-31 · lu : decisions@ffd4fd75, F-0015@429b70de, F-0006@101ed347
 
 ## Contexte
 

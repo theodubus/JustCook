@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0009 — Les services externes sont des connecteurs optionnels, et l'app reste entière sans eux
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@39dc4d1d, F-0016@6aeb2246, F-0017@286c3ade, F-0008@51bd7ddd
+> statut : acceptée · date : 2026-10-31 · lu : decisions@39dc4d1d, F-0016@6aeb2246, F-0017@286c3ade, F-0008@51bd7ddd
 
 ## Contexte
 

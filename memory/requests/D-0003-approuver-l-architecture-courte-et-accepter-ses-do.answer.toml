@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0003-approuver-l-architecture-courte-et-accepter-ses-do.md, dont l'empreinte suit.
+reponse = "contexte-insuffisant"
+texte = "ADR-0004 à ADR-0012 validées ; ADR-0002 et ADR-0003 à réexpliquer en détail, dans une demande qui remplace celle-ci ; ADR-0001 : sa réponse vient de la mise à jour du socle, où memory/decisions devient le seul registre des décisions."
+par = "Théo"
+date = "2026-10-31"
+canal = "conversation"
+citation = "Tu devrais normalement avoir la reponse pour la premiere adr de la demande d0003, je valide toutes les autres adr de la demande sauf la deuxième et la 3e que tu devras me Reexpliquer plus en détail"
+empreinte = "sha256:3fb45276df35e883c84ce9189d90cc6b34f3dedf24aaa78f70b825fd22a47a17"

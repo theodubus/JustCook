@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0007 — L'IA passe par une couche fournisseur à trois niveaux, et chaque sortie est un JSON strict validé par l'utilisateur
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@8cf676d1, F-0009@1666f279, F-0010@427f48d2, ADR-0008@029ffa9c, ADR-0012@efaed242
+> statut : acceptée · date : 2026-10-31 · lu : decisions@8cf676d1, F-0009@1666f279, F-0010@427f48d2, ADR-0008@029ffa9c, ADR-0012@efaed242
 
 ## Contexte
 
