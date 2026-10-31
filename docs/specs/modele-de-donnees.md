@@ -16,8 +16,9 @@ confiance) ont chacune leur spécification, en B-0015.
 
 - **Identité.** Toute entité a un `id` UUID. Ceux que l'app crée sont des
   UUID v7, ordonnés dans le temps. Ceux du référentiel d'aliments livré avec
-  l'app sont des UUID v5, tirés de leur clé (`beurre-doux`) : le même
-  aliment a le même identifiant sur tous les appareils.
+  l'app sont des UUID v5, tirés de leur clé (`beurre-doux`) dans un espace
+  de noms propre à JustCook, fixé une fois pour toutes : le même aliment a
+  le même identifiant sur tous les appareils.
 - **Dates.** Un instant est en UTC, au format ISO 8601 (`cree_le`,
   `modifie_le`, `horodatage`). Une date de péremption ou d'achat est une
   date civile, sans heure.
@@ -25,8 +26,10 @@ confiance) ont chacune leur spécification, en B-0015.
   `modifie_le` et `supprime_le` (vide tant qu'elle existe) : une
   suppression laisse une trace, pour que la synchronisation la propage. La
   règle de fusion se décide avec la synchronisation (B-0007).
-- **Le mouvement est immuable** : ni `modifie_le`, ni suppression ; une
-  erreur se corrige par un mouvement nouveau.
+- **Le mouvement est immuable** : il a son `id`, et sa date
+  `enregistre_le` lui tient lieu de création et de modification, puisqu'il
+  ne change jamais ; ni `modifie_le`, ni suppression : une erreur se corrige
+  par un mouvement nouveau.
 - **Textes.** Aucun texte affiché n'est stocké en dur : un nom d'aliment
   est un dictionnaire par langue (`{"fr": "beurre doux"}`), une catégorie
   ou un rayon est une clé que le catalogue traduit
@@ -67,8 +70,9 @@ conditionnement du lot, ou, à défaut, au conditionnement type de l'aliment.
 ## Les entités
 
 Chaque table liste les champs propres à l'entité ; `id`, `cree_le`,
-`modifie_le` et `supprime_le` s'y ajoutent, sauf pour le mouvement. Un champ
-marqué « ? » est facultatif.
+`modifie_le` et `supprime_le` s'y ajoutent, sauf pour le mouvement, qui
+n'ajoute que son `id`. Un champ marqué « ? » est facultatif ; « clé » est un
+identifiant lisible que le catalogue traduit.
 
 ### Aliment (phase 0)
 
@@ -79,17 +83,22 @@ La notion canonique, indépendante de la marque.
 | `cle` | texte | identifiant lisible du référentiel (`beurre-doux`) ; vide pour un aliment créé par l'utilisateur |
 | `noms` | nom par langue | le nom affiché ; le français est exigé |
 | `synonymes` | listes de textes par langue | ce que la voix ou un ticket peut dire pour lui |
-| `categorie` | clé | la catégorie qui fixe la conservation et la vitesse de perte de confiance (`viande-hachee`) |
+| `categorie` | clé | la catégorie (`viande-hachee`), qui fixe la vitesse de perte de confiance et la conservation par défaut |
 | `rayon` | clé | le regroupement de la liste de courses |
 | `dimension` | Dimension | l'unité de base de son stock |
 | `densite_g_par_ml` ? | décimal | conversion entre masse et volume |
 | `poids_piece_g` ? | décimal | conversion entre pièce et masse (un œuf ≈ 60 g) |
 | `equivalences` ? | liste de {`mesure`, Quantité} | les mesures de cuisine (une cuillère à soupe de farine ≈ 10 g) |
 | `conditionnement_type` ? | Quantité précise | l'achat le plus courant, pour estimer un niveau |
-| `conservation` | par Emplacement : {`ferme_jours_min`, `ferme_jours_max`, `ouvert_jours` ?} | la DLC estimée |
+| `conservation` ? | par Emplacement : {`ferme_jours_min`, `ferme_jours_max`, `ouvert_jours` ?}, en entiers | la DLC estimée ; à défaut, celle de sa catégorie |
 | `etiquettes_regime` | liste d'Étiquettes de régime | prêtes dès la phase 0, appliquées plus tard |
 | `allergenes` | liste d'Allergènes | idem |
 | `origine` | `referentiel` ou `utilisateur` | |
+
+Une catégorie n'est pas une entité : c'est une clé du référentiel livré
+avec l'app (B-0026), qui lui donne sa conservation par défaut et sa vitesse
+de perte de confiance. Un aliment du référentiel a sa propre conservation ;
+un aliment créé par l'utilisateur prend celle de sa catégorie.
 
 ### Produit (phase 0)
 
@@ -115,7 +124,7 @@ depuis ses mouvements.
 | `aliment_id` | UUID | |
 | `produit_id` ? | UUID | quand le produit est connu |
 | `emplacement` | Emplacement | |
-| `mode` | `precis` ou `niveau` | la forme de ses quantités |
+| `mode` | `precis` ou `niveau` | la forme dans laquelle son stock se compte et s'affiche |
 | `achete_le` ? | date | |
 | `dlc` ? | date | |
 | `dlc_nature` ? | `reelle` ou `estimee` | une photo de la date la rend réelle |
@@ -124,7 +133,9 @@ depuis ses mouvements.
 | `confirme_par` | Source | la source de cette confirmation |
 
 « Douteux », « presse » et la confiance ne sont pas des champs : le domaine
-les calcule, à l'heure qu'on lui donne.
+les calcule, à l'heure qu'on lui donne. Un mouvement d'une autre forme que
+le lot (100 g pris dans une crème « entamée ») se convertit par la table
+des niveaux ; la règle exacte est celle du stock (B-0015).
 
 ### Mouvement (phase 0)
 
@@ -134,11 +145,11 @@ Une entrée immuable du journal d'un lot.
 | --- | --- | --- |
 | `lot_id` | UUID | |
 | `type` | voir plus bas | |
-| `quantite` ? | Quantité | absente pour une confirmation ou une annulation |
+| `quantite` ? | Quantité | absente pour une confirmation ou une annulation ; pour une consommation ou une perte, absente veut dire tout ce qui reste |
 | `annule_id` ? | UUID | le mouvement qu'une annulation défait |
 | `source` | Source | |
 | `auteur_id` | UUID | le membre qui l'a fait |
-| `appareil_id` | UUID | l'appareil où il a été saisi |
+| `appareil_id` | UUID | l'appareil où il a été saisi, tiré au premier lancement de l'app sur cet appareil |
 | `horodatage` | instant | quand la chose a eu lieu (« hier soir ») |
 | `enregistre_le` | instant | quand il a été écrit |
 | `realisation_id` ? | UUID | la recette cuisinée qui l'a produit |
@@ -146,8 +157,8 @@ Une entrée immuable du journal d'un lot.
 | Type | Sens de `quantite` |
 | --- | --- |
 | `ajout` | ce qui entre |
-| `consommation` | ce qui sort, mangé |
-| `perte` | ce qui sort, jeté (compté par la mesure O4) |
+| `consommation` | ce qui sort, mangé ; absente, le lot est fini (« j'ai fini le lait ») |
+| `perte` | ce qui sort, jeté (compté par la mesure O4) ; absente, tout le lot est jeté (« j'ai jeté la salade ») |
 | `ajustement` | la quantité ou le niveau constaté, qui remplace le calcul |
 | `confirmation` | aucune : le stock calculé est confirmé tel quel |
 | `annulation` | aucune : le mouvement `annule_id` ne compte plus |
@@ -166,18 +177,63 @@ Un libellé de ticket appris, par enseigne.
 
 ### Recette, ingrédient et réalisation (phase 2)
 
-| Entité | Champs |
-| --- | --- |
-| Recette | `titre`, `langue`, `source` (`favori`, `import`, `generee`), `url` ?, `portions`, `temps_actif_min` ?, `temps_total_min` ?, `etapes` (liste de textes), `etiquettes`, `note` ? |
-| Ingrédient de recette | `recette_id`, `aliment_id`, `quantite` ? (absente pour « selon le goût »), `optionnel`, `remplacable_par` (liste d'aliments), `ordre` |
-| Réalisation | `recette_id`, `horodatage`, `portions`, `note` ? : l'historique « déjà fait », et la source des mouvements de consommation |
+**Recette**
+
+| Champ | Type | Rôle |
+| --- | --- | --- |
+| `titre` | texte | dans la langue de la recette |
+| `langue` | code de langue (`fr`) | |
+| `origine` | `saisie`, `import`, `recherche` ou `generee` | d'où elle vient ; une recette générée est marquée comme telle |
+| `favori` | booléen | dans la bibliothèque |
+| `url` ? | texte | la page d'un import ou d'une recherche |
+| `portions` | entier | les portions de la recette telle qu'écrite |
+| `temps_actif_min` ? | entier | |
+| `temps_total_min` ? | entier | |
+| `etapes` | liste de textes | |
+| `etiquettes` | liste de clés | ce qui la décrit pour la requête du soir (`plat-chaud`) |
+| `note` ? | texte | ce que l'utilisateur en dit |
+
+**Ingrédient de recette**
+
+| Champ | Type | Rôle |
+| --- | --- | --- |
+| `recette_id` | UUID | |
+| `aliment_id` | UUID | une recette ne parle que d'aliments |
+| `quantite` ? | Quantité précise | absente pour « selon le goût » |
+| `optionnel` | booléen | |
+| `remplacable_par` | liste d'UUID d'aliments | |
+| `ordre` | entier | |
+
+**Réalisation** : l'historique « déjà fait », et l'origine des mouvements de
+consommation.
+
+| Champ | Type | Rôle |
+| --- | --- | --- |
+| `recette_id` | UUID | |
+| `horodatage` | instant | quand elle a été cuisinée |
+| `portions` | entier | |
+| `note` ? | texte | |
 
 ### Plan de repas et article de courses (phase 3)
 
-| Entité | Champs |
-| --- | --- |
-| Plan de repas | `date`, `recette_id`, `portions`, `statut` (`prevu`, `fait`, `saute`) |
-| Article de courses | `aliment_id`, `quantite` ?, `raison` (`plan`, `recurrence`, `manuel`), `etat` (`a-acheter`, `achete`, `retire`), `bring` ? : {`id_externe`, `synchronise_le`} |
+**Plan de repas**
+
+| Champ | Type | Rôle |
+| --- | --- | --- |
+| `date` | date | le jour du repas |
+| `recette_id` | UUID | |
+| `portions` | entier | |
+| `statut` | `prevu`, `fait` ou `saute` | |
+
+**Article de courses**
+
+| Champ | Type | Rôle |
+| --- | --- | --- |
+| `aliment_id` | UUID | une liste de courses ne parle que d'aliments |
+| `quantite` ? | Quantité précise | |
+| `raison` | `plan`, `recurrence` ou `manuel` | ce que l'article dit de lui |
+| `etat` | `a-acheter`, `achete` ou `retire` | |
+| `bring` ? | {`id_externe` texte, `synchronise_le` instant} | son double dans Bring! |
 
 ### Foyer et membre (dès la phase 0, partagés en phase 4)
 
@@ -185,10 +241,22 @@ Un foyer et un membre existent dès la première ouverture, implicites, pour
 que chaque mouvement ait un auteur ; le partage de la phase 4 n'ajoute que
 d'autres membres.
 
-| Entité | Champs |
-| --- | --- |
-| Foyer | `nom` ?, `couverts_defaut` |
-| Membre | `foyer_id`, `nom` ?, `aversions` (liste d'aliments), `regimes` (liste d'Étiquettes de régime), `allergies` (liste d'Allergènes) |
+**Foyer**
+
+| Champ | Type | Rôle |
+| --- | --- | --- |
+| `nom` ? | texte | |
+| `couverts_defaut` | entier | le nombre de couverts d'une requête du soir |
+
+**Membre**
+
+| Champ | Type | Rôle |
+| --- | --- | --- |
+| `foyer_id` | UUID | |
+| `nom` ? | texte | |
+| `aversions` | liste d'UUID d'aliments | |
+| `regimes` | liste d'Étiquettes de régime | |
+| `allergies` | liste d'Allergènes | |
 
 ### Mesure (phase 1)
 
@@ -198,21 +266,30 @@ Les mesures des objectifs, gardées sur l'appareil.
 | --- | --- | --- |
 | `objectif` | `o1`, `o2` ou `o3` | |
 | `canal` ? | Source | pour O2 |
-| `debut`, `fin` | instants | pour O1 et O2 |
-| `lots_tires` ? | liste de {`lot_id`, `juste`} | pour le contrôle O3 |
+| `debut` ?, `fin` ? | instants | pour O1 et O2 |
+| `lots_tires` ? | liste de {`lot_id` UUID, `juste` booléen} | pour le contrôle O3 |
 
 La mesure O4 n'a pas d'entité : elle compte les mouvements `perte`.
 
 ## Ce que ce modèle laisse de côté
 
-- Le prix, hors périmètre : un lot « cher » ne se connaît pas ; les
-  questions du jour retiennent les lots frais ou entamés et peu sûrs.
+- Le prix, que la spécification met hors périmètre. Mais la règle des
+  questions du jour (spécification, phase 1, et ADR-0006) vise les lots
+  « chers » : sans prix, « cher » ne se connaît pas. Proposé : les questions
+  retiennent les lots frais ou entamés, et peu sûrs.
 - La règle de fusion de la synchronisation (B-0007).
 - Les valeurs nutritionnelles, plus tard.
 
 ## Questions tranchées par l'approbation
 
-Les fractions des niveaux (100 %, 50 %, 15 %), les UUID v7 et v5, les
-listes d'emplacements, de sources et d'étiquettes, le foyer et le membre
-implicites dès la phase 0, et les deux instants du mouvement (quand la
-chose a eu lieu, quand elle a été écrite).
+- Les fractions des niveaux (100 %, 50 %, 15 %).
+- Les UUID v7 et v5.
+- Les listes d'emplacements, de sources et d'étiquettes de régime.
+- Les deux instants du mouvement : quand la chose a eu lieu, quand elle a
+  été écrite.
+- Une consommation ou une perte sans quantité : tout ce qui reste du lot.
+- Trois écarts avec l'architecture, qui changera avec l'approbation : le
+  foyer et le membre implicites dès la phase 0, et non en phase 4 ; deux
+  entités qu'elle ne nomme pas, la réalisation et la mesure.
+- Un écart avec la spécification et ADR-0006 : « cher » retiré de la
+  règle des questions du jour, faute de prix.
