@@ -20,5 +20,6 @@ Le fichier se nomme d'après la fonction (par exemple, pour le stock calculé
 depuis le journal : stock-journal.md). Le sujet du backlog de la fonction
 renvoie à sa spécification ; la demande qui l'approuve aussi.
 
-Aucune spécification par fonction n'est encore écrite : la première sera
-celle du modèle de données, en phase 0.
+Les spécifications écrites :
+
+- [le modèle de données](modele-de-donnees.md), en phase 0 (B-0013).
