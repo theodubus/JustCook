@@ -1,0 +1,24 @@
+# Spécifications par fonction
+
+Une spécification par fonction de la [spécification du produit](../specification.md),
+écrite et approuvée par Théo avant le code de la fonction
+([ADR-0001](../../memory/decisions/ADR-0001-ou-vit-la-documentation-du-projet.md)).
+
+Chacune dit, en une page :
+
+- **ce que fait la fonction**, et le parcours principal avec son nombre de
+  gestes (règle R1) ;
+- **les règles du domaine** qu'elle met en jeu, chacune avec ses cas d'essai
+  en données, rangés à côté d'elle
+  ([ADR-0003](../../memory/decisions/ADR-0003-les-cas-d-essai-du-domaine-s-ecrivent-en-donnees-h.md)) ;
+- **les tâches d'IA** qu'elle appelle, avec leur schéma de sortie ;
+- **ses critères d'acceptation**, repris de la spécification du produit et
+  précisés ;
+- **ce qu'elle laisse de côté**.
+
+Le fichier se nomme d'après la fonction (par exemple, pour le stock calculé
+depuis le journal : stock-journal.md). Le sujet du backlog de la fonction
+renvoie à sa spécification ; la demande qui l'approuve aussi.
+
+Aucune spécification par fonction n'est encore écrite : la première sera
+celle du modèle de données, en phase 0.
