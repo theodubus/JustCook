@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0002 — Le domaine métier est du code pur, isolé et testé avant toute interface
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@7b3613b0, F-0010@427f48d2, F-0007@641d7cc0, ADR-0003@9b4e7d0b, B-0005@67399b18
+> statut : acceptée · date : 2026-10-31 · lu : decisions@7b3613b0, F-0010@427f48d2, F-0007@641d7cc0, ADR-0003@9b4e7d0b, B-0005@67399b18
 
 ## Contexte
 

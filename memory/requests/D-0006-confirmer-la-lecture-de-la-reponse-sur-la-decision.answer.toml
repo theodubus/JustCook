@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0006-confirmer-la-lecture-de-la-reponse-sur-la-decision.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-10-31"
+canal = "conversation"
+citation = "Et tu as bien compris la réponse d'adr 0001"
+empreinte = "sha256:cf138ddf20c60242c36d3abb85278efc59800b236e1048da3a06a4fd6923657b"

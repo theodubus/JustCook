@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0003 — Les cas d'essai du domaine s'écrivent en données, hors de tout langage
 
-> statut : proposée · date : 2026-10-31 · lu : decisions@c2e13b9d, F-0012@6aaf7355, F-0014@5487e2e7, B-0005@67399b18, B-0008@df5e9840, D-0001@6ae98e8d
+> statut : acceptée · date : 2026-10-31 · lu : decisions@c2e13b9d, F-0012@6aaf7355, F-0014@5487e2e7, B-0005@67399b18, B-0008@df5e9840, D-0001@6ae98e8d
 
 ## Contexte
 
