@@ -22,4 +22,5 @@ renvoie à sa spécification ; la demande qui l'approuve aussi.
 
 Les spécifications écrites :
 
-- [le modèle de données](modele-de-donnees.md), en phase 0 (B-0013).
+- [le modèle de données](modele-de-donnees.md), en phase 0 (B-0013),
+  approuvée par D-0017.
