@@ -7,10 +7,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 La phase 0, jalon B-0023. Une branche par lot (J-2026-10-31-R), chacune
 partie de la précédente : B-0013 sur `ccr-35b701f9-ryyris` (pull request
-3, empilée sur la 2) ; B-0014 sur `ccr-35b701f9-ryyris-b0014` (pull
-request 4) ; B-0016, le banc d'essai, fait sur `ccr-35b701f9-ryyris-b0016`
-(J-2026-10-31-T). Prêts ensuite : B-0010, les questions du cadrage à
-reposer à Théo, et B-0015, les règles et leurs cas.
+3, empilée sur la 2), B-0014 sur `-b0014` (pull request 4), B-0016 sur
+`-b0016`, B-0010 sur `-b0010`. B-0010 attend Théo : les six questions du
+cadrage sont reposées, D-0018 à D-0023 (J-2026-10-31-U).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -34,8 +33,8 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 
 ## Prochaines étapes
 
-- B-0010 : reposer à Théo les six questions du cadrage, chacune en demande
-  nouvelle qui remplace la retirée (D-0007 à D-0012), empreintes relues.
+- B-0010 : consigner chaque réponse de Théo à D-0018 à D-0023, mot pour
+  mot ; clore B-0010 quand les six ont la leur.
 - B-0015 : une spécification par règle (stock, conversions, DLC,
   confiance) avec ses cas au format de docs/specs/cas-d-essai.md, soumise à
   Théo par une demande.

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0010 — Répondre aux questions ouvertes du cadrage
 
-> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@89b2de1b · après : B-0016
+> statut : en-cours · origine : J-2026-10-31-B · lu : backlog@89b2de1b · après : B-0016 · pour : humain
 
 Le cadrage laisse six questions ouvertes (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#décisions-à-prendre). Elles
 reviennent à l'humain. Posées en demandes le 2026-10-31 (la 1 en D-0007, la 2
@@ -10,6 +10,9 @@ D-0012), puis retirées à sa demande : elles se reposent quand les
 prototypes et le corpus du banc, qui attendent ce sujet, sont prêts à
 démarrer (J-2026-10-31-M). Le sujet se clôt quand les six ont leur
 réponse.
+
+Reposées le 2026-10-31, une fois le banc d'essai fait (J-2026-10-31-U) :
+D-0018 à D-0023, dans l'ordre des questions.
 
 1. Quel téléphone Android sert de référence (mémoire, puce) pour l'IA
    embarquée ? Conditionne le prototype du framework (B-0005).
