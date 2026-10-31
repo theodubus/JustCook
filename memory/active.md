@@ -41,9 +41,8 @@ se relaie mot pour mot (`socle answer --relayed`).
 ## Prochaines étapes
 
 - Fait : D-0001 répondue (J-2026-10-31-D) ; schémas du cadrage archivés
-  (J-2026-10-31-E).
-- En attente : D-0002, l'approbation de la spécification
-  (docs/specification.md).
-- Ensuite : l'architecture et ses ADR, soumises par une demande ; puis les
-  demandes des questions ouvertes, le backlog en jalons, et l'ordre des
-  jalons soumis par une demande.
+  (J-2026-10-31-E) ; spécification approuvée par D-0002 (J-2026-10-31-G).
+- En attente : D-0003, l'approbation de l'architecture (docs/architecture.md)
+  et de ses douze ADR, toutes « proposées » jusqu'à la réponse.
+- Ensuite : une demande par question ouverte, le backlog en jalons, et
+  l'ordre des jalons soumis par une demande.
