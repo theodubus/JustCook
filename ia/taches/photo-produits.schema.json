@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:justcook:tache:photo-produits:1",
+  "title": "Tâche « photo de produits », version 1",
+  "description": "Les produits vus sur une photo (courses posées, étagère, frigo ouvert), à valider par l'utilisateur. Le conditionnement est donné tel qu'imprimé ; la conversion en unités de base est une règle du code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["produits"],
+  "properties": {
+    "produits": {
+      "description": "Une entrée par produit distinct ; des articles identiques se comptent dans nombre.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/produit"}
+    }
+  },
+  "$defs": {
+    "produit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["aliment", "marque", "nombre", "conditionnement", "niveau"],
+      "properties": {
+        "aliment": {
+          "description": "Le nom de l'aliment, en français, au singulier, sans marque ; null si le produit n'est pas reconnu.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "marque": {
+          "description": "La marque lisible ; null sinon.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "nombre": {
+          "description": "Le nombre d'articles identiques.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "conditionnement": {
+          "description": "Le contenu d'un article, tel qu'imprimé ; null s'il n'est pas lisible.",
+          "anyOf": [{"$ref": "#/$defs/quantite"}, {"type": "null"}]
+        },
+        "niveau": {
+          "description": "Le niveau d'un produit entamé et visible ; null si le produit est fermé ou si le niveau ne se voit pas.",
+          "enum": ["plein", "entame", "presque-fini", null]
+        }
+      }
+    },
+    "quantite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valeur", "unite"],
+      "properties": {
+        "valeur": {"type": "number", "exclusiveMinimum": 0},
+        "unite": {"enum": ["g", "kg", "ml", "cl", "l", "piece"]}
+      }
+    }
+  }
+}

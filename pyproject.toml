@@ -6,5 +6,6 @@ testpaths = ["tests"]
 
 [tool.mutmut]
 source_paths = ["src/"]
-# Les tests qui balaient le dépôt lisent ses spécifications et leurs cas.
-also_copy = ["docs/"]
+# Les tests qui balaient le dépôt lisent ses spécifications, leurs cas, les
+# schémas des tâches d'IA et le corpus du banc.
+also_copy = ["docs/", "ia/", "banc/"]

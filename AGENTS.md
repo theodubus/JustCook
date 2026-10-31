@@ -17,15 +17,21 @@ Où est quoi :
 - `memory/archives/` : le cadrage d'origine et ses schémas.
 - `src/` : les outils Python du dépôt (ADR-0013), sans dépendance hors de
   la bibliothèque standard ; `src/cas_essai` vérifie la forme des cas
-  d'essai du domaine (`docs/specs/cas-d-essai.md`). Leurs tests sont sous
-  `tests/`, leurs réglages dans `pyproject.toml`.
+  d'essai du domaine (`docs/specs/cas-d-essai.md`), `src/banc_ia` est le
+  banc d'essai de l'IA (`docs/specs/banc-d-essai.md`). Leurs tests sont
+  sous `tests/`, leurs réglages dans `pyproject.toml`.
+- `ia/taches/` : les schémas JSON des tâches d'IA ; `banc/corpus/` : le
+  corpus annoté du banc.
 
 Commandes :
 
 - `python3 -m pytest -q --ignore=mutants` : tous les tests, dont la forme
-  de tous les cas d'essai de docs/specs.
+  de tous les cas d'essai de docs/specs, des schémas et du corpus.
 - `PYTHONPATH=src python3 -m cas_essai docs/specs` : la forme des cas
   seule, un défaut par ligne.
+- `PYTHONPATH=src python3 -m banc_ia verifier` : la forme des schémas et
+  du corpus ; `... noter --fournisseur rejeu --sorties <dossier>` note un
+  fournisseur.
 
 L'app n'a pas encore de code : son langage et ses commandes viendront avec
 son squelette, une fois le framework mobile choisi ; cette section les
