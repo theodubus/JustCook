@@ -5,6 +5,8 @@
 
 Les entités de l'architecture, champ par champ, avant tout code (ADR-0004, ADR-0005, ADR-0006).
 
+Spécification : docs/specs/modele-de-donnees.md, soumise à Théo par D-0017.
+
 ## Critères d'acceptation
 
 - docs/specs/modele-de-donnees.md est écrite et approuvée par Théo par une demande

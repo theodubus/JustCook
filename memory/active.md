@@ -26,8 +26,12 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 
 ## Prochaines étapes
 
-- B-0013 : relire le brouillon contre l'architecture et les ADR, le
-  préciser, puis le soumettre à Théo par une demande ; consigner sa réponse.
+- B-0013 : la spécification est soumise par D-0017 (J-2026-10-31-P) ;
+  consigner la réponse de Théo mot pour mot. Sur `valider` : clore B-0013 et
+  mettre à jour la table des entités de l'architecture (foyer et membre dès
+  la phase 0, réalisation et mesure). Sur `sans-cher` : de plus, une ADR qui
+  remplace ADR-0006 sur ce point et un amendement de la spécification, par
+  une demande.
 - B-0016 : les schémas des tâches d'IA, le format du corpus, le lanceur
   Python et ses tests.
 - Quand B-0016 est fait, B-0010 devient prêt : reposer à Théo les questions
