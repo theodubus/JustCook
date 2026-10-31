@@ -83,7 +83,7 @@ La notion canonique, indépendante de la marque.
 | `cle` | texte | identifiant lisible du référentiel (`beurre-doux`) ; vide pour un aliment créé par l'utilisateur |
 | `noms` | nom par langue | le nom affiché ; le français est exigé |
 | `synonymes` | listes de textes par langue | ce que la voix ou un ticket peut dire pour lui |
-| `categorie` | clé | la catégorie (`viande-hachee`), qui fixe la vitesse de perte de confiance et la conservation par défaut |
+| `categorie` | clé | la catégorie (`viande-hachee`), qui fixe la vitesse de perte de confiance, la conservation par défaut, et si l'aliment est cher |
 | `rayon` | clé | le regroupement de la liste de courses |
 | `dimension` | Dimension | l'unité de base de son stock |
 | `densite_g_par_ml` ? | décimal | conversion entre masse et volume |
@@ -96,9 +96,11 @@ La notion canonique, indépendante de la marque.
 | `origine` | `referentiel` ou `utilisateur` | |
 
 Une catégorie n'est pas une entité : c'est une clé du référentiel livré
-avec l'app (B-0026), qui lui donne sa conservation par défaut et sa vitesse
-de perte de confiance. Un aliment du référentiel a sa propre conservation ;
-un aliment créé par l'utilisateur prend celle de sa catégorie.
+avec l'app (B-0026), qui lui donne sa conservation par défaut, sa vitesse
+de perte de confiance, et une marque « chère » (viandes, poissons,
+fromages) pour la règle des questions du jour. Un aliment du référentiel a
+sa propre conservation ; un aliment créé par l'utilisateur prend celle de
+sa catégorie.
 
 ### Produit (phase 0)
 
@@ -273,10 +275,10 @@ La mesure O4 n'a pas d'entité : elle compte les mouvements `perte`.
 
 ## Ce que ce modèle laisse de côté
 
-- Le prix, que la spécification met hors périmètre. Mais la règle des
-  questions du jour (spécification, phase 1, et ADR-0006) vise les lots
-  « chers » : sans prix, « cher » ne se connaît pas. Proposé : les questions
-  retiennent les lots frais ou entamés, et peu sûrs.
+- Le prix, que la spécification met hors périmètre. La règle des
+  questions du jour (spécification, phase 1, et ADR-0006) vise pourtant les
+  lots « chers » : « cher » se lit donc par la catégorie de l'aliment, pas
+  par un prix.
 - La règle de fusion de la synchronisation (B-0007).
 - Les valeurs nutritionnelles, plus tard.
 
@@ -291,5 +293,4 @@ La mesure O4 n'a pas d'entité : elle compte les mouvements `perte`.
 - Trois écarts avec l'architecture, qui changera avec l'approbation : le
   foyer et le membre implicites dès la phase 0, et non en phase 4 ; deux
   entités qu'elle ne nomme pas, la réalisation et la mesure.
-- Un écart avec la spécification et ADR-0006 : « cher » retiré de la
-  règle des questions du jour, faute de prix.
+- « Cher » lu par la catégorie, faute de prix.
