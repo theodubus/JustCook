@@ -24,6 +24,12 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 - « Ne pousse rien sur main. » ; une pull request se fait « sans la
   fusionner » (J-2026-10-31-N).
 - « N'ajoute aucun autre dépôt à cette session. » (J-2026-10-31-O).
+- « enchaîne les sujets prêts du backlog sans attendre mon feu vert. À
+  chaque lot de travail fini, vert et poussé, ouvre une pull request vers
+  main et donne-m'en le lien. Ne t'arrête que quand une décision me revient
+  (une demande, avec son lien) ou quand plus rien n'est prêt. »
+  (J-2026-10-31-R). Donc une branche par lot, ccr-35b701f9-ryyris-<sujet>,
+  partie du lot d'avant tant qu'il n'est pas fusionné.
 
 ## Prochaines étapes
 
