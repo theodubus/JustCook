@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0010 — Répondre aux questions ouvertes du cadrage
 
-> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@89b2de1b · après : B-0016
+> statut : en-cours · origine : J-2026-10-31-B · lu : backlog@89b2de1b · après : B-0016
 
 Le cadrage laisse six questions ouvertes (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#décisions-à-prendre). Elles
 reviennent à l'humain. Posées en demandes le 2026-10-31 (la 1 en D-0007, la 2
