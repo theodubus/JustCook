@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0023-choisir-comment-l-app-sollicite-l-utilisateur.md, dont l'empreinte suit.
+reponse = "valider"
+texte = "Aucune notification : les questions viennent à l'ouverture de l'app. Elles se choisissent avec intelligence et parcimonie : jamais chaque jour sur ce qui ne périme pas ; plutôt sur ce qui périme et a pu être fini (la salade du début de semaine). Une question remonte la confiance mais gêne un peu l'utilisateur."
+par = "Théo"
+date = "2026-11-01"
+canal = "conversation"
+citation = "D0023 aucune notif, ouverture de l'app\nEt le faire intelligemment, inutile de poser des questions tous les jours sur des aliments qui ne périment pas, tandis que demander si \"vous avez fini la salade du debut de semaine\" par ex est plus pertinent, le faire en jon intelligence pour rester à jour sans trop importuner l'utilisateur (demander pour in ingrédient fait monter le degré de confiance mais c'est une mini gêne pour l'utilisateur, a utiliser avec parcimonie)"
+empreinte = "sha256:1fa233a76164909bc569ba36eda02f0899975afdf5feb4b43fca1d7bd4eadeaa"

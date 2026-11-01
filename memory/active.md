@@ -7,9 +7,8 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 La pull request 7, sur `ccr-35b701f9-ryyris` : la mise à jour du socle,
 validée par D-0024 (J-2026-11-01-B). Chaque lot suivant s'y ajoute tant
-qu'elle est ouverte. B-0010 : Théo a répondu à D-0019, D-0020 et D-0021 ;
-D-0023, D-0026 (qui remplace D-0018) et D-0027 (qui remplace D-0022)
-attendent (J-2026-11-01-D).
+qu'elle est ouverte. Les six questions du cadrage ont leur réponse
+(J-2026-11-01-E) ; l'IA auto-hébergée revient en non prioritaire (D-0028).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -29,6 +28,12 @@ Consignes de Théo, valables au-delà du tour, texte exact :
   productif, il faut qu'il convienne à tout le monde » (J-2026-11-01-C).
   Donc : aucune question ni aucun choix réglé sur l'usage personnel de
   Théo ; on demande ce qui convient aux utilisateurs en général.
+- « Aussi penser a faire tester les fonctionnalité à l'utilisateur (moi)
+  de temps en temps quand on a beaucoup avancé, me faire tester un ensemble
+  de facture pour voir si j'approuve le parcours utilisateur (pas encore
+  pour tout de suite mais y penser) » (J-2026-11-01-E). Donc : quand un
+  ensemble de fonctions se tient, proposer à Théo une séance d'essai de
+  leurs parcours, par une demande.
 - « enchaîne les sujets prêts du backlog sans attendre mon feu vert. [...]
   Ne t'arrête que quand une décision me revient (une demande, avec son
   lien) ou quand plus rien n'est prêt. » (J-2026-10-31-R). La livraison,
@@ -38,8 +43,6 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 
 ## Prochaines étapes
 
-- B-0010 : consigner les réponses de Théo à D-0023, D-0026 et D-0027, mot
-  pour mot ; clore B-0010 quand elles sont là.
 - B-0015 : une spécification par règle (stock, conversions, DLC,
   confiance) avec ses cas au format de docs/specs/cas-d-essai.md, soumise à
   Théo par une demande.
