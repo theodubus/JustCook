@@ -99,7 +99,7 @@ deux semaines.
 
 | Fonction | Ce que rend l'app | Acceptée quand |
 | --- | --- | --- |
-| Serveur optionnel | Synchronisation entre appareils, sauvegardes chiffrées, IA lourde locale, interface web | l'app sans serveur garde toutes les fonctions des phases 1 à 3 |
+| Serveur optionnel | Synchronisation entre appareils, sauvegardes chiffrées, interface web ; une charge légère, sans modèle d'IA auto-hébergé (D-0019) | l'app sans serveur garde toutes les fonctions des phases 1 à 3 |
 | Foyer | Un inventaire partagé entre membres, chaque mouvement signé de son auteur | deux téléphones convergent après une coupure réseau |
 | iOS | L'app sur iPhone, depuis le même code | les tests du domaine passent sur les deux plateformes |
 | Import d'outils existants | Le stock depuis Grocy, les recettes depuis Mealie ou Tandoor | un export de chacun s'importe sans perte d'aliment |
