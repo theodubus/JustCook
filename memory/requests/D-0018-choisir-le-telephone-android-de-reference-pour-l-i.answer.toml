@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0018-choisir-le-telephone-android-de-reference-pour-l-i.md, dont l'empreinte suit.
+reponse = "contexte-insuffisant"
+texte = "Théo demande pourquoi adapter l'app à un seul téléphone : le code doit marcher sur tous les téléphones. À réexpliquer dans une demande qui remplace celle-ci."
+par = "Théo"
+date = "2026-11-01"
+canal = "conversation"
+citation = "D0018 pourquoi adapter a un seul téléphone ?? Le code est censé marcher sur tous les téléphones"
+empreinte = "sha256:eab3c88d52bb39959f0dac93df7b0e3a7f60a6fd1513613c44c8ef40408a34a0"

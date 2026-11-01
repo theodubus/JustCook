@@ -23,6 +23,11 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 - « Ne pousse rien sur main. » ; une pull request se fait « sans la
   fusionner » (J-2026-10-31-N).
 - « N'ajoute aucun autre dépôt à cette session. » (J-2026-10-31-O).
+- « arrête de faire par rapoort a "mes habitudes" [...] je finirais par le
+  publier l'outil donc trop le personnaliser a mes habitudes est contre
+  productif, il faut qu'il convienne à tout le monde » (J-2026-11-01-C).
+  Donc : aucune question ni aucun choix réglé sur l'usage personnel de
+  Théo ; on demande ce qui convient aux utilisateurs en général.
 - « enchaîne les sujets prêts du backlog sans attendre mon feu vert. [...]
   Ne t'arrête que quand une décision me revient (une demande, avec son
   lien) ou quand plus rien n'est prêt. » (J-2026-10-31-R). La livraison,
