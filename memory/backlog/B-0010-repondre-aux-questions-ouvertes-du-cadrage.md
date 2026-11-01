@@ -14,6 +14,10 @@ réponse.
 Reposées le 2026-10-31, une fois le banc d'essai fait (J-2026-10-31-U) :
 D-0018 à D-0023, dans l'ordre des questions.
 
+Le 2026-11-01 (J-2026-11-01-C, J-2026-11-01-D) : répondues, D-0019 (2),
+D-0020 (3) et D-0021 (4) ; la 1 revient en D-0026 et la 5 en D-0027,
+reformulées pour convenir à tous ; la 6 attend en D-0023.
+
 1. Quel téléphone Android sert de référence (mémoire, puce) pour l'IA
    embarquée ? Conditionne le prototype du framework (B-0005).
 2. Un serveur domestique (NAS, mini-PC) et un GPU sont-ils disponibles ?
