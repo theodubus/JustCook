@@ -5,6 +5,12 @@
 
 La troisième source des propositions, sur les sources choisies (question 5 de B-0010).
 
+Deux étages (D-0027) : une liste de sites fiables, tenue par le projet,
+en source prioritaire ; toute page en français à données structurées en
+source secondaire, pour le compromis entre quantité et qualité. Quand
+aucune recette existante ne convient aux ingrédients, la recette générée
+prend le relais (B-0046).
+
 ## Critères d'acceptation
 
 - la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code

@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0015 — L'IA passe par une couche fournisseur à deux niveaux, le téléphone d'abord, sinon un fournisseur cloud avec la clé de l'utilisateur
 
-> statut : acceptée · date : 2026-11-01 · lu : decisions@a95bfb8c, ADR-0007@e7cb6fe1, D-0019@fbecb0ec, F-0009@1666f279, ADR-0008@c704b862, ADR-0010@b61769b9, B-0060@8366f8d9, B-0006@b9ee089f
+> statut : remplacée · remplacée-par : ADR-0016 · date : 2026-11-01 · lu : decisions@a95bfb8c, ADR-0007@e7cb6fe1, D-0019@fbecb0ec, F-0009@1666f279, ADR-0008@c704b862, ADR-0010@b61769b9, B-0060@8366f8d9, B-0006@b9ee089f, ADR-0016@cb634f75
 
 ## Contexte
 

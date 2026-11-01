@@ -11,7 +11,7 @@ le code est sous `src/banc_ia`.
 ## Les tâches et leurs schémas
 
 Une tâche d'IA a un schéma JSON qui fixe sa sortie
-([ADR-0015](../../memory/decisions/ADR-0015-l-ia-passe-par-une-couche-fournisseur-a-deux-nivea.md)).
+([ADR-0016](../../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md)).
 Les schémas vivent sous ia/taches, un fichier `<tâche>.schema.json` par
 tâche. Leur version est dans leur `$id`, comme `urn:justcook:tache:ticket:1`.
 
@@ -152,7 +152,7 @@ annotation mal formés font échouer la CI.
 
 - Le corpus lui-même : 30 tickets et 30 photos annotés, que Théo choisit
   (B-0017).
-- Les fournisseurs réels (le téléphone, le cloud) et les prompts des
+- Les fournisseurs réels (le téléphone, le cloud, plus tard l'auto-hébergé) et les prompts des
   tâches.
 - Les tâches des phases suivantes : commande vocale, import de recette,
   requête du soir, recette générée.

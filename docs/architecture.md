@@ -13,11 +13,11 @@ des décisions.
 
 ## Vue d'ensemble
 
-L'app fonctionne seule sur le téléphone ; le serveur, optionnel et léger,
-ajoute le partage en foyer, les sauvegardes et l'interface web. L'IA tourne
-sur le téléphone, sinon chez un fournisseur cloud avec la clé de
-l'utilisateur ; aucun modèle n'est auto-hébergé
-([ADR-0015](../memory/decisions/ADR-0015-l-ia-passe-par-une-couche-fournisseur-a-deux-nivea.md)).
+L'app fonctionne seule sur le téléphone ; le serveur, optionnel, ajoute le
+partage en foyer, les sauvegardes et l'interface web. L'IA tourne sur le
+téléphone, sinon chez un fournisseur cloud avec la clé de l'utilisateur ;
+plus tard, et sans priorité, sur un serveur auto-hébergé, chez soi ou sur
+un VPS ([ADR-0016](../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md)).
 
 ```mermaid
 flowchart TB
@@ -35,6 +35,7 @@ flowchart TB
     subgraph srv["Serveur auto-hébergé, optionnel"]
         api["API, synchronisation, sauvegardes chiffrées"]
         web["Interface web : semaine, recettes"]
+        ias["IA auto-hébergée, plus tard"]
         cos["Connecteurs : Bring!, import de recettes"]
     end
     subgraph ext["Services externes"]
@@ -44,6 +45,7 @@ flowchart TB
     end
     sto <-->|"synchronisation du journal, foyer"| api
     ia -.->|"si l'appareil ne suffit pas et qu'une clé est mise"| byok
+    ia -.->|"plus tard, si l'utilisateur la désigne"| ias
     con -->|"sans serveur"| off
     con -->|"sans serveur"| tiers
     cos --> tiers
@@ -60,10 +62,10 @@ parlent directement aux services externes.
 | Application | Écrans et parcours ; toute saisie finit sur l'écran de validation ; textes par catalogue | [ADR-0011](../memory/decisions/ADR-0011-aucun-texte-en-dur-interface-unites-et-noms-d-alim.md) |
 | Domaine | Stock depuis le journal, conversions, péremption, confiance, score des recettes, plan et courses ; l'heure en paramètre | [ADR-0002](../memory/decisions/ADR-0002-le-domaine-metier-est-du-code-pur-isole-et-teste-a.md), [ADR-0003](../memory/decisions/ADR-0003-les-cas-d-essai-du-domaine-s-ecrivent-en-donnees-h.md) |
 | Stockage local | Le journal en ajout seul, les autres entités datées, tout identifié par UUID | [ADR-0004](../memory/decisions/ADR-0004-le-stock-est-la-somme-d-un-journal-de-mouvements-e.md) |
-| Fournisseur d'IA | Une interface par tâche, un schéma JSON par sortie, deux niveaux interchangeables (le téléphone, puis le cloud avec la clé de l'utilisateur), les correspondances apprises d'abord | [ADR-0015](../memory/decisions/ADR-0015-l-ia-passe-par-une-couche-fournisseur-a-deux-nivea.md) |
+| Fournisseur d'IA | Une interface par tâche, un schéma JSON par sortie, trois niveaux interchangeables (le téléphone, puis le cloud avec la clé de l'utilisateur, plus tard un serveur auto-hébergé), les correspondances apprises d'abord | [ADR-0016](../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md) |
 | Connecteurs | Open Food Facts, Bring!, recettes en ligne, fournisseur cloud : chacun optionnel, l'app continue sans | [ADR-0009](../memory/decisions/ADR-0009-les-services-externes-sont-des-connecteurs-optionn.md) |
 | Coffre et réglages | Les clés dans le coffre de la plateforme, la liste des services sortants | [ADR-0010](../memory/decisions/ADR-0010-les-donnees-restent-sur-l-appareil-aucune-telemetr.md) |
-| Serveur optionnel | Charge légère seulement : synchronisation et foyer, sauvegardes, interface web, connecteurs | B-0006, B-0007, B-0008 |
+| Serveur optionnel | Synchronisation et foyer, sauvegardes, interface web, connecteurs ; plus tard, l'IA auto-hébergée | B-0006, B-0007, B-0008, B-0070 |
 | Banc d'essai | Le corpus annoté et son lanceur Python, hors de l'app | [ADR-0008](../memory/decisions/ADR-0008-un-banc-d-essai-de-l-ia-versionne-dans-le-depot-ju.md) |
 
 ## Le modèle de données
@@ -160,7 +162,7 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0004](../memory/decisions/ADR-0004-le-stock-est-la-somme-d-un-journal-de-mouvements-e.md) | Le stock est la somme d'un journal de mouvements en ajout seul, chaque entité identifiée par un UUID |
 | [ADR-0005](../memory/decisions/ADR-0005-l-aliment-canonique-est-separe-du-produit-et-une-q.md) | L'aliment canonique est séparé du produit, et une quantité est précise ou un niveau |
 | [ADR-0006](../memory/decisions/ADR-0006-chaque-lot-porte-une-confiance-qui-baisse-avec-le.md) | Chaque lot porte une confiance, qui baisse avec le temps et remonte à chaque confirmation |
-| [ADR-0007](../memory/decisions/ADR-0007-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md) | L'IA passe par une couche fournisseur à trois niveaux, et chaque sortie est un JSON strict validé par l'utilisateur ; remplacée par ADR-0015 |
+| [ADR-0007](../memory/decisions/ADR-0007-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md) | L'IA passe par une couche fournisseur à trois niveaux, et chaque sortie est un JSON strict validé par l'utilisateur ; remplacée par ADR-0015, puis ADR-0016 |
 | [ADR-0008](../memory/decisions/ADR-0008-un-banc-d-essai-de-l-ia-versionne-dans-le-depot-ju.md) | Un banc d'essai de l'IA, versionné dans le dépôt, juge chaque fournisseur et chaque changement de prompt |
 | [ADR-0009](../memory/decisions/ADR-0009-les-services-externes-sont-des-connecteurs-optionn.md) | Les services externes sont des connecteurs optionnels, et l'app reste entière sans eux |
 | [ADR-0010](../memory/decisions/ADR-0010-les-donnees-restent-sur-l-appareil-aucune-telemetr.md) | Les données restent sur l'appareil : aucune télémétrie, et les clés de l'utilisateur chiffrées sur l'appareil |
@@ -168,4 +170,5 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0012](../memory/decisions/ADR-0012-le-framework-mobile-se-departage-par-deux-prototyp.md) | Le framework mobile se départage par deux prototypes de trois jours, Flutter et Kotlin avec Compose Multiplatform |
 | [ADR-0013](../memory/decisions/ADR-0013-les-outils-python-du-depot-vivent-sous-src-leurs-t.md) | Les outils Python du dépôt vivent sous src, leurs tests sous tests, sans dépendance hors de pytest |
 | [ADR-0014](../memory/decisions/ADR-0014-le-banc-note-chaque-sortie-par-le-f1-de-ses-elemen.md) | Le banc note chaque sortie par le F1 de ses éléments justes en tous leurs champs, et une sortie hors schéma vaut zéro |
-| [ADR-0015](../memory/decisions/ADR-0015-l-ia-passe-par-une-couche-fournisseur-a-deux-nivea.md) | L'IA passe par une couche fournisseur à deux niveaux, le téléphone d'abord, sinon un fournisseur cloud avec la clé de l'utilisateur |
+| [ADR-0015](../memory/decisions/ADR-0015-l-ia-passe-par-une-couche-fournisseur-a-deux-nivea.md) | L'IA passe par une couche fournisseur à deux niveaux, le téléphone d'abord, sinon un fournisseur cloud avec la clé de l'utilisateur ; remplacée par ADR-0016 |
+| [ADR-0016](../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md) | L'IA passe par une couche fournisseur à trois niveaux : le téléphone, puis le cloud avec la clé de l'utilisateur, et plus tard un serveur auto-hébergé |
