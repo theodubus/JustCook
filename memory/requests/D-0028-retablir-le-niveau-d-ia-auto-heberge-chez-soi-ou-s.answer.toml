@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0028-retablir-le-niveau-d-ia-auto-heberge-chez-soi-ou-s.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-11-01"
+canal = "conversation"
+citation = "En fait le auto hebergé chez soi ou vps, retablis le, mais en non prioritaire, pour l'instant local ou api"
+empreinte = "sha256:24938343f96bd875651b8f828e066a7d3731eca5aabed34aff760d3fd9090e5f"

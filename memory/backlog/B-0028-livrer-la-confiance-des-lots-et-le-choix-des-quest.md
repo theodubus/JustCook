@@ -5,6 +5,12 @@
 
 La règle d'ADR-0006 : confiance calculée, au plus deux questions par jour.
 
+Le choix des questions suit D-0023 : avec parcimonie, car chaque question
+remonte la confiance mais gêne un peu l'utilisateur. Jamais chaque jour sur
+ce qui ne périme pas ; plutôt sur ce qui périme et a pu être fini (« vous
+avez fini la salade du début de semaine ? »). Aucune notification : les
+questions viennent à l'ouverture de l'app.
+
 ## Critères d'acceptation
 
 - tous les cas de la confiance passent

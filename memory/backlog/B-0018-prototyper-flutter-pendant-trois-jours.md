@@ -7,6 +7,6 @@ Le premier des deux prototypes d'ADR-0012, jetable, sur une branche jamais fusio
 
 ## Critères d'acceptation
 
-- sur le téléphone de référence (question 1 de B-0010) : caméra, lecture d'un code-barres, et une photo de ticket envoyée au modèle embarqué
+- sur les téléphones de mesure que Théo branche (D-0026), demandés quand le prototype démarre : caméra, lecture d'un code-barres, et une photo de ticket envoyée au modèle embarqué
 - la sortie du modèle respecte le schéma « ticket » du banc
 - les mesures sont notées : latence, mémoire, taille de l'app, effort en heures

@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0019-dire-si-un-serveur-domestique-et-un-gpu-sont-dispo.md, dont l'empreinte suit.
+reponse = "serveur-sans-gpu"
+texte = "Un NAS ou un mini-PC, pour une charge légère seulement, sans GPU, à n'utiliser que si c'est vraiment nécessaire. L'IA tourne sur le téléphone quand c'est possible, sinon par API. Pas de LLM auto-hébergé sur le mini-PC."
+par = "Théo"
+date = "2026-11-01"
+canal = "conversation"
+citation = "D0019, Nas/mini pc dispo mais charge legere uniquement, oas de gpu en serveur et n'utiliser que si vraiment nécessaire, si local téléphone possible alors local téléphone. Ou api. Si la question est de faire tourner un llm local auto hébergé sur mini pc la reponse est non on ne fait pas ça"
+empreinte = "sha256:fcb26bea18fcae68fe9ba96cba62b6770d0a715de25e86586c08e0af9338435c"

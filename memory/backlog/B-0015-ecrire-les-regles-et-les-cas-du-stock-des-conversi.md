@@ -5,6 +5,10 @@
 
 Quatre règles du domaine, spécifiées avec leurs exemples avant leur code (ADR-0003, ADR-0006).
 
+La règle de la confiance porte aussi le choix des questions du jour, tel
+que Théo l'a voulu dans D-0023 : avec parcimonie, selon ce qui périme et a
+pu être fini, jamais chaque jour sur ce qui ne périme pas.
+
 ## Critères d'acceptation
 
 - une spécification par règle, approuvée par Théo par une demande

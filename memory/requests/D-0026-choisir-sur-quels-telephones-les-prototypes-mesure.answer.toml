@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0026-choisir-sur-quels-telephones-les-prototypes-mesure.md, dont l'empreinte suit.
+reponse = "valider"
+texte = "Les prototypes mesurent sur les téléphones que Théo peut brancher ; leurs modèles se demandent quand les prototypes démarrent."
+par = "Théo"
+date = "2026-11-01"
+canal = "conversation"
+citation = "valider d0026"
+empreinte = "sha256:5e9e1810c38d2e4b96abf4dc744c7009db8f7134f096b685ee01e2cc3b780c05"

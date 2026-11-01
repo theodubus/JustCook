@@ -9,6 +9,6 @@ Le stock par emplacement, ce qui presse, ce qui est douteux, et les petites ques
 
 - la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
 - toute saisie se corrige ou s'annule, et le stock se recalcule depuis le journal
-- au plus deux questions par jour, au moment choisi (question 6 de B-0010)
+- au plus deux questions par jour, à l'ouverture de l'app, jamais par notification (D-0023)
 - le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
 - la CI est verte et la PR relue

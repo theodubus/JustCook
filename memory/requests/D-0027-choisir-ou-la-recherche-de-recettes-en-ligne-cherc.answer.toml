@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0027-choisir-ou-la-recherche-de-recettes-en-ligne-cherc.md, dont l'empreinte suit.
+reponse = "valider"
+texte = "Deux étages : une liste de sites fiables, tenue par le projet, en source prioritaire ; toute page à données structurées en source secondaire, pour le compromis entre quantité et qualité. Et la recette inventée par l'assistant, quand aucune recette existante ne convient aux ingrédients."
+par = "Théo"
+date = "2026-11-01"
+canal = "conversation"
+citation = "D0027 on pourrait faire une liste de sites fiables comme source prio, tous sites structuré a comme source secondaire (comme ça on a un trade off quantité contenu et qualité) et aussi une possibilité a l'assistant d'inventer lui même des recettes (selon ingrédients il y aura pas toujours une recette existante)"
+empreinte = "sha256:2a24a8c8959993df7b6cc3ac37d5596d987e4785ce2657b0089f0489fc8b1acd"

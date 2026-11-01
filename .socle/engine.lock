@@ -3,6 +3,6 @@
 version = "0.1.0"
 mode = "projet"
 engine_dir = ".socle/engine"
-fingerprint = "sha256:8f1bf6cd38811d19b3d8ace94224ba93a4db54bdf485c1108d9fe13150b177aa"
+fingerprint = "sha256:46fda943eae274279f0a884c6ee3a23cbdb7f7ec8c6ecec16343f828fd36eba1"
 files = 85
 format = 3

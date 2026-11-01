@@ -860,11 +860,22 @@ def _audit(cible: Path) -> tuple[int, list[str]]:
 def et_maintenant(cible: Path, mise_a_jour: bool, echecs: list[str]) -> list[str]:
     """Ce qui reste à l'humain après l'installation, dans l'ordre où le
     faire : chaque étape avec sa commande."""
-    from socle import private as prive
+    from socle import hooks, private as prive
 
     projet = config.Projet.charger(cible)
     etapes = []
-    if "protege.fichiers" in echecs:
+    if "protege.fichiers" in echecs and os.environ.get(hooks.SESSION_CLOUD) == "true":
+        # En session cloud, l'humain n'a pas de terminal, et la session qui a
+        # ajouté le dépôt du socle ne se reprend pas (B-0107).
+        etapes.append(trad("approuver les fichiers protégés que la mise à jour a changés : en session cloud, "
+                           "l'humain n'a pas de terminal pour `socle approve` ; poser une demande qui cite chaque "
+                           "fichier protégé changé et son empreinte (`python3 .socle/socle check` les donne), que "
+                           "l'humain valide dans la conversation ; poussée, elle laisse finir le tour, les fichiers "
+                           "changés restant dans l'arbre jusqu'à sa réponse, puis se commitant avec elle. Une session qui a dû ajouter le dépôt du socle "
+                           "ne se reprend pas : y commiter, pousser la branche et ouvrir la pull request, d'une "
+                           "traite et sans rien attendre, et poser la demande dans une session neuve sur le seul "
+                           "dépôt du projet, sur cette branche"))
+    elif "protege.fichiers" in echecs:
         etapes.append(trad("approuver les fichiers protégés que la mise à jour a changés (la liste s'affiche, "
                            'à confirmer) : `python3 .socle/socle approve --text "Mise à jour du socle '
                            '{version}"`', version=VERSION))
@@ -909,8 +920,8 @@ def et_maintenant(cible: Path, mise_a_jour: bool, echecs: list[str]) -> list[str
     etapes.append(trad('commiter puis pousser : `git add -A && git commit -m "{message}" && git push`',
                        message=message))
     etapes.append(trad("ouvrir l'agent dans le projet : il lit l'état au démarrage") if mise_a_jour
-                  else trad("ouvrir l'agent dans le projet : il lit l'état au démarrage, et te pose les questions "
-                            "de départ dans la conversation"))
+                  else trad("ouvrir l'agent dans le projet : il lit l'état au démarrage, et te donne le lien des questions "
+                          "de départ, une demande à laquelle tu réponds dans la conversation"))
     if not mise_a_jour and not str(projet.pol("human", "name", defaut="") or "").strip():
         # Sans lui, chaque réponse relayée doit nommer l'humain (`--by`).
         etapes.append(trad("écrire ton nom dans `{politique}` (`[human] name`) avant de fusionner l'installation : "
@@ -927,7 +938,8 @@ def et_maintenant(cible: Path, mise_a_jour: bool, echecs: list[str]) -> list[str
                            "exige la CI « {ci} » ({page}) ; sans lui, une CI rouge n'empêche pas de fusionner, et "
                            "`socle state` le signale. La revue des propriétaires du code ne s'y ajoute que si un "
                            "autre humain relit : l'auteur d'une pull request ne peut pas l'approuver, et l'agent "
-                           "ouvre les siennes au nom de l'humain",
+                           "ouvre les siennes au nom de l'humain. Dans les réglages généraux, cocher « Automatically "
+                           "delete head branches » : une branche fusionnée s'efface alors seule",
                            ci=etat.nom_de_la_ci(projet), page=page or trad("réglages du dépôt")))
     etapes.append(trad("ensuite, tes gestes, chacun avec sa commande : `python3 .socle/socle help`"))
     return etapes

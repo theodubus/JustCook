@@ -5,11 +5,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La phase 0, jalon B-0023. Une branche par lot (J-2026-10-31-R), chacune
-partie de la précédente : B-0013 sur `ccr-35b701f9-ryyris` (pull request
-3, empilée sur la 2), B-0014 sur `-b0014` (pull request 4), B-0016 sur
-`-b0016`, B-0010 sur `-b0010`. B-0010 attend Théo : les six questions du
-cadrage sont reposées, D-0018 à D-0023 (J-2026-10-31-U).
+La pull request 7, sur `ccr-35b701f9-ryyris` : la mise à jour du socle,
+validée par D-0024 (J-2026-11-01-B). Chaque lot suivant s'y ajoute tant
+qu'elle est ouverte. Les six questions du cadrage ont leur réponse
+(J-2026-11-01-E) ; l'IA auto-hébergée revient en non prioritaire (D-0028).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -24,22 +23,32 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 - « Ne pousse rien sur main. » ; une pull request se fait « sans la
   fusionner » (J-2026-10-31-N).
 - « N'ajoute aucun autre dépôt à cette session. » (J-2026-10-31-O).
-- « enchaîne les sujets prêts du backlog sans attendre mon feu vert. À
-  chaque lot de travail fini, vert et poussé, ouvre une pull request vers
-  main et donne-m'en le lien. Ne t'arrête que quand une décision me revient
-  (une demande, avec son lien) ou quand plus rien n'est prêt. »
-  (J-2026-10-31-R). Donc une branche par lot, ccr-35b701f9-ryyris-<sujet>,
-  partie du lot d'avant tant qu'il n'est pas fusionné.
+- « arrête de faire par rapoort a "mes habitudes" [...] je finirais par le
+  publier l'outil donc trop le personnaliser a mes habitudes est contre
+  productif, il faut qu'il convienne à tout le monde » (J-2026-11-01-C).
+  Donc : aucune question ni aucun choix réglé sur l'usage personnel de
+  Théo ; on demande ce qui convient aux utilisateurs en général.
+- « Aussi penser a faire tester les fonctionnalité à l'utilisateur (moi)
+  de temps en temps quand on a beaucoup avancé, me faire tester un ensemble
+  de facture pour voir si j'approuve le parcours utilisateur (pas encore
+  pour tout de suite mais y penser) » (J-2026-11-01-E). Donc : quand un
+  ensemble de fonctions se tient, proposer à Théo une séance d'essai de
+  leurs parcours, par une demande.
+- « enchaîne les sujets prêts du backlog sans attendre mon feu vert. [...]
+  Ne t'arrête que quand une décision me revient (une demande, avec son
+  lien) ou quand plus rien n'est prêt. » (J-2026-10-31-R). La livraison,
+  elle, suit D-0025 : « oui une pr à la fois maintenant » ; une seule pull
+  request ouverte, sur `ccr-35b701f9-ryyris`, chaque lot s'y ajoute
+  (J-2026-11-01-B).
 
 ## Prochaines étapes
 
-- B-0010 : consigner chaque réponse de Théo à D-0018 à D-0023, mot pour
-  mot ; clore B-0010 quand les six ont la leur.
 - B-0015 : une spécification par règle (stock, conversions, DLC,
   confiance) avec ses cas au format de docs/specs/cas-d-essai.md, soumise à
   Théo par une demande.
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
   celle du commit où la citation paraît ; commiter avant de changer une
   entrée citée par une entrée nouvelle.
-- Si la pull request 2 est fusionnée avant la suite : repartir de main sur
-  la même branche.
+- Une fois une pull request fusionnée, la branche suivante repart de main.
+- Les branches distantes : n'en supprimer aucune soi-même (consigne de
+  Théo, J-2026-11-01-A).

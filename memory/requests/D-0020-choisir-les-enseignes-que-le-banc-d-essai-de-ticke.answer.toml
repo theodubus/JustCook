@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0020-choisir-les-enseignes-que-le-banc-d-essai-de-ticke.md, dont l'empreinte suit.
+reponse = "refuser"
+texte = "Pas les habitudes de Théo : le corpus couvre les enseignes françaises ; plus tard, sans priorité, celles des États-Unis, du Royaume-Uni. L'outil sera publié : il doit convenir à tout le monde."
+par = "Théo"
+date = "2026-11-01"
+canal = "conversation"
+citation = "D0020 arrête de faire par rapoort a \"mes habitudes\", je parle francais donc prend les enseignes françaises point barre (voire plus tard us, uk etc non prio si besoin), je finirais par le publier l'outil donc trop le personnaliser a mes habitudes est contre productif, il faut qu'il convienne à tout le monde"
+empreinte = "sha256:4f3b89e41b3dafe75693bc336fe29a685c11646c88745f83227582a275227b56"

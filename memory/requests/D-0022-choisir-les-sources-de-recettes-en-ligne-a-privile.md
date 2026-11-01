@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0022 — Choisir les sources de recettes en ligne à privilégier
 
-> date : 2026-10-31 · origine : D-0011@d414b67e · lu : B-0010@413d83a6, B-0043@eda363fa, ADR-0009@fbe494c5, B-0016@ea0d0e6e
+> date : 2026-10-31 · retirée : formulée selon les habitudes de Théo, contre sa consigne que l'outil convienne à tout le monde, donnée le 1er novembre · origine : D-0011@d414b67e · lu : B-0010@413d83a6, B-0043@eda363fa, ADR-0009@fbe494c5, B-0016@ea0d0e6e
 
 ## Décision demandée
 

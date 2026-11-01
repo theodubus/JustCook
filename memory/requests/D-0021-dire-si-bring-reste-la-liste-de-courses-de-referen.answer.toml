@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0021-dire-si-bring-reste-la-liste-de-courses-de-referen.md, dont l'empreinte suit.
+reponse = "valider"
+texte = "Bring! reste la liste de courses de Théo ; prévoir à l'avenir d'autres destinations : bloc-notes, autres listes de courses."
+par = "Théo"
+date = "2026-11-01"
+canal = "conversation"
+citation = "D0021 oui je fais mes courses avec bring mais prévoir d'autres possibilités à l'avenir (bloc notes, autres listes de courses, etc)"
+empreinte = "sha256:02ae3659cb2ceaf9b1b39f564e71f8d112c3f7e51298a4b284ff592d4474f130"
