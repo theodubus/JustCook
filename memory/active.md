@@ -5,11 +5,12 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La phase 0, jalon B-0023. Une branche par lot (J-2026-10-31-R), chacune
-partie de la précédente : B-0013 sur `ccr-35b701f9-ryyris` (pull request
-3, empilée sur la 2), B-0014 sur `-b0014` (pull request 4), B-0016 sur
-`-b0016`, B-0010 sur `-b0010`. B-0010 attend Théo : les six questions du
-cadrage sont reposées, D-0018 à D-0023 (J-2026-10-31-U).
+La mise à jour du socle depuis son dépôt public (J-2026-11-01-A), sur la
+branche `ccr-35b701f9-ryyris`, repartie de main une fois les pull
+requests 3 à 6 fusionnées. Ses treize fichiers protégés restent dans
+l'arbre, non commités, jusqu'à la réponse de Théo à la demande qui les
+cite ; ensuite ils se commitent avec elle, dans la même pull request.
+B-0010 attend aussi Théo : D-0018 à D-0023 (J-2026-10-31-U).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -41,5 +42,6 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
   celle du commit où la citation paraît ; commiter avant de changer une
   entrée citée par une entrée nouvelle.
-- Si la pull request 2 est fusionnée avant la suite : repartir de main sur
-  la même branche.
+- Une fois une pull request fusionnée, la branche suivante repart de main.
+- Les branches distantes : n'en supprimer aucune soi-même (consigne de
+  Théo, J-2026-11-01-A).
