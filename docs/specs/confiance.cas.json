@@ -1,0 +1,296 @@
+{
+  "format": 1,
+  "nom": "confiance",
+  "specification": "confiance.md",
+  "cas": [
+    {
+      "id": "code-barres-a-l-instant",
+      "regle": "La confiance au moment d'une confirmation dépend de sa source : 1 pour un code-barres ou une réconciliation, 0,95 pour un ticket ou une saisie, 0,9 pour une photo ou la voix, 0,85 pour une recette cuisinée, 0,6 pour une estimation.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-10T18:00:00Z",
+          "confirme_par": "code-barres"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 1,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "reconciliation-a-l-instant",
+      "regle": "La confiance au moment d'une confirmation dépend de sa source : 1 pour un code-barres ou une réconciliation, 0,95 pour un ticket ou une saisie, 0,9 pour une photo ou la voix, 0,85 pour une recette cuisinée, 0,6 pour une estimation.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-10T18:00:00Z",
+          "confirme_par": "reconciliation"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 1,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "ticket-a-l-instant",
+      "regle": "La confiance au moment d'une confirmation dépend de sa source : 1 pour un code-barres ou une réconciliation, 0,95 pour un ticket ou une saisie, 0,9 pour une photo ou la voix, 0,85 pour une recette cuisinée, 0,6 pour une estimation.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-10T18:00:00Z",
+          "confirme_par": "ticket"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 0.95,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "saisie-a-l-instant",
+      "regle": "La confiance au moment d'une confirmation dépend de sa source : 1 pour un code-barres ou une réconciliation, 0,95 pour un ticket ou une saisie, 0,9 pour une photo ou la voix, 0,85 pour une recette cuisinée, 0,6 pour une estimation.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-10T18:00:00Z",
+          "confirme_par": "saisie"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 0.95,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "photo-a-l-instant",
+      "regle": "La confiance au moment d'une confirmation dépend de sa source : 1 pour un code-barres ou une réconciliation, 0,95 pour un ticket ou une saisie, 0,9 pour une photo ou la voix, 0,85 pour une recette cuisinée, 0,6 pour une estimation.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-10T18:00:00Z",
+          "confirme_par": "photo"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 0.9,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "voix-a-l-instant",
+      "regle": "La confiance au moment d'une confirmation dépend de sa source : 1 pour un code-barres ou une réconciliation, 0,95 pour un ticket ou une saisie, 0,9 pour une photo ou la voix, 0,85 pour une recette cuisinée, 0,6 pour une estimation.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-10T18:00:00Z",
+          "confirme_par": "voix"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 0.9,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "recette-a-l-instant",
+      "regle": "La confiance au moment d'une confirmation dépend de sa source : 1 pour un code-barres ou une réconciliation, 0,95 pour un ticket ou une saisie, 0,9 pour une photo ou la voix, 0,85 pour une recette cuisinée, 0,6 pour une estimation.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-10T18:00:00Z",
+          "confirme_par": "recette"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 0.85,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "estimation-a-l-instant",
+      "regle": "La confiance au moment d'une confirmation dépend de sa source : 1 pour un code-barres ou une réconciliation, 0,95 pour un ticket ou une saisie, 0,9 pour une photo ou la voix, 0,85 pour une recette cuisinée, 0,6 pour une estimation.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-10T18:00:00Z",
+          "confirme_par": "estimation"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 0.6,
+        "degre": "probable"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "une-demi-vie",
+      "regle": "La confiance baisse de moitié à chaque demi-vie de la catégorie de l'aliment, comptée en jours, fractions comprises.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-07T18:00:00Z",
+          "confirme_par": "code-barres"
+        },
+        "demi_vie_jours": 3
+      },
+      "attendu": {
+        "confiance": 0.5,
+        "degre": "probable"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "deux-demi-vies",
+      "regle": "La confiance baisse de moitié à chaque demi-vie de la catégorie de l'aliment, comptée en jours, fractions comprises.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-04T18:00:00Z",
+          "confirme_par": "code-barres"
+        },
+        "demi_vie_jours": 3
+      },
+      "attendu": {
+        "confiance": 0.25,
+        "degre": "incertain"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "une-demi-journee-de-demi-vie",
+      "regle": "La confiance baisse de moitié à chaque demi-vie de la catégorie de l'aliment, comptée en jours, fractions comprises.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-09T06:00:00Z",
+          "confirme_par": "ticket"
+        },
+        "demi_vie_jours": 3
+      },
+      "attendu": {
+        "confiance": 0.671751,
+        "degre": "probable"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "le-frais-baisse-vite",
+      "regle": "La confiance baisse de moitié à chaque demi-vie de la catégorie de l'aliment, comptée en jours, fractions comprises.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-05T18:00:00Z",
+          "confirme_par": "ticket"
+        },
+        "demi_vie_jours": 3
+      },
+      "attendu": {
+        "confiance": 0.299231,
+        "degre": "incertain"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "l-epicerie-baisse-lentement",
+      "regle": "La confiance baisse de moitié à chaque demi-vie de la catégorie de l'aliment, comptée en jours, fractions comprises.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-05T18:00:00Z",
+          "confirme_par": "ticket"
+        },
+        "demi_vie_jours": 60
+      },
+      "attendu": {
+        "confiance": 0.896681,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "confirmation-apres-l-heure",
+      "regle": "Une confirmation datée après l'heure donnée compte comme faite à cette heure.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-12T18:00:00Z",
+          "confirme_par": "ticket"
+        },
+        "demi_vie_jours": 3
+      },
+      "attendu": {
+        "confiance": 0.95,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "degre-probable-a-0-5",
+      "regle": "Le degré est sûr à partir de 0,8, probable à partir de 0,5, incertain en dessous.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-03T18:00:00Z",
+          "confirme_par": "code-barres"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 0.5,
+        "degre": "probable"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "degre-sur",
+      "regle": "Le degré est sûr à partir de 0,8, probable à partir de 0,5, incertain en dessous.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-08T18:00:00Z",
+          "confirme_par": "code-barres"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 0.820335,
+        "degre": "sur"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "degre-incertain",
+      "regle": "Le degré est sûr à partir de 0,8, probable à partir de 0,5, incertain en dessous.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "confirme_le": "2026-11-05T18:00:00Z",
+          "confirme_par": "estimation"
+        },
+        "demi_vie_jours": 7
+      },
+      "attendu": {
+        "confiance": 0.365704,
+        "degre": "incertain"
+      },
+      "tolerance": 0.001
+    }
+  ]
+}

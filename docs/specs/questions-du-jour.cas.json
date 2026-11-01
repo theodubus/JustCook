@@ -1,0 +1,463 @@
+{
+  "format": 1,
+  "nom": "questions-du-jour",
+  "specification": "confiance.md",
+  "cas": [
+    {
+      "id": "la-salade-du-debut-de-semaine",
+      "regle": "Un lot n'est demandé que s'il périme vite (demi-vie de 7 jours au plus), s'il est entamé ou s'il est cher : ce qui se garde, fermé et bon marché, n'est jamais demandé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "salade",
+            "confiance": 0.4,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "presse"
+          },
+          {
+            "id": "pates",
+            "confiance": 0.2,
+            "demi_vie_jours": 180,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "salade"
+        ]
+      }
+    },
+    {
+      "id": "deux-au-plus",
+      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.3,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "b",
+            "confiance": 0.4,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "c",
+            "confiance": 0.5,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "d",
+            "confiance": 0.6,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "une-deja-posee",
+      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 1,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.3,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "b",
+            "confiance": 0.4,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "deux-deja-posees",
+      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 2,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.3,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": []
+      }
+    },
+    {
+      "id": "plus-que-le-budget-deja-pose",
+      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 3,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.3,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": []
+      }
+    },
+    {
+      "id": "sur-pas-demande",
+      "regle": "Un lot dont le degré est sûr, confiance d'au moins 0,8, n'est pas demandé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.85,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "b",
+            "confiance": 0.8,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "c",
+            "confiance": 0.79,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "entame-demande",
+      "regle": "Un lot n'est demandé que s'il périme vite (demi-vie de 7 jours au plus), s'il est entamé ou s'il est cher : ce qui se garde, fermé et bon marché, n'est jamais demandé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "huile",
+            "confiance": 0.5,
+            "demi_vie_jours": 60,
+            "entame": true,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "huile"
+        ]
+      }
+    },
+    {
+      "id": "cher-demande",
+      "regle": "Un lot n'est demandé que s'il périme vite (demi-vie de 7 jours au plus), s'il est entamé ou s'il est cher : ce qui se garde, fermé et bon marché, n'est jamais demandé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "parmesan",
+            "confiance": 0.5,
+            "demi_vie_jours": 30,
+            "entame": false,
+            "cher": true,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "id": "perissable-a-sept-jours",
+      "regle": "Un lot n'est demandé que s'il périme vite (demi-vie de 7 jours au plus), s'il est entamé ou s'il est cher : ce qui se garde, fermé et bon marché, n'est jamais demandé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "yaourt",
+            "confiance": 0.5,
+            "demi_vie_jours": 7,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "riz",
+            "confiance": 0.5,
+            "demi_vie_jours": 8,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "yaourt"
+        ]
+      }
+    },
+    {
+      "id": "demande-hier",
+      "regle": "Un lot demandé il y a moins de trois jours n'est pas redemandé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.3,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok",
+            "derniere_question_le": "2026-11-09T18:00:00Z"
+          },
+          {
+            "id": "b",
+            "confiance": 0.4,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "demande-il-y-a-trois-jours",
+      "regle": "Un lot demandé il y a moins de trois jours n'est pas redemandé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.3,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok",
+            "derniere_question_le": "2026-11-07T18:00:00Z"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "douteux-avant-presse",
+      "regle": "Les lots douteux passent d'abord, puis ceux qui pressent, puis les autres ; à égalité, la confiance la plus basse d'abord, puis l'identifiant.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "ok",
+            "confiance": 0.1,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "presse",
+            "confiance": 0.5,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "presse"
+          },
+          {
+            "id": "douteux",
+            "confiance": 0.7,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "douteux"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "douteux",
+          "presse"
+        ]
+      }
+    },
+    {
+      "id": "confiance-la-plus-basse-d-abord",
+      "regle": "Les lots douteux passent d'abord, puis ceux qui pressent, puis les autres ; à égalité, la confiance la plus basse d'abord, puis l'identifiant.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "b",
+            "confiance": 0.6,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "a",
+            "confiance": 0.7,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "c",
+            "confiance": 0.2,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "c",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "a-egalite-l-identifiant",
+      "regle": "Les lots douteux passent d'abord, puis ceux qui pressent, puis les autres ; à égalité, la confiance la plus basse d'abord, puis l'identifiant.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "b",
+            "confiance": 0.5,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "a",
+            "confiance": 0.5,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "c",
+            "confiance": 0.5,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "aucun-lot",
+      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": []
+      },
+      "attendu": {
+        "questions": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,1269 @@
+{
+  "format": 1,
+  "nom": "stock-journal",
+  "specification": "stock-journal.md",
+  "cas": [
+    {
+      "id": "ajout-seul",
+      "regle": "Le stock d'un lot précis est la somme de ses ajouts, moins ses consommations et ses pertes.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 250,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "ajout-puis-consommation",
+      "regle": "Le stock d'un lot précis est la somme de ses ajouts, moins ses consommations et ses pertes.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 100,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 150,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "une-perte-est-une-sortie",
+      "regle": "Le stock d'un lot précis est la somme de ses ajouts, moins ses consommations et ses pertes.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "perte",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 50,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 200,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "deux-ajouts",
+      "regle": "Le stock d'un lot précis est la somme de ses ajouts, moins ses consommations et ses pertes.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "ajout",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 500,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "ordre-des-horodatages",
+      "regle": "Les mouvements s'appliquent dans l'ordre de leur horodatage, quel que soit l'ordre où ils arrivent.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m3",
+            "type": "ajustement",
+            "horodatage": "2026-11-03T10:00:00Z",
+            "quantite": {
+              "valeur": 100,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "ajout",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 200,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 100,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "meme-horodatage-ordre-des-identifiants",
+      "regle": "À horodatage égal, les mouvements s'appliquent dans l'ordre de leur identifiant.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m2",
+            "type": "ajustement",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 100,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 100,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "mouvement-apres-l-heure-ignore",
+      "regle": "Ne comptent que les mouvements dont l'horodatage est au plus l'heure donnée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-11T08:00:00Z",
+            "quantite": {
+              "valeur": 100,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 250,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "mouvement-a-l-heure-exacte-compte",
+      "regle": "Ne comptent que les mouvements dont l'horodatage est au plus l'heure donnée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-10T18:00:00Z",
+            "quantite": {
+              "valeur": 100,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 150,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "annulation-d-une-consommation",
+      "regle": "Un mouvement annulé ne compte pas.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 100,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m3",
+            "type": "annulation",
+            "horodatage": "2026-11-03T10:00:00Z",
+            "annule_id": "m2"
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 250,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "annulation-d-un-ajout",
+      "regle": "Un mouvement annulé ne compte pas.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "ajout",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m3",
+            "type": "annulation",
+            "horodatage": "2026-11-03T10:00:00Z",
+            "annule_id": "m2"
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 250,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "annulation-sans-cible",
+      "regle": "Une annulation qui ne vise aucun mouvement compté du lot est refusée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "annulation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "annule_id": "m9"
+          }
+        ]
+      },
+      "erreur": "annulation-invalide"
+    },
+    {
+      "id": "annulation-d-une-annulation",
+      "regle": "Une annulation qui vise une autre annulation est refusée : on rétablit par un mouvement nouveau.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 100,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m3",
+            "type": "annulation",
+            "horodatage": "2026-11-03T10:00:00Z",
+            "annule_id": "m2"
+          },
+          {
+            "id": "m4",
+            "type": "annulation",
+            "horodatage": "2026-11-04T10:00:00Z",
+            "annule_id": "m3"
+          }
+        ]
+      },
+      "erreur": "annulation-invalide"
+    },
+    {
+      "id": "ajustement-remplace-le-calcul",
+      "regle": "Un ajustement remplace le stock calculé par la quantité constatée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 100,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m3",
+            "type": "ajustement",
+            "horodatage": "2026-11-03T10:00:00Z",
+            "quantite": {
+              "valeur": 80,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 80,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "ajustement-a-zero",
+      "regle": "Un ajustement remplace le stock calculé par la quantité constatée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "ajustement",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 0,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": true,
+        "quantite": null
+      }
+    },
+    {
+      "id": "confirmation-sans-effet",
+      "regle": "Une confirmation ne change pas le stock.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "confirmation",
+            "horodatage": "2026-11-02T10:00:00Z"
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 250,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "sortie-sans-quantite",
+      "regle": "Une consommation ou une perte sans quantité retire tout ce qui reste.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z"
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": true,
+        "quantite": null
+      }
+    },
+    {
+      "id": "sortie-trop-grande",
+      "regle": "Une sortie plus grande que le stock le ramène à zéro, sans erreur.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "perte",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 300,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": true,
+        "quantite": null
+      }
+    },
+    {
+      "id": "epuise-puis-rempli",
+      "regle": "Un lot à zéro est épuisé ; un ajout ultérieur le remplit de nouveau.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z"
+          },
+          {
+            "id": "m3",
+            "type": "ajout",
+            "horodatage": "2026-11-03T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 250,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "lot-sans-mouvement",
+      "regle": "Un lot sans mouvement compté est épuisé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": []
+      },
+      "attendu": {
+        "epuise": true,
+        "quantite": null
+      }
+    },
+    {
+      "id": "unite-incompatible",
+      "regle": "Dans un lot précis, une quantité dans une autre unité que celle du lot est refusée : la conversion se fait à la saisie.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 1,
+              "unite": "piece"
+            }
+          }
+        ]
+      },
+      "erreur": "unite-incompatible"
+    },
+    {
+      "id": "precis-ajustement-en-niveau",
+      "regle": "Dans un lot précis, un ajustement en niveau vaut sa fraction du conditionnement du lot.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g",
+          "conditionnement": {
+            "valeur": 250,
+            "unite": "g"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "ajustement",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "niveau": "entame"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "valeur": 125,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "precis-ajustement-en-niveau-sans-conditionnement",
+      "regle": "Dans un lot précis sans conditionnement, un ajustement en niveau est refusé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "ajustement",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "niveau": "entame"
+            }
+          }
+        ]
+      },
+      "erreur": "conditionnement-inconnu"
+    },
+    {
+      "id": "precis-sortie-en-niveau",
+      "regle": "Dans un lot précis, un ajout, une consommation ou une perte en niveau est refusé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "precis",
+          "unite": "g",
+          "conditionnement": {
+            "valeur": 250,
+            "unite": "g"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 250,
+              "unite": "g"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "niveau": "entame"
+            }
+          }
+        ]
+      },
+      "erreur": "forme-incompatible"
+    },
+    {
+      "id": "niveau-ajout",
+      "regle": "Dans un lot en niveau, un ajout ou un ajustement fixe le niveau.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "plein"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "niveau": "plein"
+        }
+      }
+    },
+    {
+      "id": "niveau-ajustement",
+      "regle": "Dans un lot en niveau, un ajout ou un ajustement fixe le niveau.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "plein"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "ajustement",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "niveau": "presque-fini"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "niveau": "presque-fini"
+        }
+      }
+    },
+    {
+      "id": "niveau-ajout-en-quantite-precise",
+      "regle": "Dans un lot en niveau, un ajout ou un ajustement en quantité précise est refusé.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "valeur": 200,
+              "unite": "ml"
+            }
+          }
+        ]
+      },
+      "erreur": "forme-incompatible"
+    },
+    {
+      "id": "niveau-sortie-precise-vers-entame",
+      "regle": "Dans un lot en niveau, une sortie précise se retire du niveau converti par le conditionnement, et le reste revient au niveau le plus proche.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "plein"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 100,
+              "unite": "ml"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "niveau": "entame"
+        }
+      }
+    },
+    {
+      "id": "niveau-seuil-plein",
+      "regle": "Le reste est plein à partir de 75 % du conditionnement.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "plein"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 50,
+              "unite": "ml"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "niveau": "plein"
+        }
+      }
+    },
+    {
+      "id": "niveau-seuil-entame",
+      "regle": "Le reste est entamé à partir de 32,5 % du conditionnement.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "entame"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 35,
+              "unite": "ml"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "niveau": "entame"
+        }
+      }
+    },
+    {
+      "id": "niveau-vers-presque-fini",
+      "regle": "Au-dessus de zéro et sous 32,5 %, le reste est presque fini.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "entame"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 80,
+              "unite": "ml"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": false,
+        "quantite": {
+          "niveau": "presque-fini"
+        }
+      }
+    },
+    {
+      "id": "niveau-epuise-par-une-sortie-precise",
+      "regle": "Un reste nul ou négatif épuise le lot.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "presque-fini"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 50,
+              "unite": "ml"
+            }
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": true,
+        "quantite": null
+      }
+    },
+    {
+      "id": "niveau-sortie-sans-quantite",
+      "regle": "Une consommation ou une perte sans quantité retire tout ce qui reste.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "plein"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "perte",
+            "horodatage": "2026-11-02T10:00:00Z"
+          }
+        ]
+      },
+      "attendu": {
+        "epuise": true,
+        "quantite": null
+      }
+    },
+    {
+      "id": "niveau-sortie-en-niveau",
+      "regle": "Dans un lot en niveau, une sortie en niveau est refusée : un niveau constaté est un ajustement.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "plein"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "niveau": "entame"
+            }
+          }
+        ]
+      },
+      "erreur": "forme-incompatible"
+    },
+    {
+      "id": "niveau-sortie-precise-sans-conditionnement",
+      "regle": "Dans un lot en niveau sans conditionnement, une sortie précise est refusée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau"
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "plein"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 50,
+              "unite": "ml"
+            }
+          }
+        ]
+      },
+      "erreur": "conditionnement-inconnu"
+    },
+    {
+      "id": "niveau-sortie-dans-une-autre-unite",
+      "regle": "Dans un lot en niveau, une sortie dans une autre unité que le conditionnement est refusée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "lot": {
+          "mode": "niveau",
+          "conditionnement": {
+            "valeur": 200,
+            "unite": "ml"
+          }
+        },
+        "mouvements": [
+          {
+            "id": "m1",
+            "type": "ajout",
+            "horodatage": "2026-11-01T10:00:00Z",
+            "quantite": {
+              "niveau": "plein"
+            }
+          },
+          {
+            "id": "m2",
+            "type": "consommation",
+            "horodatage": "2026-11-02T10:00:00Z",
+            "quantite": {
+              "valeur": 50,
+              "unite": "g"
+            }
+          }
+        ]
+      },
+      "erreur": "unite-incompatible"
+    }
+  ]
+}

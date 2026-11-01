@@ -1,0 +1,489 @@
+{
+  "format": 1,
+  "nom": "conversions",
+  "specification": "conversions.md",
+  "cas": [
+    {
+      "id": "kg-en-g",
+      "regle": "Dans une même dimension, les facteurs sont fixes : 1 kg vaut 1000 g, 1 mg vaut 0,001 g, 1 l vaut 1000 ml, 1 dl vaut 100 ml, 1 cl vaut 10 ml.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 0.25,
+          "unite": "kg"
+        },
+        "vers": "g"
+      },
+      "attendu": {
+        "valeur": 250,
+        "unite": "g"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "mg-en-g",
+      "regle": "Dans une même dimension, les facteurs sont fixes : 1 kg vaut 1000 g, 1 mg vaut 0,001 g, 1 l vaut 1000 ml, 1 dl vaut 100 ml, 1 cl vaut 10 ml.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 500,
+          "unite": "mg"
+        },
+        "vers": "g"
+      },
+      "attendu": {
+        "valeur": 0.5,
+        "unite": "g"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "cl-en-ml",
+      "regle": "Dans une même dimension, les facteurs sont fixes : 1 kg vaut 1000 g, 1 mg vaut 0,001 g, 1 l vaut 1000 ml, 1 dl vaut 100 ml, 1 cl vaut 10 ml.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 20,
+          "unite": "cl"
+        },
+        "vers": "ml"
+      },
+      "attendu": {
+        "valeur": 200,
+        "unite": "ml"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "dl-en-ml",
+      "regle": "Dans une même dimension, les facteurs sont fixes : 1 kg vaut 1000 g, 1 mg vaut 0,001 g, 1 l vaut 1000 ml, 1 dl vaut 100 ml, 1 cl vaut 10 ml.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 2,
+          "unite": "dl"
+        },
+        "vers": "ml"
+      },
+      "attendu": {
+        "valeur": 200,
+        "unite": "ml"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "l-en-ml",
+      "regle": "Dans une même dimension, les facteurs sont fixes : 1 kg vaut 1000 g, 1 mg vaut 0,001 g, 1 l vaut 1000 ml, 1 dl vaut 100 ml, 1 cl vaut 10 ml.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 1.5,
+          "unite": "l"
+        },
+        "vers": "ml"
+      },
+      "attendu": {
+        "valeur": 1500,
+        "unite": "ml"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "sans-conversion",
+      "regle": "Dans une même dimension, les facteurs sont fixes : 1 kg vaut 1000 g, 1 mg vaut 0,001 g, 1 l vaut 1000 ml, 1 dl vaut 100 ml, 1 cl vaut 10 ml.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 250,
+          "unite": "g"
+        },
+        "vers": "g"
+      },
+      "attendu": {
+        "valeur": 250,
+        "unite": "g"
+      }
+    },
+    {
+      "id": "ml-en-g-par-la-densite",
+      "regle": "Entre volume et masse, la densité de l'aliment convertit : les grammes valent les millilitres fois la densité.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 200,
+          "unite": "ml"
+        },
+        "vers": "g",
+        "aliment": {
+          "densite_g_par_ml": 1.03
+        }
+      },
+      "attendu": {
+        "valeur": 206,
+        "unite": "g"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "g-en-ml-par-la-densite",
+      "regle": "Entre volume et masse, la densité de l'aliment convertit : les grammes valent les millilitres fois la densité.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 110,
+          "unite": "g"
+        },
+        "vers": "ml",
+        "aliment": {
+          "densite_g_par_ml": 0.55,
+          "equivalences": [
+            {
+              "mesure": "cuillere-a-soupe",
+              "quantite": {
+                "valeur": 10,
+                "unite": "g"
+              }
+            }
+          ]
+        }
+      },
+      "attendu": {
+        "valeur": 200,
+        "unite": "ml"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "masse-volume-sans-densite",
+      "regle": "Sans densité, une conversion entre masse et volume est refusée, jamais devinée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 200,
+          "unite": "ml"
+        },
+        "vers": "g",
+        "aliment": {}
+      },
+      "erreur": "conversion-impossible"
+    },
+    {
+      "id": "pieces-en-g",
+      "regle": "Entre pièce et masse, le poids d'une pièce convertit.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 6,
+          "unite": "piece"
+        },
+        "vers": "g",
+        "aliment": {
+          "poids_piece_g": 60,
+          "densite_g_par_ml": 1.03
+        }
+      },
+      "attendu": {
+        "valeur": 360,
+        "unite": "g"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "g-en-pieces",
+      "regle": "Entre pièce et masse, le poids d'une pièce convertit.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 180,
+          "unite": "g"
+        },
+        "vers": "piece",
+        "aliment": {
+          "poids_piece_g": 60,
+          "densite_g_par_ml": 1.03
+        }
+      },
+      "attendu": {
+        "valeur": 3,
+        "unite": "piece"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "pieces-en-ml",
+      "regle": "Entre pièce et volume, le poids d'une pièce puis la densité convertissent.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 2,
+          "unite": "piece"
+        },
+        "vers": "ml",
+        "aliment": {
+          "poids_piece_g": 60,
+          "densite_g_par_ml": 1.03
+        }
+      },
+      "attendu": {
+        "valeur": 116.504854,
+        "unite": "ml"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "pieces-sans-poids",
+      "regle": "Sans poids d'une pièce, une conversion entre pièce et masse est refusée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 2,
+          "unite": "piece"
+        },
+        "vers": "g",
+        "aliment": {
+          "densite_g_par_ml": 1.03
+        }
+      },
+      "erreur": "conversion-impossible"
+    },
+    {
+      "id": "mesure-de-l-aliment",
+      "regle": "Une mesure de cuisine se lit d'abord dans les équivalences de l'aliment.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 3,
+          "unite": "cuillere-a-soupe"
+        },
+        "vers": "g",
+        "aliment": {
+          "densite_g_par_ml": 0.55,
+          "equivalences": [
+            {
+              "mesure": "cuillere-a-soupe",
+              "quantite": {
+                "valeur": 10,
+                "unite": "g"
+              }
+            }
+          ]
+        }
+      },
+      "attendu": {
+        "valeur": 30,
+        "unite": "g"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "cuillere-a-soupe-standard",
+      "regle": "Sans équivalence de l'aliment, la cuillère à soupe vaut 15 ml et la cuillère à café 5 ml.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 2,
+          "unite": "cuillere-a-soupe"
+        },
+        "vers": "ml",
+        "aliment": {}
+      },
+      "attendu": {
+        "valeur": 30,
+        "unite": "ml"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "cuillere-a-cafe-puis-densite",
+      "regle": "Sans équivalence de l'aliment, la cuillère à soupe vaut 15 ml et la cuillère à café 5 ml.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 2,
+          "unite": "cuillere-a-cafe"
+        },
+        "vers": "g",
+        "aliment": {
+          "densite_g_par_ml": 0.85
+        }
+      },
+      "attendu": {
+        "valeur": 8.5,
+        "unite": "g"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "mesure-propre-a-l-aliment",
+      "regle": "Une mesure de cuisine se lit d'abord dans les équivalences de l'aliment.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 2,
+          "unite": "pincee"
+        },
+        "vers": "g",
+        "aliment": {
+          "equivalences": [
+            {
+              "mesure": "pincee",
+              "quantite": {
+                "valeur": 0.5,
+                "unite": "g"
+              }
+            }
+          ]
+        }
+      },
+      "attendu": {
+        "valeur": 1,
+        "unite": "g"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "mesure-inconnue",
+      "regle": "Une mesure ni standard ni connue de l'aliment est refusée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 2,
+          "unite": "pincee"
+        },
+        "vers": "g",
+        "aliment": {
+          "densite_g_par_ml": 0.85
+        }
+      },
+      "erreur": "unite-inconnue"
+    },
+    {
+      "id": "unite-inconnue",
+      "regle": "Une mesure ni standard ni connue de l'aliment est refusée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 4,
+          "unite": "oz"
+        },
+        "vers": "g",
+        "aliment": {}
+      },
+      "erreur": "unite-inconnue"
+    },
+    {
+      "id": "niveau-et-conditionnement-du-lot",
+      "regle": "Un niveau vaut sa fraction du conditionnement du lot, à défaut du conditionnement type de l'aliment : 100 % plein, 50 % entamé, 15 % presque fini.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "niveau": "entame"
+        },
+        "vers": "ml",
+        "conditionnement": {
+          "valeur": 200,
+          "unite": "ml"
+        },
+        "aliment": {
+          "conditionnement_type": {
+            "valeur": 1000,
+            "unite": "ml"
+          }
+        }
+      },
+      "attendu": {
+        "valeur": 100,
+        "unite": "ml"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "niveau-et-conditionnement-type",
+      "regle": "Un niveau vaut sa fraction du conditionnement du lot, à défaut du conditionnement type de l'aliment : 100 % plein, 50 % entamé, 15 % presque fini.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "niveau": "presque-fini"
+        },
+        "vers": "ml",
+        "aliment": {
+          "conditionnement_type": {
+            "valeur": 1000,
+            "unite": "ml"
+          }
+        }
+      },
+      "attendu": {
+        "valeur": 150,
+        "unite": "ml"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "niveau-puis-densite",
+      "regle": "Un niveau estimé se convertit ensuite comme une quantité.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "niveau": "plein"
+        },
+        "vers": "ml",
+        "conditionnement": {
+          "valeur": 250,
+          "unite": "g"
+        },
+        "aliment": {
+          "densite_g_par_ml": 0.911
+        }
+      },
+      "attendu": {
+        "valeur": 274.42371,
+        "unite": "ml"
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "niveau-sans-conditionnement",
+      "regle": "Sans conditionnement du lot ni de l'aliment, un niveau ne s'estime pas.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "niveau": "entame"
+        },
+        "vers": "g",
+        "aliment": {}
+      },
+      "erreur": "conditionnement-inconnu"
+    },
+    {
+      "id": "valeur-negative",
+      "regle": "Une quantité négative est refusée.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": -5,
+          "unite": "g"
+        },
+        "vers": "g"
+      },
+      "erreur": "quantite-invalide"
+    },
+    {
+      "id": "valeur-nulle",
+      "regle": "Zéro se convertit en zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "quantite": {
+          "valeur": 0,
+          "unite": "kg"
+        },
+        "vers": "g"
+      },
+      "attendu": {
+        "valeur": 0,
+        "unite": "g"
+      },
+      "tolerance": 0.001
+    }
+  ]
+}

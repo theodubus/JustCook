@@ -27,4 +27,8 @@ Les spécifications écrites :
 - [le format des cas d'essai du domaine](cas-d-essai.md), en phase 0
   (B-0014), et son vérificateur ;
 - [le banc d'essai de l'IA](banc-d-essai.md), en phase 0 (B-0016) : les
-  schémas des tâches, le format du corpus, la note et le lanceur.
+  schémas des tâches, le format du corpus, la note et le lanceur ;
+- les quatre règles du domaine de la phase 0 (B-0015), chacune avec ses
+  cas : [le stock depuis le journal](stock-journal.md),
+  [les conversions](conversions.md), [la date de péremption](dlc.md),
+  [la confiance et les questions du jour](confiance.md).

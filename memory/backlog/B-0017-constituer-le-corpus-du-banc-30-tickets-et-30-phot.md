@@ -1,9 +1,13 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0017 — Constituer le corpus du banc : 30 tickets et 30 photos de produits
 
-> statut : ouvert · origine : B-0011 · après : B-0016, B-0010 · lu : backlog@4eb72722, B-0010@3c15cd69, B-0011@1d2f2202, B-0016@060cfd42, D-0020@01f81f81 · pour : humain
+> statut : ouvert · origine : B-0011 · après : B-0016, B-0010 · lu : backlog@4eb72722, B-0010@3c15cd69, B-0011@1d2f2202, B-0016@060cfd42, D-0020@01f81f81
 
-Théo fournit les photos ; l'agent prépare les annotations, que Théo relit.
+L'agent cherche d'abord en ligne des photos sous licence libre, puisque le
+corpus sera public : Open Food Facts pour les produits (CC BY-SA, avec
+attribution), Wikimedia Commons et des jeux de données ouverts pour les
+tickets. Théo complète par quelques tickets à lui, masqués, et relit la
+sélection et les annotations (J-2026-11-01-F).
 
 Enseignes (D-0020) : les enseignes françaises en général, pas les
 habitudes de Théo ; d'autres pays plus tard, sans priorité. D'où viennent

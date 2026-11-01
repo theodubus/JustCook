@@ -1,0 +1,487 @@
+{
+  "format": 1,
+  "nom": "dlc",
+  "specification": "dlc.md",
+  "cas": [
+    {
+      "id": "reelle-loin",
+      "regle": "Une DLC lue sur l'emballage fait foi tant que le lot est fermé ; le lot devient douteux le lendemain.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-11-20",
+          "dlc_nature": "reelle"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-20",
+        "nature": "reelle",
+        "etat": "ok"
+      }
+    },
+    {
+      "id": "reelle-deux-jours-avant",
+      "regle": "Un lot presse dès deux jours avant sa DLC, et jusqu'au seuil du doute.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-11-12",
+          "dlc_nature": "reelle"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-12",
+        "nature": "reelle",
+        "etat": "presse"
+      }
+    },
+    {
+      "id": "reelle-trois-jours-avant",
+      "regle": "Un lot presse dès deux jours avant sa DLC, et jusqu'au seuil du doute.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-11-13",
+          "dlc_nature": "reelle"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-13",
+        "nature": "reelle",
+        "etat": "ok"
+      }
+    },
+    {
+      "id": "reelle-le-jour-meme",
+      "regle": "Un lot presse dès deux jours avant sa DLC, et jusqu'au seuil du doute.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-11-10",
+          "dlc_nature": "reelle"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-10",
+        "nature": "reelle",
+        "etat": "presse"
+      }
+    },
+    {
+      "id": "reelle-depassee",
+      "regle": "Une DLC lue sur l'emballage fait foi tant que le lot est fermé ; le lot devient douteux le lendemain.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-11-09",
+          "dlc_nature": "reelle"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-09",
+        "nature": "reelle",
+        "etat": "douteux"
+      }
+    },
+    {
+      "id": "reelle-sans-conservation-connue",
+      "regle": "Une DLC lue sur l'emballage fait foi tant que le lot est fermé ; le lot devient douteux le lendemain.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "placard",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-12-01",
+          "dlc_nature": "reelle"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-12-01",
+        "nature": "reelle",
+        "etat": "ok"
+      }
+    },
+    {
+      "id": "estimee-fraiche",
+      "regle": "Sans DLC réelle, la DLC estimée est la date d'achat plus la durée minimale de conservation fermé à son emplacement ; le doute vient après la durée maximale.",
+      "heure": "2026-11-08T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-08"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-11",
+        "nature": "estimee",
+        "etat": "ok"
+      }
+    },
+    {
+      "id": "estimee-presse",
+      "regle": "Un lot presse dès deux jours avant sa DLC, et jusqu'au seuil du doute.",
+      "heure": "2026-11-09T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-08"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-11",
+        "nature": "estimee",
+        "etat": "presse"
+      }
+    },
+    {
+      "id": "estimee-entre-min-et-max",
+      "regle": "Sans DLC réelle, la DLC estimée est la date d'achat plus la durée minimale de conservation fermé à son emplacement ; le doute vient après la durée maximale.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-06"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-09",
+        "nature": "estimee",
+        "etat": "presse"
+      }
+    },
+    {
+      "id": "estimee-au-seuil-du-doute",
+      "regle": "Sans DLC réelle, la DLC estimée est la date d'achat plus la durée minimale de conservation fermé à son emplacement ; le doute vient après la durée maximale.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-05"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-08",
+        "nature": "estimee",
+        "etat": "presse"
+      }
+    },
+    {
+      "id": "estimee-apres-le-seuil",
+      "regle": "Sans DLC réelle, la DLC estimée est la date d'achat plus la durée minimale de conservation fermé à son emplacement ; le doute vient après la durée maximale.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-04"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-07",
+        "nature": "estimee",
+        "etat": "douteux"
+      }
+    },
+    {
+      "id": "emplacement-compte",
+      "regle": "Sans DLC réelle, la DLC estimée est la date d'achat plus la durée minimale de conservation fermé à son emplacement ; le doute vient après la durée maximale.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "congelateur",
+          "achete_le": "2026-11-01"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          },
+          "congelateur": {
+            "ferme_jours_min": 90,
+            "ferme_jours_max": 180
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2027-01-30",
+        "nature": "estimee",
+        "etat": "ok"
+      }
+    },
+    {
+      "id": "ouvert-raccourcit",
+      "regle": "Ouvert, le lot se garde au plus sa durée de conservation ouvert : si cette date vient avant la DLC, elle la remplace, estimée, et le doute vient le lendemain.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-11-20",
+          "dlc_nature": "reelle",
+          "ouvert_le": "2026-11-08"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-10",
+        "nature": "estimee",
+        "etat": "presse"
+      }
+    },
+    {
+      "id": "ouvert-depasse",
+      "regle": "Ouvert, le lot se garde au plus sa durée de conservation ouvert : si cette date vient avant la DLC, elle la remplace, estimée, et le doute vient le lendemain.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-11-20",
+          "dlc_nature": "reelle",
+          "ouvert_le": "2026-11-07"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-09",
+        "nature": "estimee",
+        "etat": "douteux"
+      }
+    },
+    {
+      "id": "ouvert-ne-rallonge-pas",
+      "regle": "L'ouverture ne rallonge jamais la DLC.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-11-11",
+          "dlc_nature": "reelle",
+          "ouvert_le": "2026-11-10"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-11",
+        "nature": "reelle",
+        "etat": "presse"
+      }
+    },
+    {
+      "id": "ouvert-avance-le-seuil-du-doute",
+      "regle": "Si la date d'ouverture plus la conservation ouvert vient avant le seuil du doute, elle le remplace.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-05",
+          "ouvert_le": "2026-11-07"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-08",
+        "nature": "estimee",
+        "etat": "douteux"
+      }
+    },
+    {
+      "id": "ouvert-sans-duree-connue",
+      "regle": "Sans durée de conservation ouvert, l'ouverture ne change rien.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-08",
+          "ouvert_le": "2026-11-09"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-11",
+        "nature": "estimee",
+        "etat": "presse"
+      }
+    },
+    {
+      "id": "jour-dans-le-fuseau",
+      "regle": "Le jour se lit dans le fuseau de l'utilisateur : 23 h 30 UTC est déjà le lendemain à Paris.",
+      "heure": "2026-11-09T23:30:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-11-01",
+          "dlc": "2026-11-09",
+          "dlc_nature": "reelle"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "attendu": {
+        "dlc": "2026-11-09",
+        "nature": "reelle",
+        "etat": "douteux"
+      }
+    },
+    {
+      "id": "conservation-inconnue",
+      "regle": "Sans DLC réelle ni durée de conservation pour l'emplacement du lot, l'estimation est refusée.",
+      "heure": "2026-11-10T10:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "placard",
+          "achete_le": "2026-11-01"
+        },
+        "conservation": {
+          "frigo": {
+            "ferme_jours_min": 3,
+            "ferme_jours_max": 5,
+            "ouvert_jours": 2
+          }
+        }
+      },
+      "erreur": "conservation-inconnue"
+    }
+  ]
+}

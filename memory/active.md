@@ -5,10 +5,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La pull request 7, sur `ccr-35b701f9-ryyris` : la mise à jour du socle,
-validée par D-0024 (J-2026-11-01-B). Chaque lot suivant s'y ajoute tant
-qu'elle est ouverte. Les six questions du cadrage ont leur réponse
-(J-2026-11-01-E) ; l'IA auto-hébergée revient en non prioritaire (D-0028).
+La phase 0, jalon B-0023, sur la branche `ccr-35b701f9-ryyris`, repartie de
+main après la pull request 7. B-0015 : les quatre règles du domaine et
+leurs cas, écrits, soumis à Théo par une demande (J-2026-11-01-F).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -43,9 +42,13 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 
 ## Prochaines étapes
 
-- B-0015 : une spécification par règle (stock, conversions, DLC,
-  confiance) avec ses cas au format de docs/specs/cas-d-essai.md, soumise à
-  Théo par une demande.
+- B-0015 : consigner la réponse de Théo à la demande des règles ; clore
+  B-0015 s'il valide.
+- B-0012 : un contrôle qui protège les valeurs attendues des cas en
+  données ; il touche les garde-fous ou le socle, donc passe par une
+  demande.
+- B-0017 : chercher des photos sous licence libre (Open Food Facts,
+  Wikimedia Commons), puis les faire relire à Théo.
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
   celle du commit où la citation paraît ; commiter avant de changer une
   entrée citée par une entrée nouvelle.
