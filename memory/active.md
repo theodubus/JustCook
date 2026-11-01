@@ -7,8 +7,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 La pull request 7, sur `ccr-35b701f9-ryyris` : la mise à jour du socle,
 validée par D-0024 (J-2026-11-01-B). Chaque lot suivant s'y ajoute tant
-qu'elle est ouverte. B-0010 : Théo a répondu à D-0018 à D-0021 ; D-0022 et
-D-0023 attendent.
+qu'elle est ouverte. B-0010 : Théo a répondu à D-0019, D-0020 et D-0021 ;
+D-0023, D-0026 (qui remplace D-0018) et D-0027 (qui remplace D-0022)
+attendent (J-2026-11-01-D).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -37,8 +38,8 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 
 ## Prochaines étapes
 
-- B-0010 : consigner chaque réponse de Théo à D-0018 à D-0023, mot pour
-  mot ; clore B-0010 quand les six ont la leur.
+- B-0010 : consigner les réponses de Théo à D-0023, D-0026 et D-0027, mot
+  pour mot ; clore B-0010 quand elles sont là.
 - B-0015 : une spécification par règle (stock, conversions, DLC,
   confiance) avec ses cas au format de docs/specs/cas-d-essai.md, soumise à
   Théo par une demande.
