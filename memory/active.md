@@ -5,12 +5,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La mise à jour du socle depuis son dépôt public (J-2026-11-01-A), sur la
-branche `ccr-35b701f9-ryyris`, repartie de main une fois les pull
-requests 3 à 6 fusionnées. Ses treize fichiers protégés restent dans
-l'arbre, non commités, jusqu'à la réponse de Théo à la demande qui les
-cite ; ensuite ils se commitent avec elle, dans la même pull request.
-B-0010 attend aussi Théo : D-0018 à D-0023 (J-2026-10-31-U).
+La pull request 7, sur `ccr-35b701f9-ryyris` : la mise à jour du socle,
+validée par D-0024 (J-2026-11-01-B). Chaque lot suivant s'y ajoute tant
+qu'elle est ouverte. B-0010 : Théo a répondu à D-0018 à D-0021 ; D-0022 et
+D-0023 attendent.
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -25,12 +23,12 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 - « Ne pousse rien sur main. » ; une pull request se fait « sans la
   fusionner » (J-2026-10-31-N).
 - « N'ajoute aucun autre dépôt à cette session. » (J-2026-10-31-O).
-- « enchaîne les sujets prêts du backlog sans attendre mon feu vert. À
-  chaque lot de travail fini, vert et poussé, ouvre une pull request vers
-  main et donne-m'en le lien. Ne t'arrête que quand une décision me revient
-  (une demande, avec son lien) ou quand plus rien n'est prêt. »
-  (J-2026-10-31-R). Donc une branche par lot, ccr-35b701f9-ryyris-<sujet>,
-  partie du lot d'avant tant qu'il n'est pas fusionné.
+- « enchaîne les sujets prêts du backlog sans attendre mon feu vert. [...]
+  Ne t'arrête que quand une décision me revient (une demande, avec son
+  lien) ou quand plus rien n'est prêt. » (J-2026-10-31-R). La livraison,
+  elle, suit D-0025 : « oui une pr à la fois maintenant » ; une seule pull
+  request ouverte, sur `ccr-35b701f9-ryyris`, chaque lot s'y ajoute
+  (J-2026-11-01-B).
 
 ## Prochaines étapes
 

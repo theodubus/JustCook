@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0025-livrer-le-travail-par-une-seule-pull-request-ouver.md, dont l'empreinte suit.
+reponse = "une-pull-request-a-la-fois"
+texte = ""
+par = "Théo"
+date = "2026-11-01"
+canal = "conversation"
+citation = "oui une pr à la fois maintenant"
+empreinte = "sha256:d12efffad3ca613395b9147be8a7f869515d45820340feb9274631984a08081c"

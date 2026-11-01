@@ -257,6 +257,18 @@ MESSAGES: dict[str, str] = {
         "yes, as it is",
     "la politique dit ce que l'agent décide seul et ce qu'il te demande ; toi seul la modifies":
         "the policy says what the agent decides alone and what it asks you; only you change it",
+    "Le travail se livre-t-il par une branche de développement, une seule pull request ouverte à la fois, ou "
+    "par une branche et une pull request par sujet ?":
+        "Is the work delivered through one development branch, with only one pull request open at a time, or "
+        "through one branch and one pull request per topic?",
+    "une branche de développement : chaque lot fini s'ajoute à la pull request ouverte, que tu fusionnes quand "
+    "tu veux":
+        "one development branch: each finished batch is added to the open pull request, which you merge "
+        "whenever you want",
+    "une pull request par sujet se relit sujet par sujet, mais il y en a une à fusionner par sujet ; le choix "
+    "devient un fait de la mémoire, que l'agent suit":
+        "a pull request per topic is reviewed topic by topic, but there is one to merge per topic; the choice "
+        "becomes a fact of the memory, which the agent follows",
     "Des contraintes à respecter (licence, dépendances, plateformes, délais) ?":
         "Any constraints to respect (licence, dependencies, platforms, deadlines)?",
     "aucune connue":
@@ -490,18 +502,24 @@ MESSAGES: dict[str, str] = {
         "commit then push: `git add -A && git commit -m \"{message}\" && git push`",
     "ouvrir l'agent dans le projet : il lit l'état au démarrage":
         "open the agent in the project: it reads the state at startup",
-    "ouvrir l'agent dans le projet : il lit l'état au démarrage, et te pose les questions de départ dans la "
-    "conversation":
-        "open the agent in the project: it reads the state at startup, and asks you the starting questions in the "
-        "conversation",
+    "ouvrir l'agent dans le projet : il lit l'état au démarrage, et te donne le lien des questions de départ, une "
+    "demande à laquelle tu réponds dans la conversation":
+        "open the agent in the project: it reads the state at startup, and gives you the link of the starting "
+        "questions, a request you answer in the conversation",
     "après ce premier push, protéger la branche par défaut : un ensemble de règles qui y exige la CI « {ci} » "
     "({page}) ; sans lui, une CI rouge n'empêche pas de fusionner, et `socle state` le signale. La revue des "
     "propriétaires du code ne s'y ajoute que si un autre humain relit : l'auteur d'une pull request ne peut pas "
-    "l'approuver, et l'agent ouvre les siennes au nom de l'humain":
+    "l'approuver, et l'agent ouvre les siennes au nom de l'humain. Dans les réglages généraux, cocher "
+    "« Automatically delete head branches » : une branche fusionnée s'efface alors seule":
         "after this first push, protect the default branch: a ruleset that requires the CI “{ci}” there ({page}); "
         "without it, a red CI does not prevent merging, and `socle state` reports it. The code owners' review is "
         "added only if another human reviews: the author of a pull request cannot approve it, and the agent opens "
-        "its own under the human's name",
+        "its own under the human's name. In the general settings, tick “Automatically delete head branches”: a "
+        "merged branch then deletes itself",
+    "examiner la branche distante `{branche}` : {n} commit(s) absents de la branche par défaut, sans activité "
+    "depuis {jours} jours ; la livrer par une pull request si son travail sert, sinon la supprimer":
+        "examine the remote branch `{branche}`: {n} commit(s) missing from the default branch, no activity for "
+        "{jours} days; deliver it through a pull request if its work is useful, otherwise delete it",
     "écrire ton nom dans `{politique}` (`[human] name`) avant de fusionner l'installation : il signe les réponses "
     "que l'agent relaie. En session cloud, l'identité git est celle de l'agent, que l'installeur ne prend pas ; "
     "`--human <nom>` le donne à l'installation":
@@ -751,6 +769,9 @@ MESSAGES: dict[str, str] = {
         "before it is merged ({liste})",
     "installation du socle : {n} fichier(s) protégé(s) posé(s) — la politique par défaut est celle du cadrage":
         "socle installation: {n} protected file(s) installed — the default policy is the brief's",
+    "modification en attente de {id} : le tour peut finir, le commit et la CI attendent la réponse de "
+    "l'humain":
+        "change awaiting {id}: the turn may end, the commit and the CI wait for the human's answer",
     "modification validée par {id}":
         "change approved by {id}",
     "fichier protégé modifié sans validation humaine. Une demande validée doit citer `{fichier}` et `{cite}`":
@@ -930,6 +951,10 @@ MESSAGES: dict[str, str] = {
     "question nomme entre accents graves ; le texte exact de l'humain va dans la citation":
         "“{reponse}”: a decision in session is recorded under a base answer ({base}), or under an option the question "
         "names in backticks; the human's exact text goes in the quote",
+    "la pull request {numero} citée sans son lien : donner son adresse, que l'humain ouvre d'un clic":
+        "pull request {numero} cited without its link: give its address, which the human opens in one click",
+    "pull request à fusionner citée sans son lien":
+        "pull request to merge cited without its link",
     "sujet du backlog qui s'attend lui-même (`après`)":
         "backlog topic that waits on itself (`after`)",
     "jalon fait alors que la tâche qu'il attend est ouverte":
@@ -1803,10 +1828,29 @@ MESSAGES: dict[str, str] = {
         "no fingerprint for {cible}: {sortie}",
     "Claude Code ne lit ses hooks que dans le dossier où la session démarre : relancer la session depuis la racine "
     "du projet ; dans une session à plusieurs dépôts, ouvrir une session sur ce dépôt seul. L'agent n'écrit jamais "
-    "lui-même un réglage de Claude Code pour les rétablir : il le dit à l'humain, et ne pousse rien.":
+    "lui-même un réglage de Claude Code pour les rétablir : il le dit à l'humain, et ne pousse rien. Le travail en "
+    "cours, qui ne peut plus se commiter, il le montre dans la conversation (`git diff`, `git stash show -p "
+    "--include-untracked`, ou le texte des fichiers nouveaux), pour que l'humain le donne à la session neuve : le "
+    "conteneur peut disparaître avec lui.":
         "Claude Code only reads its hooks in the folder where the session starts: restart the session from the "
         "project root; in a session with several repositories, open a session on this repository alone. The agent "
-        "never writes a Claude Code setting itself to restore them: it tells the human, and pushes nothing.",
+        "never writes a Claude Code setting itself to restore them: it tells the human, and pushes nothing. The work "
+        "in progress, which can no longer be committed, it shows in the conversation (`git diff`, `git stash show -p "
+        "--include-untracked`, or the text of the new files), for the human to give to the new session: the "
+        "container may disappear with it.",
+    "approuver les fichiers protégés que la mise à jour a changés : en session cloud, l'humain n'a pas de terminal "
+    "pour `socle approve` ; poser une demande qui cite chaque fichier protégé changé et son empreinte (`python3 "
+    ".socle/socle check` les donne), que l'humain valide dans la conversation ; poussée, elle laisse finir le tour, "
+    "les fichiers changés restant dans l'arbre jusqu'à sa réponse, puis se commitant avec elle. Une session qui a dû "
+    "ajouter le dépôt du socle ne se reprend pas : y commiter, pousser la branche et ouvrir la pull request, d'une traite et sans rien "
+    "attendre, et poser la demande dans une session neuve sur le seul dépôt du projet, sur cette branche":
+        "approve the protected files the update changed: in a cloud session, the human has no terminal for `socle "
+        "approve`; put a request that cites each changed protected file and its fingerprint (`python3 .socle/socle "
+        "check` gives them), which the human approves in the conversation; once pushed, it lets the turn end, the "
+        "changed files staying in the tree until the answer, then committed with it. A session that had to add the socle's "
+        "repository is not resumed: commit there, push the branch and open the pull request, in one go and without "
+        "waiting for anything, and put the request in a new session on the project's repository alone, on that "
+        "branch",
     "{sha} « {sujet} » : aucun PreToolUse n'a tiré pendant la session — les hooks de l'agent n'étaient pas chargés. "
     "{remede}":
         "{sha} “{sujet}”: no PreToolUse fired during the session — the agent's hooks were not loaded. {remede}",
@@ -2202,6 +2246,8 @@ MESSAGES: dict[str, str] = {
         "a memory in English: its entries, written by `socle new`, pass the commit and the CI",
     "une valeur attendue changée sous une demande en attente, poussée : le tour finit, le commit attend":
         "an expected value changed under a pending request, pushed: the turn ends, the commit waits",
+    "un fichier protégé changé sous une demande en attente, poussée : le tour finit, le commit attend":
+        "a protected file changed under a pending request, pushed: the turn ends, the commit waits",
     "un push relu par l'humain, son accord relayé avec son texte exact, passe le hook de l'agent":
         "a push reviewed by the human, their agreement relayed with their exact text, passes the agent's hook",
     "sans la clé (une CI de fork), la mémoire privée est indisponible et rien n'échoue":
