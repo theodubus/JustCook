@@ -6,10 +6,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 ## En cours
 
 La pull request 8, sur `ccr-35b701f9-ryyris` : B-0015, soumis par D-0029 ;
-puis, à la demande de Théo, une mise à jour du socle dont les fichiers
-protégés attendent sa validation, les spécifications et fichiers de cas
-déclarés dans les garde-fous, et la soumission des spécifications jamais
-soumises (J-2026-11-02-A).
+puis, à la demande de Théo, une mise à jour du socle, validée par D-0030
+(J-2026-11-02-B), les spécifications et fichiers de cas déclarés dans les
+garde-fous, et la soumission des spécifications jamais soumises par
+D-0031 (J-2026-11-02-A).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 

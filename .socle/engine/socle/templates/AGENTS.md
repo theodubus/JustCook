@@ -38,7 +38,7 @@ toujours, et une session neuve n'a que la mémoire.
 | Actif | `memory/active.md` | chantier en cours, prochaines étapes ; réécrit, borné |
 | Décisions | `memory/decisions/` | une ADR par fichier, le seul registre des décisions du projet ; seul son statut change ensuite |
 | Journal | `memory/journal/` | une entrée datée par événement ; ajout seul |
-| Backlog | `@@BACKLOG@@` | sujets avec statut et origine, ordonnés par `après` et leurs jalons (l'état en calcule les prêts) ; clos avec une référence, puis rangés par `socle archive` |
+| Backlog | `@@BACKLOG@@` | sujets avec statut et origine, ordonnés par `après` (sujets ou demandes), leurs jalons et leur priorité (l'état en calcule les prêts) ; faits quand leur « Fait quand » est coché, clos avec une référence, puis rangés par `socle archive` |
 | Demandes | `memory/requests/` | décisions humaines en file, au contrat du skill `socle-request` |
 
 Une entrée : `## F-NNNN — titre`, puis une ligne `> statut : mesuré · preuve : commit:<sha>`.
@@ -54,7 +54,7 @@ tests, puis la mémoire canonique, puis le journal.
 ### Politique d'autonomie (`.socle/policy.toml`, modifiée par l'humain seul)
 
 1. **Assouplir un garde-fou** (`.socle/guardrails.toml`) exige une demande validée ; durcir est libre. Déclarer des fichiers tiers, qu'aucun contrôle ne juge (`[thirdparty] paths`), assouplit.
-2. **Supprimer un test ou changer une valeur attendue** exige une demande validée, ou une spécification que l'humain a lui-même changée et qui nomme le test ; une ADR écrite par l'agent ne suffit pas.
+2. **Supprimer un test ou changer une valeur attendue**, dans un test ou un fichier de cas déclaré, exige une demande validée, ou une spécification que l'humain a lui-même changée et qui nomme le test ; une ADR écrite par l'agent ne suffit pas.
 3. **Décision de conception** : réversible et mesurable, l'agent décide et écrit une ADR ; coûteuse à défaire, demande.
 4. **Action irréversible ou externe** (force-push, push sur la branche par défaut, publication, suppression distante, dépense) : toujours une demande. Le hook la refuse.
 5. **Mémoire** : ajout seul ; « réfuté » exige une référence de mesure ; « validé » ne s'écrit qu'après la réponse de l'humain.
@@ -73,7 +73,10 @@ demande ; jamais dans le widget de questions de l'agent, où l'humain lit un
 texte brut sans liens à suivre (le hook le refuse). Ce que l'humain tranche
 dans la conversation, de lui-même ou sur une question courte posée dans le
 texte de la réponse, se consigne aussitôt de même, en séance. Comment : le
-skill `socle-request`.
+skill `socle-request`. Un sujet dont la spécification dépend d'une intention
+que la mémoire ne dit pas se cadre d'abord par des questions ouvertes
+(`socle new request --questions`) ; une spécification se soumet avant son
+code.
 
 ### Lire la mémoire à la demande
 
@@ -116,8 +119,10 @@ se cite dans le texte.
 
 Tant que rien ne revient à l'humain, l'agent enchaîne les sujets prêts
 sans attendre de message. Il annonce d'abord le lot, pas forcément tout ce
-qui est prêt (les sujets, le jalon qu'ils servent), puis s'y met ; il
-s'arrête à la fin du lot, ou dès qu'une décision revient à l'humain.
+qui est prêt (les sujets, leur taille, le jalon qu'ils servent ; un sujet de
+priorité basse s'il est commode), puis s'y met ; il s'arrête à la fin du
+lot, ou dès qu'une décision revient à l'humain. Il ne change pas une
+priorité que l'humain a donnée.
 
 Par défaut, tout se fait sur une branche de développement, avec une seule
 pull request ouverte à la fois : chaque lot fini s'y ajoute, l'humain la

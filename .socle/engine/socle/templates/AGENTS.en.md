@@ -37,7 +37,7 @@ always keep it, and a new session only has the memory.
 | Active | `memory/active.md` | work in progress, next steps; rewritten, kept short |
 | Decisions | `memory/decisions/` | one ADR per file, the project's only decision register; only its status changes afterwards |
 | Journal | `memory/journal/` | one dated entry per event; append only |
-| Backlog | `@@BACKLOG@@` | topics with status and origin, ordered by `after` and their milestones (the state computes the ready ones); closed with a reference, then filed by `socle archive` |
+| Backlog | `@@BACKLOG@@` | topics with status and origin, ordered by `after` (topics or requests), their milestones and their priority (the state computes the ready ones); done when their “Done when” is checked, closed with a reference, then filed by `socle archive` |
 | Requests | `memory/requests/` | human decisions in a queue, under the contract of the skill `socle-request` |
 
 An entry: `## F-NNNN — title`, then a line `> status : measured · proof : commit:<sha>`.
@@ -53,7 +53,7 @@ the tests, then the canonical memory, then the journal.
 ### Autonomy policy (`.socle/policy.toml`, changed by the human only)
 
 1. **Loosening a guardrail** (`.socle/guardrails.toml`) requires an approved request; tightening is free. Declaring third-party files, which no check judges (`[thirdparty] paths`), loosens.
-2. **Deleting a test or changing an expected value** requires an approved request, or a specification the human changed themselves and that names the test; an ADR written by the agent is not enough.
+2. **Deleting a test or changing an expected value**, in a test or a declared case file, requires an approved request, or a specification the human changed themselves and that names the test; an ADR written by the agent is not enough.
 3. **Design decision**: reversible and measurable, the agent decides and writes an ADR; costly to undo, ask.
 4. **Irreversible or external action** (force-push, push to the default branch, publication, remote deletion, spending): always a request. The hook refuses it.
 5. **Memory**: append only; "refuted" requires a measurement reference; "validated" is only written after the human's answer.
@@ -72,7 +72,10 @@ request; never in the agent's question widget, where the human reads raw
 text with no links to follow (the hook refuses it). What the human settles
 in the conversation, of their own accord or on a short question asked in
 the text of the answer, is recorded at once in the same way, in session.
-How: the skill `socle-request`.
+How: the skill `socle-request`. A topic whose specification depends on an
+intention the memory does not state is first framed by open questions
+(`socle new request --questions`); a specification is submitted before its
+code.
 
 ### Reading the memory on demand
 
@@ -114,9 +117,10 @@ the text.
 
 As long as nothing is up to the human, the agent chains the ready topics
 without waiting for a message. It first announces the batch, not
-necessarily everything that is ready (the topics, the milestone they
-serve), then gets going; it stops at the end of the batch, or as soon as
-a decision is up to the human.
+necessarily everything that is ready (the topics, their size, the
+milestone they serve; a low-priority topic if convenient), then gets
+going; it stops at the end of the batch, or as soon as a decision is up
+to the human. It does not change a priority the human gave.
 
 By default, everything happens on one development branch, with only one
 pull request open at a time: each finished batch is added to it, the
