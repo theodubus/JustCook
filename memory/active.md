@@ -5,9 +5,11 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La phase 0, jalon B-0023, sur la branche `ccr-35b701f9-ryyris`, repartie de
-main après la pull request 7. B-0015 : les quatre règles du domaine et
-leurs cas, écrits, soumis à Théo par une demande (J-2026-11-01-F).
+La pull request 8, sur `ccr-35b701f9-ryyris` : B-0015, soumis par D-0029 ;
+puis, à la demande de Théo, une mise à jour du socle dont les fichiers
+protégés attendent sa validation, les spécifications et fichiers de cas
+déclarés dans les garde-fous, et la soumission des spécifications jamais
+soumises (J-2026-11-02-A).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -44,9 +46,10 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 
 - B-0015 : consigner la réponse de Théo à la demande des règles ; clore
   B-0015 s'il valide.
-- B-0012 : un contrôle qui protège les valeurs attendues des cas en
-  données ; il touche les garde-fous ou le socle, donc passe par une
-  demande.
+- B-0012 : laissé de côté sur consigne de Théo, « Laisse B-0012 de côté
+  pour l'instant (les 111 sorties attendues non vérifiées) : on y
+  reviendra. » (J-2026-11-02-A). Le contrôle des fichiers de cas du socle
+  en couvre déjà une partie.
 - B-0017 : chercher des photos sous licence libre (Open Food Facts,
   Wikimedia Commons), puis les faire relire à Théo.
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
