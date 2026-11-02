@@ -5,11 +5,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La pull request 8, sur `ccr-35b701f9-ryyris` : B-0015, soumis par D-0029 ;
-puis, à la demande de Théo, une mise à jour du socle, validée par D-0030
-(J-2026-11-02-B), les spécifications et fichiers de cas déclarés dans les
-garde-fous, et la soumission des spécifications jamais soumises par
-D-0031 (J-2026-11-02-A).
+La pull request 8, sur `ccr-35b701f9-ryyris` : B-0015, clos par D-0029 ;
+la mise à jour du socle, validée par D-0030 ; les spécifications jamais
+soumises, approuvées par D-0031 (J-2026-11-02-C). Prochain lot : B-0017,
+le corpus du banc, à partir de photos sous licence libre.
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -44,8 +43,6 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 
 ## Prochaines étapes
 
-- B-0015 : consigner la réponse de Théo à la demande des règles ; clore
-  B-0015 s'il valide.
 - B-0012 : laissé de côté sur consigne de Théo, « Laisse B-0012 de côté
   pour l'instant (les 111 sorties attendues non vérifiées) : on y
   reviendra. » (J-2026-11-02-A). Le contrôle des fichiers de cas du socle

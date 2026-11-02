@@ -3,6 +3,9 @@
 Une spécification par fonction de la [spécification du produit](../specification.md),
 écrite et approuvée par Théo avant le code de la fonction
 ([ADR-0001](../../memory/decisions/ADR-0001-ou-vit-la-documentation-du-projet.md)).
+Les outils du dépôt, comme le format des cas d'essai ou le banc d'essai de
+l'IA, suivent la même règle : leur spécification vit ici et s'approuve
+avant leur code. Cette convention est approuvée par D-0031.
 
 Chacune dit, en une page :
 
@@ -25,10 +28,11 @@ Les spécifications écrites :
 - [le modèle de données](modele-de-donnees.md), en phase 0 (B-0013),
   approuvée par D-0017 ;
 - [le format des cas d'essai du domaine](cas-d-essai.md), en phase 0
-  (B-0014), et son vérificateur ;
+  (B-0014), et son vérificateur, approuvés après coup par D-0031 ;
 - [le banc d'essai de l'IA](banc-d-essai.md), en phase 0 (B-0016) : les
-  schémas des tâches, le format du corpus, la note et le lanceur ;
+  schémas des tâches, le format du corpus, la note et le lanceur,
+  approuvés après coup par D-0031 ;
 - les quatre règles du domaine de la phase 0 (B-0015), chacune avec ses
-  cas : [le stock depuis le journal](stock-journal.md),
+  cas, approuvées par D-0029 : [le stock depuis le journal](stock-journal.md),
   [les conversions](conversions.md), [la date de péremption](dlc.md),
   [la confiance et les questions du jour](confiance.md).
