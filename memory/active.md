@@ -51,8 +51,8 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 - B-0017 : une fois l'accès ouvert (B-0071), chercher des photos sous
   licence libre (Open Food Facts, Wikimedia Commons), puis les faire
   relire à Théo.
-- B-0018 et B-0019 : demander à Théo les modèles de ses téléphones au
-  démarrage (D-0026).
+- B-0018 et B-0019 : attendent l'accès au kit Android (B-0072) et les
+  modèles des téléphones de mesure de Théo, demandés le 2026-11-02 (D-0026).
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
   celle du commit où la citation paraît ; commiter avant de changer une
   entrée citée par une entrée nouvelle.
