@@ -7,8 +7,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 La pull request 8, sur `ccr-35b701f9-ryyris` : B-0015, clos par D-0029 ;
 la mise à jour du socle, validée par D-0030 ; les spécifications jamais
-soumises, approuvées par D-0031 (J-2026-11-02-C). Prochain lot : B-0017,
-le corpus du banc, à partir de photos sous licence libre.
+soumises, approuvées par D-0031 (J-2026-11-02-C). B-0017, le corpus du
+banc, attend que Théo ouvre l'accès réseau aux sources de photos (B-0071,
+J-2026-11-02-D).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -47,8 +48,11 @@ Consignes de Théo, valables au-delà du tour, texte exact :
   pour l'instant (les 111 sorties attendues non vérifiées) : on y
   reviendra. » (J-2026-11-02-A). Le contrôle des fichiers de cas du socle
   en couvre déjà une partie.
-- B-0017 : chercher des photos sous licence libre (Open Food Facts,
-  Wikimedia Commons), puis les faire relire à Théo.
+- B-0017 : une fois l'accès ouvert (B-0071), chercher des photos sous
+  licence libre (Open Food Facts, Wikimedia Commons), puis les faire
+  relire à Théo.
+- B-0018 et B-0019 : demander à Théo les modèles de ses téléphones au
+  démarrage (D-0026).
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
   celle du commit où la citation paraît ; commiter avant de changer une
   entrée citée par une entrée nouvelle.
