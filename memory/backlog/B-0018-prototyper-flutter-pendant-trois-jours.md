@@ -7,6 +7,6 @@ Le premier des deux prototypes d'ADR-0012, jetable, sur une branche jamais fusio
 
 ## Critères d'acceptation
 
-- sur les téléphones de mesure que Théo branche (D-0026), demandés quand le prototype démarre : caméra, lecture d'un code-barres, et une photo de ticket envoyée au modèle embarqué
+- sur les téléphones de mesure de Théo (D-0026, J-2026-11-05-A), un Samsung Galaxy A34 5G (6 Go) et un Galaxy S23 (8 Go) : caméra, lecture d'un code-barres, et une photo de ticket envoyée au modèle embarqué
 - la sortie du modèle respecte le schéma « ticket » du banc
 - les mesures sont notées : latence, mémoire, taille de l'app, effort en heures

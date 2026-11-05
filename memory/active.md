@@ -5,11 +5,11 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La pull request 8, sur `ccr-35b701f9-ryyris` : B-0015, clos par D-0029 ;
-la mise à jour du socle, validée par D-0030 ; les spécifications jamais
-soumises, approuvées par D-0031 (J-2026-11-02-C). B-0017, le corpus du
-banc, attend que Théo ouvre l'accès réseau aux sources de photos (B-0071,
-J-2026-11-02-D).
+La branche `ccr-35b701f9-ryyris`, repartie de main par fusion après la pull
+request 8, qui a été fusionnée avant ses trois derniers commits. Le corpus
+(B-0017) et les prototypes (B-0018, B-0019) attendent que Théo ouvre l'accès
+réseau de l'environnement (B-0071, B-0072) ; les téléphones de mesure sont
+connus (J-2026-11-05-A).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -51,8 +51,8 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 - B-0017 : une fois l'accès ouvert (B-0071), chercher des photos sous
   licence libre (Open Food Facts, Wikimedia Commons), puis les faire
   relire à Théo.
-- B-0018 et B-0019 : attendent l'accès au kit Android (B-0072) et les
-  modèles des téléphones de mesure de Théo, demandés le 2026-11-02 (D-0026).
+- B-0018 et B-0019 : attendent l'accès au kit Android (B-0072) ; ils
+  mesurent sur le Galaxy A34 5G et le Galaxy S23 de Théo (J-2026-11-05-A).
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
   celle du commit où la citation paraît ; commiter avant de changer une
   entrée citée par une entrée nouvelle.
