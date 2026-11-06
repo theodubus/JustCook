@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "camembert.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "camembert",
+        "marque": "Président",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 250,
+          "unite": "g"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids, en petit au bas de la boîte, se lit. Photo Open Food Facts du produit 3228021170039, CC BY-SA 3.0."
+}

@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0017 — Constituer le corpus du banc : 30 tickets et 30 photos de produits
 
-> statut : ouvert · origine : B-0011 · après : B-0016, B-0010, B-0071 · lu : backlog@4eb72722, B-0010@3c15cd69, B-0011@1d2f2202, B-0016@060cfd42, D-0020@01f81f81
+> statut : en-cours · origine : B-0011 · après : B-0016, B-0010, B-0071 · lu : backlog@4eb72722, B-0010@3c15cd69, B-0011@1d2f2202, B-0016@060cfd42, D-0020@01f81f81
 
 L'agent cherche d'abord en ligne des photos sous licence libre, puisque le
 corpus sera public : Open Food Facts pour les produits (CC BY-SA, avec

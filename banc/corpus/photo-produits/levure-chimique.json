@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "levure-chimique.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "levure chimique",
+        "marque": "Alsa",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Un sachet ; « dose pour 500 g de farine » n'est pas son contenu. Photo Open Food Facts du produit 8712100724572, CC BY-SA 3.0."
+}

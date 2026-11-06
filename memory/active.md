@@ -5,11 +5,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La branche `ccr-35b701f9-ryyris`, repartie de main par fusion après la pull
-request 8, qui a été fusionnée avant ses trois derniers commits. Le corpus
-(B-0017) et les prototypes (B-0018, B-0019) attendent que Théo ouvre l'accès
-réseau de l'environnement (B-0071, B-0072) ; les téléphones de mesure sont
-connus (J-2026-11-05-A).
+B-0017, le corpus du banc, sur `ccr-35b701f9-ryyris` (pull request 9) :
+seize photos de produits d'Open Food Facts annotées ; un second passage
+cherche les autres ; les tickets attendent, Wikimedia refusant la session
+(J-2026-11-06-B). La sélection sera soumise à Théo par une demande.
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 

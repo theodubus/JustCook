@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "compote-de-pomme.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "compote de pomme",
+        "marque": "Pom'Potes",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Une gourde ; son poids ne se voit pas sur la face. Photo Open Food Facts du produit 3021769505602, CC BY-SA 3.0."
+}

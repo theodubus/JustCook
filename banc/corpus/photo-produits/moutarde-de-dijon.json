@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "moutarde-de-dijon.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "moutarde de Dijon",
+        "marque": "Maille",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids ne se voit pas sur la face. Photo Open Food Facts du produit 8720182556738, CC BY-SA 3.0."
+}

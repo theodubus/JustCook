@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "yaourt-a-la-grecque.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "yaourt à la grecque",
+        "marque": "Nestlé",
+        "nombre": 4,
+        "conditionnement": {
+          "valeur": 150,
+          "unite": "g"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Un pack de 4 pots compte 4 articles de 150 g. Photo Open Food Facts du produit 3023291122005, CC BY-SA 3.0."
+}

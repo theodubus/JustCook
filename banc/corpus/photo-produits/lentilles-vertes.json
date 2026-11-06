@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "lentilles-vertes.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "lentilles vertes",
+        "marque": "Golden Sun",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Photo Open Food Facts du produit 4056489032090, CC BY-SA 3.0."
+}
