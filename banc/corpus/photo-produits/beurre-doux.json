@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "beurre-doux.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "beurre doux",
+        "marque": "Elle & Vire",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids ne se voit pas sur la photo. Photo Open Food Facts du produit 3451790988677, CC BY-SA 3.0."
+}

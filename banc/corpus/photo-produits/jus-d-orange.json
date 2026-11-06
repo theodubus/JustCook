@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "jus-d-orange.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "jus d'orange",
+        "marque": "Joker",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 1,
+          "unite": "l"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Photo Open Food Facts du produit 3123349011227, CC BY-SA 3.0."
+}

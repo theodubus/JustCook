@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "thon-au-naturel.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "thon au naturel",
+        "marque": "Petit Navire",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids ne se voit pas sur le couvercle. Photo Open Food Facts du produit 3019081239626, CC BY-SA 3.0."
+}

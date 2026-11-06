@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "riz-basmati.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "riz basmati",
+        "marque": "Ben's Original",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 220,
+          "unite": "g"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "220 g, à demi coupé au bord droit de la photo, se lit encore. Photo Open Food Facts du produit 3487400006721, CC BY-SA 3.0."
+}

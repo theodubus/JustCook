@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "pois-chiches.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "pois chiches",
+        "marque": "Bonduelle",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids ne se voit pas sur la face. Photo Open Food Facts du produit 3083681085860, CC BY-SA 3.0."
+}

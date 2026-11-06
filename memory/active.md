@@ -6,9 +6,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 ## En cours
 
 B-0017, le corpus du banc, sur `ccr-35b701f9-ryyris` (pull request 9) :
-seize photos de produits d'Open Food Facts annotées ; un second passage
-cherche les autres ; les tickets attendent, Wikimedia refusant la session
-(J-2026-11-06-B). La sélection sera soumise à Théo par une demande.
+vingt-neuf photos de produits d'Open Food Facts annotées
+(J-2026-11-06-C) ; les tickets attendent, Wikimedia refusant la session.
+La sélection est soumise à Théo par une demande, avec le choix de la
+source des tickets.
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 

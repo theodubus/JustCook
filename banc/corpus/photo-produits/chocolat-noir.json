@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "chocolat-noir.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "chocolat noir",
+        "marque": "Lindt",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 100,
+          "unite": "g"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Emballage en anglais : « 78 % cocoa, smooth dark ». Photo Open Food Facts du produit 3046920010047, CC BY-SA 3.0."
+}

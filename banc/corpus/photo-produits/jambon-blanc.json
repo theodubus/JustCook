@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "jambon-blanc.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "jambon blanc",
+        "marque": "Herta",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 4,
+          "unite": "piece"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "4 tranches, lues sur le paquet. Photo Open Food Facts du produit 3154230809869, CC BY-SA 3.0."
+}
