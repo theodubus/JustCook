@@ -5,11 +5,18 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-B-0017, le corpus du banc, sur `ccr-35b701f9-ryyris` (pull request 9) :
-vingt-neuf photos de produits d'Open Food Facts annotées
-(J-2026-11-06-C) ; les tickets attendent, Wikimedia refusant la session.
-La sélection est soumise à Théo par une demande, avec le choix de la
-source des tickets.
+Les prototypes B-0018 (Flutter) et B-0019 (Kotlin avec Compose
+Multiplatform) : construits, envoyés à Théo en APK ; ils attendent ses
+mesures sur le Galaxy A34 5G et le S23 (J-2026-11-08-C). Leur code est
+dans la machine de l'agent, sous /home/user/prototypes, hors du dépôt,
+jusqu'à la réponse à D-0034 (deux branches jamais fusionnées). Le kit
+Android, Flutter, le modèle et le miroir de Maven Central (script
+d'initialisation de Gradle) sont installés dans la machine, pas dans
+l'environnement.
+
+B-0017 et B-0074, le corpus du banc : vingt-neuf photos de produits
+approuvées (D-0032) ; les tickets et les photos de plusieurs produits
+viendront de Théo, masqués, dans le dépôt public (D-0033).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -48,11 +55,11 @@ Consignes de Théo, valables au-delà du tour, texte exact :
   pour l'instant (les 111 sorties attendues non vérifiées) : on y
   reviendra. » (J-2026-11-02-A). Le contrôle des fichiers de cas du socle
   en couvre déjà une partie.
-- B-0017 : une fois l'accès ouvert (B-0071), chercher des photos sous
-  licence libre (Open Food Facts, Wikimedia Commons), puis les faire
-  relire à Théo.
-- B-0018 et B-0019 : attendent l'accès au kit Android (B-0072) ; ils
-  mesurent sur le Galaxy A34 5G et le Galaxy S23 de Théo (J-2026-11-05-A).
+- B-0018 et B-0019 : quand Théo envoie ses mesures, les consigner, puis
+  poser à Théo la demande qui tranche B-0005 avec le tableau des deux
+  prototypes et les constats de J-2026-11-08-C.
+- B-0017 et B-0074 : masquer et annoter les photos que Théo envoie, puis
+  les lui faire relire avant le commit.
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
   celle du commit où la citation paraît ; commiter avant de changer une
   entrée citée par une entrée nouvelle.

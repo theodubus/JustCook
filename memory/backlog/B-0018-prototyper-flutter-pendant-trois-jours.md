@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0018 — Prototyper Flutter pendant trois jours
 
-> statut : en-cours · origine : B-0011 · après : B-0010, B-0016, B-0072 · lu : backlog@4eb72722, ADR-0012@4427fd1a, B-0010@3c15cd69, B-0011@1d2f2202, B-0016@060cfd42
+> statut : en-cours · origine : B-0011 · pour : humain · après : B-0010, B-0016, B-0072 · lu : backlog@4eb72722, ADR-0012@4427fd1a, B-0010@3c15cd69, B-0011@1d2f2202, B-0016@060cfd42
 
 Le premier des deux prototypes d'ADR-0012, jetable, sur une branche jamais fusionnée.
 
