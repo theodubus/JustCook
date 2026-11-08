@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0074 — Compléter le corpus par des photos de plusieurs produits à la fois : courses posées, étagère, frigo ouvert
 
-> statut : ouvert · origine : J-2026-11-08-A · après : D-0033 · lu : backlog@c1e437b0, B-0017@0a10ac17, ADR-0008@c704b862, J-2026-11-08-A@a41da789
+> statut : ouvert · origine : J-2026-11-08-A · après : D-0033 · pour : humain · lu : backlog@c1e437b0, B-0017@0a10ac17, ADR-0008@c704b862, J-2026-11-08-A@a41da789
 
 Le corpus de la tâche « photo de produits » ne compte que des photos de
 face, un produit chacune, tirées d'Open Food Facts (D-0032). Or l'app doit
