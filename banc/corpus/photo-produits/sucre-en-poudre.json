@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "sucre-en-poudre.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "sucre en poudre",
+        "marque": "Daddy",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 750,
+          "unite": "g"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Photo Open Food Facts du produit 3165433714010, CC BY-SA 3.0."
+}

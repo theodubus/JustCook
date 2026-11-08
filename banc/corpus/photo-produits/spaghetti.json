@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "spaghetti.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "spaghetti",
+        "marque": "Barilla",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Photo Open Food Facts du produit 8076800195057, CC BY-SA 3.0."
+}

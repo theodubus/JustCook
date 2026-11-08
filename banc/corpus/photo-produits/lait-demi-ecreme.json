@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "lait-demi-ecreme.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "lait demi-écrémé",
+        "marque": "C'est qui le patron ?!",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 1,
+          "unite": "l"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Photo Open Food Facts du produit 3248340054063, CC BY-SA 3.0."
+}

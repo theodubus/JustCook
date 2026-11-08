@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "oeufs.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "œuf",
+        "marque": "Carrefour Bio",
+        "nombre": 6,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Une boîte de 6 œufs compte 6 articles ; le poids d'un œuf ne s'y lit pas. Photo Open Food Facts du produit 3270190021179, CC BY-SA 3.0."
+}

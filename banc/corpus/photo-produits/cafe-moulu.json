@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "cafe-moulu.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "café moulu",
+        "marque": "Malongo",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids ne se voit pas sur la face. Photo Open Food Facts du produit 3187570015447, CC BY-SA 3.0."
+}

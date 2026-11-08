@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0017 — Constituer le corpus du banc : 30 tickets et 30 photos de produits
 
-> statut : ouvert · origine : B-0011 · après : B-0016, B-0010 · lu : backlog@4eb72722, B-0010@3c15cd69, B-0011@1d2f2202, B-0016@060cfd42, D-0020@01f81f81
+> statut : en-cours · origine : B-0011 · pour : humain · après : B-0016, B-0010, B-0071, D-0033 · lu : backlog@4eb72722, B-0010@3c15cd69, B-0011@1d2f2202, B-0016@060cfd42, D-0020@01f81f81
 
 L'agent cherche d'abord en ligne des photos sous licence libre, puisque le
 corpus sera public : Open Food Facts pour les produits (CC BY-SA, avec
@@ -22,3 +22,9 @@ démarre.
 
 Revient à Théo : l'agent le lui demande quand le sujet est prêt, et le
 marque alors « pour l'humain » (consigne, J-2026-10-31-M@1a8f1082).
+
+Où en est le corpus : les vingt-neuf photos de produits d'Open Food Facts
+sont approuvées par Théo (D-0032, J-2026-11-08-A). Les tickets viendront
+de lui, masqués, dans le dépôt public (D-0033) : Wikimedia Commons n'a
+presque pas de tickets de courses français (J-2026-11-08-B). Il les envoie
+dans la conversation quand il les a.

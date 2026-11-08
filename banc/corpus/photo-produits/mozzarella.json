@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "mozzarella.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "mozzarella",
+        "marque": "Galbani",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids ne se voit pas sur la face. Photo Open Food Facts du produit 8000430138719, CC BY-SA 3.0."
+}

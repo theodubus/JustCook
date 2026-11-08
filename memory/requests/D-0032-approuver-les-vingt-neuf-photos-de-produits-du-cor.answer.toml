@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0032-approuver-les-vingt-neuf-photos-de-produits-du-cor.md, dont l'empreinte suit.
+reponse = "ajuster"
+texte = "Les vingt-neuf photos de produits sont approuvées telles quelles. Pour les tickets, Théo ne choisit pas encore de source : il demande si un essai ponctuel, gardé hors du dépôt, ne suffirait pas, sans contrainte de licence. La question se repose."
+par = "Théo"
+date = "2026-11-08"
+canal = "conversation"
+citation = "pour ce qui est est tickets, c'est juste pour faire une comparaison une seule fois pour tester non ? si oui, alors il n'y a pas besoin de laisser ça sur le dépôt et donc pas besoin de se mettre les contraintes de license de photo ? si on teste juste dans notre coin\n\nj'ai vérifié et approuve les photos"
+empreinte = "sha256:b568ff95d1db7a620f89b5f9cf4f05764d58fdd48ce8cde5e195873465ecd959"

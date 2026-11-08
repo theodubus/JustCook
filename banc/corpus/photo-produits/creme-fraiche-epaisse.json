@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "creme-fraiche-epaisse.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "crème fraîche épaisse",
+        "marque": "Bridélice",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Crème légère à 15 % ; le pot est tenu en main ; le poids ne se voit pas. Photo Open Food Facts du produit 3155250001554, CC BY-SA 3.0."
+}

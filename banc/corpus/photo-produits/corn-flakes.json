@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "corn-flakes.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "corn flakes",
+        "marque": "Kellogg's",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids ne se voit pas sur la face. Photo Open Food Facts du produit 3159470000120, CC BY-SA 3.0."
+}

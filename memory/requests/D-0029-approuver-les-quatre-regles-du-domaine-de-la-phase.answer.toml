@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0029-approuver-les-quatre-regles-du-domaine-de-la-phase.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-11-02"
+canal = "conversation"
+citation = "valider D0031 et D0029"
+empreinte = "sha256:f7e832069b84a121083cea08a8bd9661b96137f4dc2fc19c2f1114ad8817d180"

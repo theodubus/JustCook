@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0033-choisir-d-ou-viennent-les-tickets-et-les-photos-de.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-11-08"
+canal = "conversation"
+citation = "valider D0033, \nmais ça ne vaut pas le coup avant d'essayer de voir pourquoi wikimedia ne fonctionne pas ? peut etre que l'url est autre que upload.wikimedia.org (tu m'as juste demandé de valider ça)\n\net vas y pour les prototypes"
+empreinte = "sha256:898b55b3ee371dc853bdc242cf5a58621b7ce49d515e9742aaae0df6db60a0b9"

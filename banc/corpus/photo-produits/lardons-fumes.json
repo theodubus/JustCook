@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "lardons-fumes.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "lardons fumés",
+        "marque": "Herta",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids ne se voit pas sur la face. Photo Open Food Facts du produit 3154230802280, CC BY-SA 3.0."
+}

@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "the-glace.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "thé glacé",
+        "marque": "May Tea",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 1.2,
+          "unite": "l"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Une boisson au thé vert saveur menthe, 1,2 l. Photo Open Food Facts du produit 3124480195326, CC BY-SA 3.0."
+}

@@ -5,11 +5,17 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La pull request 8, sur `ccr-35b701f9-ryyris` : B-0015, soumis par D-0029 ;
-puis, à la demande de Théo, une mise à jour du socle, validée par D-0030
-(J-2026-11-02-B), les spécifications et fichiers de cas déclarés dans les
-garde-fous, et la soumission des spécifications jamais soumises par
-D-0031 (J-2026-11-02-A).
+B-0005, le framework mobile : posé à Théo par D-0035, avec les mesures des
+deux prototypes sur son Galaxy A34 5G (J-2026-11-08-E) ; recommandation :
+Kotlin avec Compose Multiplatform, et Gemma 4 E2B. B-0018 et B-0019 sont
+faits ; leur code reste sur `prototype-flutter` et `prototype-kotlin`,
+jamais fusionnées (D-0034), et sous /home/user/prototypes. Le kit Android,
+Flutter, le modèle et le miroir de Maven Central (script d'initialisation
+de Gradle) sont installés dans la machine, pas dans l'environnement.
+
+B-0017 et B-0074, le corpus du banc : vingt-neuf photos de produits
+approuvées (D-0032) ; les tickets et les photos de plusieurs produits
+viendront de Théo, masqués, dans le dépôt public (D-0033).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
 
@@ -44,14 +50,15 @@ Consignes de Théo, valables au-delà du tour, texte exact :
 
 ## Prochaines étapes
 
-- B-0015 : consigner la réponse de Théo à la demande des règles ; clore
-  B-0015 s'il valide.
 - B-0012 : laissé de côté sur consigne de Théo, « Laisse B-0012 de côté
   pour l'instant (les 111 sorties attendues non vérifiées) : on y
   reviendra. » (J-2026-11-02-A). Le contrôle des fichiers de cas du socle
   en couvre déjà une partie.
-- B-0017 : chercher des photos sous licence libre (Open Food Facts,
-  Wikimedia Commons), puis les faire relire à Théo.
+- B-0005 : à la réponse de Théo à D-0035, écrire l'ADR du framework,
+  mettre à jour l'architecture, puis B-0020 (le socle adapté au langage
+  retenu, par une demande, l'adaptateur étant protégé).
+- B-0017 et B-0074 : masquer et annoter les photos que Théo envoie, puis
+  les lui faire relire avant le commit.
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
   celle du commit où la citation paraît ; commiter avant de changer une
   entrée citée par une entrée nouvelle.

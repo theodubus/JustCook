@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "sauce-tomate.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "sauce tomate",
+        "marque": "Jardin Bio étic",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le poids ne se voit pas sur la face. Photo Open Food Facts du produit 3478820023641, CC BY-SA 3.0."
+}

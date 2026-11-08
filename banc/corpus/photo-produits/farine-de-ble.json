@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "farine-de-ble.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "farine de blé",
+        "marque": "Eco+",
+        "nombre": 1,
+        "conditionnement": {
+          "valeur": 1,
+          "unite": "kg"
+        },
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Photo Open Food Facts du produit 3450970120302, CC BY-SA 3.0."
+}

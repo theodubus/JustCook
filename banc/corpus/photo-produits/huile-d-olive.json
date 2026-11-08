@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "tache": "photo-produits",
+  "entree": "huile-d-olive.jpg",
+  "attendu": {
+    "produits": [
+      {
+        "aliment": "huile d'olive",
+        "marque": "Oued Souss",
+        "nombre": 1,
+        "conditionnement": null,
+        "niveau": null
+      }
+    ]
+  },
+  "note": "Le volume ne se voit pas sur la photo. Photo Open Food Facts du produit 6111099000254, CC BY-SA 3.0."
+}
