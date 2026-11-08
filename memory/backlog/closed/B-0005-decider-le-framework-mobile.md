@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0005 — Décider le framework mobile
 
-> statut : ouvert · origine : J-2026-10-31-B · pour : humain · lu : backlog@e071b7f6 · après : B-0018, B-0019
+> statut : fait · origine : J-2026-10-31-B · lu : backlog@e071b7f6 · après : B-0018, B-0019 · ref : ADR-0017
 
 Une des cinq décisions qui conditionnent la phase 0
 (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#décisions-à-prendre).
