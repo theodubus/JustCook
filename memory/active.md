@@ -6,10 +6,11 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 ## En cours
 
 Les prototypes B-0018 (Flutter) et B-0019 (Kotlin avec Compose
-Multiplatform) : construits, envoyés à Théo en APK ; ils attendent ses
-mesures sur le Galaxy A34 5G et le S23 (J-2026-11-08-C). Leur code est
-dans la machine de l'agent, sous /home/user/prototypes, hors du dépôt,
-jusqu'à la réponse à D-0034 (deux branches jamais fusionnées). Le kit
+Multiplatform) : version 2 envoyée à Théo après son premier essai
+(J-2026-11-08-D) ; ils attendent ses mesures sur le Galaxy A34 5G, seul
+téléphone de mesure (le S23 refuse les APK). Leur code est sur les
+branches `prototype-flutter` et `prototype-kotlin`, jamais fusionnées
+(D-0034) ; la copie de travail est sous /home/user/prototypes. Le kit
 Android, Flutter, le modèle et le miroir de Maven Central (script
 d'initialisation de Gradle) sont installés dans la machine, pas dans
 l'environnement.
