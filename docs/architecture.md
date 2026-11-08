@@ -8,8 +8,9 @@ tranche par une demande.
 
 Point de départ : le
 [schéma cible du cadrage](../memory/archives/806c4323-Cadrage___Assistant_cuisine_1.contenus-integres.md#architecture-cible--téléphone-serveur-optionnel-services-externes).
-Il nomme Flutter, SQLite et FastAPI : ce sont des recommandations, pas encore
-des décisions.
+Il nomme Flutter, SQLite et FastAPI : ce sont des recommandations. L'app
+s'écrit finalement en Kotlin avec Compose Multiplatform
+([ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md)) ; SQLite et FastAPI restent à décider.
 
 ## Vue d'ensemble
 
@@ -59,10 +60,10 @@ parlent directement aux services externes.
 
 | Brique | Rôle | Décisions |
 | --- | --- | --- |
-| Application | Écrans et parcours ; toute saisie finit sur l'écran de validation ; textes par catalogue | [ADR-0011](../memory/decisions/ADR-0011-aucun-texte-en-dur-interface-unites-et-noms-d-alim.md) |
-| Domaine | Stock depuis le journal, conversions, péremption, confiance, score des recettes, plan et courses ; l'heure en paramètre | [ADR-0002](../memory/decisions/ADR-0002-le-domaine-metier-est-du-code-pur-isole-et-teste-a.md), [ADR-0003](../memory/decisions/ADR-0003-les-cas-d-essai-du-domaine-s-ecrivent-en-donnees-h.md) |
+| Application | Écrans et parcours, en Kotlin avec Compose Multiplatform ; toute saisie finit sur l'écran de validation ; textes par catalogue | [ADR-0011](../memory/decisions/ADR-0011-aucun-texte-en-dur-interface-unites-et-noms-d-alim.md), [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) |
+| Domaine | Stock depuis le journal, conversions, péremption, confiance, score des recettes, plan et courses ; l'heure en paramètre ; un module Kotlin commun, sans dépendance vers Android | [ADR-0002](../memory/decisions/ADR-0002-le-domaine-metier-est-du-code-pur-isole-et-teste-a.md), [ADR-0003](../memory/decisions/ADR-0003-les-cas-d-essai-du-domaine-s-ecrivent-en-donnees-h.md) |
 | Stockage local | Le journal en ajout seul, les autres entités datées, tout identifié par UUID | [ADR-0004](../memory/decisions/ADR-0004-le-stock-est-la-somme-d-un-journal-de-mouvements-e.md) |
-| Fournisseur d'IA | Une interface par tâche, un schéma JSON par sortie, trois niveaux interchangeables (le téléphone, puis le cloud avec la clé de l'utilisateur, plus tard un serveur auto-hébergé), les correspondances apprises d'abord | [ADR-0016](../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md) |
+| Fournisseur d'IA | Une interface par tâche, un schéma JSON par sortie, trois niveaux interchangeables (le téléphone, puis le cloud avec la clé de l'utilisateur, plus tard un serveur auto-hébergé), les correspondances apprises d'abord ; sur le téléphone, Gemma 4 E2B par LiteRT-LM | [ADR-0016](../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md), [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) |
 | Connecteurs | Open Food Facts, Bring!, recettes en ligne, fournisseur cloud : chacun optionnel, l'app continue sans | [ADR-0009](../memory/decisions/ADR-0009-les-services-externes-sont-des-connecteurs-optionn.md) |
 | Coffre et réglages | Les clés dans le coffre de la plateforme, la liste des services sortants | [ADR-0010](../memory/decisions/ADR-0010-les-donnees-restent-sur-l-appareil-aucune-telemetr.md) |
 | Serveur optionnel | Synchronisation et foyer, sauvegardes, interface web, connecteurs ; plus tard, l'IA auto-hébergée | B-0006, B-0007, B-0008, B-0070 |
@@ -131,8 +132,9 @@ leurs tests sous tests : le vérificateur des cas et le banc d'essai
 Les schémas des tâches d'IA sont sous ia/taches, le corpus du banc sous
 banc/corpus
 ([ADR-0014](../memory/decisions/ADR-0014-le-banc-note-chaque-sortie-par-le-f1-de-ses-elemen.md)).
-Viendront l'app et, s'il est retenu, le serveur ; leur disposition se fixe
-avec le squelette de l'app, une fois le framework choisi
+Viendront l'app, en Kotlin avec Compose Multiplatform
+([ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md)), et, s'il est retenu, le serveur ; leur disposition se
+fixe avec le squelette de l'app (B-0021)
 ([ADR-0001](../memory/decisions/ADR-0001-ou-vit-la-documentation-du-projet.md)).
 
 La qualité tient à quatre gardes : les cas d'essai du domaine, rejoués par
@@ -145,8 +147,6 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 
 | Choix | Recommandation du cadrage | Comment il se tranche | Sujet |
 | --- | --- | --- | --- |
-| Framework mobile | Flutter | deux prototypes de trois jours, Flutter et Kotlin avec Compose Multiplatform ([ADR-0012](../memory/decisions/ADR-0012-le-framework-mobile-se-departage-par-deux-prototyp.md)), puis une demande avec les mesures | B-0005 |
-| Modèle d'IA embarqué | Gemma 4 E2B ou E4B, par LiteRT-LM | mesuré dans les mêmes prototypes, sur le téléphone de référence | B-0005 |
 | Hébergement | l'app seule, plus un serveur auto-hébergé optionnel ; pas de cloud managé | une demande ; le critère : l'app reste utile sans serveur | B-0006 |
 | Synchronisation | maison, par union des journaux | un prototype à deux appareils, puis une demande | B-0007 |
 | Langage du serveur | Python, avec FastAPI | une demande, si un serveur est retenu | B-0008 |
@@ -172,3 +172,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0014](../memory/decisions/ADR-0014-le-banc-note-chaque-sortie-par-le-f1-de-ses-elemen.md) | Le banc note chaque sortie par le F1 de ses éléments justes en tous leurs champs, et une sortie hors schéma vaut zéro |
 | [ADR-0015](../memory/decisions/ADR-0015-l-ia-passe-par-une-couche-fournisseur-a-deux-nivea.md) | L'IA passe par une couche fournisseur à deux niveaux, le téléphone d'abord, sinon un fournisseur cloud avec la clé de l'utilisateur ; remplacée par ADR-0016 |
 | [ADR-0016](../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md) | L'IA passe par une couche fournisseur à trois niveaux : le téléphone, puis le cloud avec la clé de l'utilisateur, et plus tard un serveur auto-hébergé |
+| [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) | L'app s'écrit en Kotlin avec Compose Multiplatform, et le modèle du téléphone est Gemma 4 E2B par LiteRT-LM |

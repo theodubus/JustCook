@@ -5,12 +5,12 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-B-0005, le framework mobile : posé à Théo par D-0035, avec les mesures des
-deux prototypes sur son Galaxy A34 5G (J-2026-11-08-E) ; recommandation :
-Kotlin avec Compose Multiplatform, et Gemma 4 E2B. B-0018 et B-0019 sont
-faits ; leur code reste sur `prototype-flutter` et `prototype-kotlin`,
-jamais fusionnées (D-0034), et sous /home/user/prototypes. Le kit Android,
-Flutter, le modèle et le miroir de Maven Central (script d'initialisation
+Le framework est choisi : Kotlin avec Compose Multiplatform, et Gemma 4
+E2B sur le téléphone (D-0035, ADR-0017). Prochain sujet : B-0020, le socle
+adapté à Kotlin et Gradle, par une demande (l'adaptateur est protégé). Les
+prototypes sont faits ; leur code reste sur `prototype-flutter` et
+`prototype-kotlin`, que Théo peut supprimer. Le kit Android, Flutter, les
+modèles E2B et E4B et le miroir de Maven Central (script d'initialisation
 de Gradle) sont installés dans la machine, pas dans l'environnement.
 
 B-0017 et B-0074, le corpus du banc : vingt-neuf photos de produits
@@ -54,9 +54,9 @@ Consignes de Théo, valables au-delà du tour, texte exact :
   pour l'instant (les 111 sorties attendues non vérifiées) : on y
   reviendra. » (J-2026-11-02-A). Le contrôle des fichiers de cas du socle
   en couvre déjà une partie.
-- B-0005 : à la réponse de Théo à D-0035, écrire l'ADR du framework,
-  mettre à jour l'architecture, puis B-0020 (le socle adapté au langage
-  retenu, par une demande, l'adaptateur étant protégé).
+- B-0020 : proposer à Théo, par une demande, l'adaptateur Kotlin et
+  Gradle du socle, les outils Python restant testés ; puis B-0021, le
+  squelette de l'app.
 - B-0017 et B-0074 : masquer et annoter les photos que Théo envoie, puis
   les lui faire relire avant le commit.
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou

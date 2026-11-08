@@ -33,9 +33,9 @@ Commandes :
   du corpus ; `... noter --fournisseur rejeu --sorties <dossier>` note un
   fournisseur.
 
-L'app n'a pas encore de code : son langage et ses commandes viendront avec
-son squelette, une fois le framework mobile choisi ; cette section les
-dira.
+L'app n'a pas encore de code : elle s'écrira en Kotlin avec Compose
+Multiplatform (ADR-0017) ; ses commandes viendront avec son squelette
+(B-0021), et cette section les dira.
 
 <!-- socle:debut — section posée par l'installeur, régénérée à chaque mise à jour -->
 

@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0035-choisir-le-framework-mobile-kotlin-avec-compose-mu.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-11-08"
+canal = "conversation"
+citation = "Ok pour kotlin"
+empreinte = "sha256:9d2840314cf69b82a61063b6115735ae935246dc9e59ecf4c4c092e2a401864f"
