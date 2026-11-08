@@ -6,18 +6,25 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 ## En cours
 
 Le framework est choisi : Kotlin avec Compose Multiplatform, et Gemma 4
-E2B sur le téléphone (D-0035, ADR-0017). Prochain sujet : B-0020, le socle
-adapté à Kotlin et Gradle, par une demande (l'adaptateur est protégé). Les
-prototypes sont faits ; leur code reste sur `prototype-flutter` et
-`prototype-kotlin`, que Théo peut supprimer. Le kit Android, Flutter, les
-modèles E2B et E4B et le miroir de Maven Central (script d'initialisation
-de Gradle) sont installés dans la machine, pas dans l'environnement.
+E2B sur le téléphone (D-0035, ADR-0017). B-0020, le socle adapté à Kotlin,
+attend D-0036, que Théo tranchera après une passe dans sa session du socle
+(J-2026-11-08-I). Le kit Android, Flutter, les modèles E2B et E4B et le
+miroir de Maven Central (script d'initialisation de Gradle) sont installés
+dans la machine, pas dans l'environnement.
 
 B-0017 et B-0074, le corpus du banc : vingt-neuf photos de produits
 approuvées (D-0032) ; les tickets et les photos de plusieurs produits
-viendront de Théo, masqués, dans le dépôt public (D-0033).
+viendront de Théo, masqués, dans le dépôt public (D-0033) ; il les
+rassemble, d'ici quelques jours (J-2026-11-08-I).
 
 Consignes de Théo, valables au-delà du tour, texte exact :
+
+- « il se trouve que le socle est en version beta et que justcook (cette
+  session) est le pilote pour éprouver le socle, l'améliorer et mettre en
+  évidence ses défauts. je gère tout ça dans une autre session »
+  (J-2026-11-08-I). Donc : signaler à Théo chaque défaut du socle
+  rencontré, avec sa preuve, plutôt que le contourner en silence ; ne pas
+  toucher au moteur d'ici.
 
 - « Ne me pose pas de question comme ça, tu écris une demande et tu m'envoie
   le lien dans le chat, comme ça moi je lis le contexte et je te reponds,
