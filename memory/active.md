@@ -5,15 +5,13 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Les prototypes B-0018 (Flutter) et B-0019 (Kotlin avec Compose
-Multiplatform) : version 2 envoyée à Théo après son premier essai
-(J-2026-11-08-D) ; ils attendent ses mesures sur le Galaxy A34 5G, seul
-téléphone de mesure (le S23 refuse les APK). Leur code est sur les
-branches `prototype-flutter` et `prototype-kotlin`, jamais fusionnées
-(D-0034) ; la copie de travail est sous /home/user/prototypes. Le kit
-Android, Flutter, le modèle et le miroir de Maven Central (script
-d'initialisation de Gradle) sont installés dans la machine, pas dans
-l'environnement.
+B-0005, le framework mobile : posé à Théo par D-0035, avec les mesures des
+deux prototypes sur son Galaxy A34 5G (J-2026-11-08-E) ; recommandation :
+Kotlin avec Compose Multiplatform, et Gemma 4 E2B. B-0018 et B-0019 sont
+faits ; leur code reste sur `prototype-flutter` et `prototype-kotlin`,
+jamais fusionnées (D-0034), et sous /home/user/prototypes. Le kit Android,
+Flutter, le modèle et le miroir de Maven Central (script d'initialisation
+de Gradle) sont installés dans la machine, pas dans l'environnement.
 
 B-0017 et B-0074, le corpus du banc : vingt-neuf photos de produits
 approuvées (D-0032) ; les tickets et les photos de plusieurs produits
@@ -56,9 +54,9 @@ Consignes de Théo, valables au-delà du tour, texte exact :
   pour l'instant (les 111 sorties attendues non vérifiées) : on y
   reviendra. » (J-2026-11-02-A). Le contrôle des fichiers de cas du socle
   en couvre déjà une partie.
-- B-0018 et B-0019 : quand Théo envoie ses mesures, les consigner, puis
-  poser à Théo la demande qui tranche B-0005 avec le tableau des deux
-  prototypes et les constats de J-2026-11-08-C.
+- B-0005 : à la réponse de Théo à D-0035, écrire l'ADR du framework,
+  mettre à jour l'architecture, puis B-0020 (le socle adapté au langage
+  retenu, par une demande, l'adaptateur étant protégé).
 - B-0017 et B-0074 : masquer et annoter les photos que Théo envoie, puis
   les lui faire relire avant le commit.
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
