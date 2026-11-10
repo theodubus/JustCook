@@ -26,6 +26,12 @@ receives the state as soon as it starts. A session that adds a second
 repository is not resumed: with two repositories, it restarts outside the
 project root, without the agent's hooks.
 
+A project written in several languages has one adapter per language: the
+installer sets one per language it recognises, or those it is given
+(`--adapter python-pytest --adapter kotlin`, the first being the main
+one), and each file is judged by the one of its language (the
+[adapters specification](adapters/README.md)).
+
 Right after the installation:
 
 1. Describe the project:
@@ -48,7 +54,9 @@ Right after the installation:
    In the general settings, tick "Automatically delete head branches": a
    merged branch then deletes itself. The state reports the others: those
    the default branch already contains, to delete, and those that have not
-   moved for a week without being merged, to deliver or to delete.
+   moved for a week without being merged, to deliver or to delete. If such a
+   branch alone keeps a commit the memory cites, the state first gives the
+   command that tags it: without it, CI would no longer find it.
 5. Open the agent in the project. It reads the state at start-up, then
    gives the link of the starting questions, a request that `socle init`
    put: answer it in the conversation, `approve` to apply all the defaults,
@@ -94,11 +102,28 @@ the batch it will work on: stopping or redirecting it takes one message.
 It stops at the end of the batch, or as soon as a decision is up to the
 human.
 
+**Having it reviewed.** Before delivering a batch that changes code, a
+specification or a test, the agent has it reviewed by a reviewer without
+context, who tries to find fault with it: what breaks, what no test
+proves, what contradicts a decision. The agent fixes each founded finding
+and dismisses the others; its recap says how many.
+
 **Delivering.** By default, the agent does everything on one development
 branch and keeps only one pull request open, to which each finished batch
 is added: merge it whenever you want, once its CI is green. One pull
 request per topic, each to merge, is chosen in the starting questions, or
 later by telling the agent, which writes it as a fact of the memory.
+
+A prototype not meant to be merged is done on a disposable branch, named
+`proto/…` (or with another prefix declared in `[branches] disposable` of the
+guardrails). The socle's CI does not judge it on push, and the dead
+references (links, identifiers, cited paths) of a file it adds are only a
+warning there; the other checks before commit and those of the agent's
+session remain, and the private memory is still judged whole. Thrown away,
+it leaves nothing in the default branch; once pushed, deleting it on GitHub
+is up to you, and the state lists it among the branches to examine after a
+week without activity. Merged, it goes through a pull request, whose CI
+judges it whole.
 
 Each intervention of the agent that acted ends with two lines:
 
@@ -124,8 +149,12 @@ the installer, are protected.
 **A request.** When a decision belongs to the human (loosening a
 threshold, deleting a test, a decision costly to undo, an irreversible
 action), the agent writes a request and gives its link. It reads on its
-own and ends with the list of possible answers. Answer in the
-conversation; the agent records the answer word for word.
+own, even after weeks away from the project: its context opens with the
+project, the work in progress and the question. An agent that has
+subagents has it read cold, by one of them that only has its text, before
+asking you, and its recap gives the outcome. It ends with the list of
+possible answers. Answer in the conversation; the agent records the answer
+word for word.
 
 - The base answers are the same in every request: `approve` (the
   recommendation), `reject`, `insufficient-context`; a choice request adds
@@ -177,13 +206,25 @@ previous commit.
 **Updating the socle.** Run the installation command again from an
 up-to-date clone of the engine (`git clone --depth 1
 https://github.com/theodubus/socle /tmp/socle`). The project's files are never overwritten;
-the diff of the policy is shown. Then approve the changed protected files
+the diff of the policy is shown. The one exception: a copy of a maintained
+adapter that the project has not adapted is refreshed; an adapted copy is
+kept, and the installer says when its maintained adapter has changed: the
+agent then proposes to carry the corrections over, through a request. Then approve the changed protected files
 (`socle approve`), and commit. In a cloud session, with no terminal, the
 agent puts a request that cites each changed protected file with its
-fingerprint, and the human approves it in the conversation. The engine's
+fingerprint, and the human approves it in the conversation. If the default
+branch requires the socle CI, the agent commits and pushes these files as
+soon as the request is pushed: the CI stays red until the approval, and the
+human reads them in the pull request before answering. The engine's
 public repository is cloned without being added to the session. An update
-keeps the project's guardrails as they are: declare its specifications and
-case files there afterwards, if it has some (section 2).
+keeps the project's guardrails as they are, and names the settings that
+have appeared in the template since: the agent declares there the ones the
+project needs, such as its specifications and case files (section 2),
+once the new engine is committed. Before that, CI judges with the old
+engine, which does not know them and counts them as loosening. If the
+socle's section, which is regenerated, makes `AGENTS.md` exceed its budget,
+the installer says so: tighten the project's own part, or raise the budget
+through a validated request, since raising it loosens a guardrail.
 
 **Setting up the private memory** (companion mode). Create an empty private
 repository on GitHub, then
@@ -201,7 +242,7 @@ agent, which fixes them alone. Those that concern the human:
 | `cliquet.garde-fous` | a threshold was loosened | restore it, or approve a request that cites it |
 | `tests.attendus` | an expected value changed, in a test or a case file, or a test disappeared | approve a request that names the test or cites the case file, or restore it |
 | `tests.code-teste` | a public function without a test | write the test, or `Waive-test:` in the commit |
-| `tests.regression` | a fix without a test that proves it | write that test; if its proof depends on the environment, approve a request that names the commit |
+| `tests.regression` | a fix without a test that proves it | write that test; if its proof depends on the environment, or if the fix touches no file an adapter judges, approve a request that names the commit |
 | `docs.correspondance` | code changed without its documentation | update the documentation, or `Waive-doc:` in the commit |
 | `mutation.vivante` | the weekly sweep no longer runs | re-enable it in GitHub's Actions tab |
 | push refused, review | the policy requires a review | review what goes out, give one's agreement |

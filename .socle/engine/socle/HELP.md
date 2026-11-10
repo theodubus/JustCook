@@ -27,6 +27,12 @@ démarrage. Une session qui ajoute un second dépôt ne se reprend pas : à
 deux dépôts, elle redémarre hors de la racine du projet, sans les hooks de
 l'agent.
 
+Un projet écrit en plusieurs langages a un adaptateur par langage :
+l'installeur en pose un par langage qu'il reconnaît, ou ceux qu'on lui
+nomme (`--adapter python-pytest --adapter kotlin`, le premier étant le
+principal), et chaque fichier est jugé par celui de son langage (la
+[spécification des adaptateurs](adapters/README.md)).
+
 Juste après l'installation :
 
 1. Décrire le projet :
@@ -50,7 +56,10 @@ Juste après l'installation :
    « Automatically delete head branches » : une branche fusionnée s'efface
    alors seule. L'état signale les autres : celles que la branche par
    défaut contient déjà, à supprimer, et celles qui ne bougent plus depuis
-   une semaine sans avoir été fusionnées, à livrer ou à supprimer.
+   une semaine sans avoir été fusionnées, à livrer ou à supprimer. Si une
+   telle branche garde seule un commit que la mémoire cite, l'état donne
+   d'abord la commande qui l'étiquette : sans elle, la CI ne le
+   retrouverait plus.
 5. Ouvrir l'agent dans le projet. Il lit l'état au démarrage, puis donne le
    lien des questions de départ, une demande que `socle init` a posée : y
    répondre dans la conversation, `valider` pour appliquer tous les
@@ -96,12 +105,29 @@ sujets prêts sans attendre de message. Avant de s'y lancer, il annonce le
 lot qu'il va traiter : l'arrêter ou le réorienter se fait d'un message.
 Il s'arrête à la fin du lot, ou dès qu'une décision revient à l'humain.
 
+**Faire relire.** Avant de livrer un lot qui change du code, une
+spécification ou un test, l'agent le fait relire par un relecteur sans
+contexte, qui cherche à le prendre en défaut : ce qui casse, ce qu'aucun
+test ne prouve, ce qui contredit une décision. L'agent corrige chaque
+constat fondé et écarte les autres ; son récap dit combien.
+
 **Livrer.** Par défaut, l'agent fait tout sur une branche de
 développement et garde une seule pull request ouverte, à laquelle chaque
 lot fini s'ajoute : la fusionner quand on veut, une fois sa CI verte. Une
 pull request par sujet, chacune à fusionner, se choisit aux questions de
 départ, ou plus tard en le disant à l'agent, qui l'écrit en fait de la
 mémoire.
+
+Un prototype qu'on ne compte pas fusionner se fait sur une branche
+jetable, nommée `proto/…` (ou d'un autre préfixe déclaré dans
+`[branches] disposable` des garde-fous). La CI du socle ne la juge pas aux
+envois, et les références mortes (liens, identifiants, chemins cités) d'un
+fichier qu'elle ajoute n'y sont qu'un avertissement ; les autres contrôles
+avant commit et ceux de la session de l'agent restent, et la mémoire
+privée reste jugée en entier. Jetée, elle ne laisse rien dans la branche
+par défaut ; poussée, sa suppression sur GitHub vous revient, et l'état
+la liste parmi les branches à examiner après une semaine sans activité.
+Fusionnée, elle passe par une pull request, dont la CI la juge en entier.
 
 Chaque intervention de l'agent qui a agi se termine par deux lignes :
 
@@ -126,7 +152,11 @@ reste ; ceux du socle, posés par l'installeur, sont protégés.
 **Une demande.** Quand une décision revient à l'humain (relâcher un seuil,
 supprimer un test, une décision coûteuse à défaire, une action
 irréversible), l'agent écrit une demande et en donne le lien. Elle se lit
-seule et se termine par la liste des réponses possibles. Répondre dans la
+seule, même après des semaines loin du projet : son contexte commence par
+le projet, le chantier en cours et la question. L'agent qui a des
+sous-agents la fait relire à froid, par l'un d'eux qui n'a que son texte,
+avant de vous la poser, et son récap en donne le bilan. Elle se termine par
+la liste des réponses possibles. Répondre dans la
 conversation ; l'agent consigne la réponse mot pour mot.
 
 - Les réponses de base sont les mêmes dans toute demande : `valider` (la
@@ -176,13 +206,25 @@ commit (`Dispense-test: f — <raison>`) ; un correctif apporte un test qui
 **Mettre à jour le socle.** Relancer la commande d'installation depuis un
 clone à jour du moteur (`git clone --depth 1
 https://github.com/theodubus/socle /tmp/socle`). Les fichiers du projet ne sont jamais écrasés ; le
-diff de la politique est montré. Approuver ensuite les fichiers protégés
+diff de la politique est montré. Seule exception, une copie d'un adaptateur
+maintenu que le projet n'a pas adaptée se rafraîchit ; une copie adaptée se
+garde, et l'installeur dit quand son adaptateur maintenu a changé : l'agent
+propose alors d'y reporter les corrections, par une demande. Approuver ensuite les fichiers protégés
 changés (`socle approve`), puis commiter. En session cloud, sans terminal,
 l'agent pose une demande qui cite chaque fichier protégé changé avec son
-empreinte, et l'humain la valide dans la conversation. Le dépôt public du
+empreinte, et l'humain la valide dans la conversation. Si la branche par
+défaut exige la CI du socle, l'agent commite et pousse ces fichiers dès la
+demande poussée : la CI reste rouge jusqu'à la validation, et l'humain les
+lit dans la pull request avant de répondre. Le dépôt public du
 moteur se clone sans être ajouté à la session. Une mise à jour garde les
-garde-fous du projet tels quels : y déclarer ensuite ses spécifications et
-ses fichiers de cas, s'il en a (section 2).
+garde-fous du projet tels quels, et nomme les réglages apparus depuis dans
+le gabarit : l'agent y déclare ceux qui servent au projet, comme ses
+spécifications et ses fichiers de cas (section 2), une fois le moteur
+nouveau commité. Avant, la CI juge avec l'ancien moteur, qui ne les connaît
+pas et les compte pour un assouplissement. Si la section du socle, qui se
+régénère, fait dépasser à `AGENTS.md` son budget, l'installeur le dit :
+resserrer la partie propre au projet, ou relever le budget par une demande
+validée, puisque le relever assouplit un garde-fou.
 
 **Mettre en place la mémoire privée** (mode compagnon). Créer un dépôt
 privé vide sur GitHub, puis
@@ -200,7 +242,7 @@ Chaque refus dit ce qu'il a vu et comment en sortir. La plupart s'adressent
 | `cliquet.garde-fous` | un seuil a été relâché | le rétablir, ou valider une demande qui le cite |
 | `tests.attendus` | une valeur attendue a changé, dans un test ou un fichier de cas, ou un test a disparu | valider une demande qui nomme le test ou cite le fichier de cas, ou rétablir |
 | `tests.code-teste` | une fonction publique sans test | écrire le test, ou `Dispense-test:` dans le commit |
-| `tests.regression` | un correctif sans test qui le prouve | écrire ce test ; si sa preuve dépend de l'environnement, valider une demande qui nomme le commit |
+| `tests.regression` | un correctif sans test qui le prouve | écrire ce test ; si sa preuve dépend de l'environnement, ou si le correctif ne touche aucun fichier qu'un adaptateur juge, valider une demande qui nomme le commit |
 | `docs.correspondance` | du code a changé sans sa documentation | mettre la documentation à jour, ou `Dispense-doc:` dans le commit |
 | `mutation.vivante` | le balayage hebdomadaire ne tourne plus | le réactiver dans l'onglet Actions de GitHub |
 | push refusé, relecture | la politique exige une relecture | relire ce qui part, donner son accord |

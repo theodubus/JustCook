@@ -128,6 +128,14 @@ def recuperer_pull_requests(racine: Path) -> bool:
     return git_reussit(racine, "fetch", "--quiet", "--no-tags", "origin", "+refs/pull/*/head:refs/socle/pull/*")
 
 
+def etiqueter(commits: list[str]) -> str:
+    """La commande qui garde des commits par une étiquette chacun, poussée :
+    un clone ne récupère que les branches et les étiquettes (B-0116)."""
+    etiquettes = [f"cite/{c}" for c in commits]
+    return " && ".join([f"git tag {e} {c}" for e, c in zip(etiquettes, commits)]
+                       + [f"git push origin {' '.join(etiquettes)}"])
+
+
 def resoudre(racine: Path, rev: str) -> str:
     return git(racine, "rev-parse", f"{rev}^{{commit}}").strip()
 
@@ -331,6 +339,13 @@ def lignes_changees(racine: Path, base: str | None, tete: str | None, chemin: st
         debut, n = int(m.group(1)), int(m.group(2) or 1)
         res |= set(range(debut, debut + n)) if n else {debut + 1}
     return res
+
+
+def branche_courante(racine: Path) -> str | None:
+    """Le nom de la branche courante, `None` hors de toute branche ; une
+    étiquette du même nom ne le change pas."""
+    ref = git(racine, "symbolic-ref", "-q", "HEAD", check=False).strip()
+    return ref.removeprefix("refs/heads/") if ref.startswith("refs/heads/") else None
 
 
 def branche_par_defaut(racine: Path) -> str | None:

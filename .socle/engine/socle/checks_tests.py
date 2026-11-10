@@ -11,6 +11,8 @@ montré qu'il peut échouer.
                        mutants survivants ;
 - `adaptateur.capacites` : chaque capacité est déclarée, ou absente avec sa
                        raison et son contrôle de remplacement ;
+- `adaptateur.recouvrement` : dans un projet à plusieurs adaptateurs, aucun
+                       fichier n'est désigné par deux d'entre eux ;
 - `tests.code-teste` : une fonction publique ajoutée ou modifiée est nommée
                        par au moins un test, ou dispensée avec sa raison.
 """
@@ -25,7 +27,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from socle import config, language as langue, utils as outils, tests_reader as tests_lecture
-from socle.messages import trad
+from socle.messages import a_traduire, trad
 from socle.context import controle
 
 CAPACITES = ("format", "lint", "build", "tests", "mutation", "coverage", "regression")
@@ -57,7 +59,7 @@ def fichiers_tests(ctx, liste) -> list[str]:
     return outils.filtrer(liste, cfg.get("paths", []), cfg.get("exclude", []))
 
 
-@controle("adaptateur.capacites")
+@controle("adaptateur.capacites", par_adaptateur=True)
 def capacites(ctx, r):
     """Aucune capacité n'est omise en silence : déclarée, ou absente avec sa
     raison et son contrôle de remplacement."""
@@ -79,7 +81,7 @@ def capacites(ctx, r):
                                               "pas être détectés"), ctx.projet.chemins.adaptateur)
 
 
-@controle("tests.creux")
+@controle("tests.creux", par_adaptateur=True)
 def creux(ctx, r):
     """Pas de test sans assertion, d'assertion tautologique, ni de test
     désactivé sans raison écrite. Sur le diff aux étages agent et git ; partout en CI."""
@@ -263,7 +265,7 @@ def _fichiers_de_cas(ctx, r):
                                             "fichier (politique, point 2)", quoi=quoi, n=len(retires)), c)
 
 
-@controle("tests.attendus", base=True)
+@controle("tests.attendus", base=True, par_adaptateur=True)
 def attendus(ctx, r):
     """Supprimer un test ou changer une valeur attendue exige une validation
     humaine, ou un changement de spécification qui le nomme, fait par
@@ -447,7 +449,7 @@ def _externes(fns: list[tests_lecture.Fonction]) -> list[tests_lecture.Fonction]
     return res
 
 
-@controle("tests.code-teste", etages=("agent", "ci"), base=True)
+@controle("tests.code-teste", etages=("agent", "ci"), base=True, par_adaptateur=True)
 def code_teste(ctx, r):
     """Une fonction publique ajoutée ou modifiée est nommée par au moins un
     test — ou une dispense motivée la nomme (`Dispense-test: f — <raison>`).
@@ -509,12 +511,14 @@ def est_correctif(projet, message: str) -> bool:
     return bool(re.search(motif, sujet)) or "corrige" in tr or "fixes" in tr
 
 
-@controle("tests.regression", etages=("ci",), base=True, lent=True)
+@controle("tests.regression", etages=("ci",), base=True, lent=True, par_adaptateur=True)
 def regression(ctx, r):
     """Tout correctif livre un test qui échoue sur le commit parent et passe sur
     le correctif, vérifié en l'exécutant."""
     cap = ctx.projet.adaptateur.get("capabilities", {}).get("regression", {})
     correctifs = [c for c in ctx.commits if len(c["parents"]) == 1 and est_correctif(ctx.projet, c["message"])]
+    if ctx.projet.plusieurs_adaptateurs:
+        correctifs = [c for c in correctifs if corrige_son_code(ctx, c["parents"][0], c["sha"])]
     if not correctifs:
         return
     if "command" not in cap:
@@ -527,7 +531,27 @@ def regression(ctx, r):
     for c in correctifs:
         sha, parent = c["sha"], c["parents"][0]
         sujet = c["message"].strip().splitlines()[0]
-        touches = ctx.projet.hors_tiers(outils.fichiers_changes(ctx.racine, parent, sha))
+        changes = outils.fichiers_changes(ctx.racine, parent, sha)
+        touches = ctx.projet.hors_tiers(changes)
+        if changes and not touches:
+            # Il ne touche que des fichiers déclarés tiers, qui échappent à
+            # tous les contrôles (ADR-0031) : l'une des issues de D-0088.
+            r.avertir("tests.regression", trad("{sha} « {sujet} » : correctif qui ne touche que des fichiers "
+                                               "tiers : non jugé", sha=sha[:10], sujet=sujet))
+            continue
+        hors = hors_de_tout_adaptateur(ctx.projet, touches)
+        if hors:
+            # Aucun adaptateur ne juge ses fichiers : aucun test ne peut le
+            # prouver ici. Une demande validée qui le nomme l'admet (D-0088).
+            admise = _admis_par(ctx, sha)
+            if admise:
+                r.avertir("tests.regression", trad("{sha} « {sujet} » : correctif hors de tout adaptateur, admis "
+                                                   "sans test par {id}, une demande validée qui nomme ce commit",
+                                                   sha=sha[:10], sujet=sujet, id=admise))
+            else:
+                r.erreur("tests.regression", trad(REFUS_HORS_ADAPTATEUR, sha=sha[:10], sujet=sujet,
+                                                  liste=", ".join(hors[:5]) + (" …" if len(hors) > 5 else "")))
+            continue
         tests = [t for t in outils.filtrer(touches, motifs) if outils.lire_a(ctx.racine, sha, t) is not None]
         if tests:
             fichiers = {t: outils.lire_a(ctx.racine, sha, t) or "" for t in tests}
@@ -577,12 +601,96 @@ def regression(ctx, r):
                                               "correctif lui-même", sha=sha[:10], sujet=sujet))
 
 
+# Un correctif qui ne touche aucun fichier qu'un adaptateur juge (D-0088).
+REFUS_HORS_ADAPTATEUR = a_traduire(
+    "{sha} « {sujet} » : correctif qui ne touche aucun fichier qu'un adaptateur juge ({liste}) : aucun test ne "
+    "peut le prouver ici. Trois issues : un adaptateur pour leur langage ; ces fichiers déclarés tiers "
+    "(`[thirdparty] paths` des garde-fous, un assouplissement, donc par une demande) ; ou une demande que l'humain "
+    "valide, qui nomme ce commit et l'admet sans test")
+
+
+def hors_de_tout_adaptateur(projet, touches: list[str]) -> list[str]:
+    """Les fichiers d'un correctif quand aucun d'eux n'est désigné par un
+    adaptateur du projet (ni son code, ni ses sources, ni ses tests) ; une
+    liste vide sinon (D-0088). Ceux du dossier du socle, de la mémoire et de
+    la documentation viennent en dernier : le message nomme d'abord ce que
+    le correctif corrige, que la mémoire accompagne."""
+    if not touches or any(projet.designes(a, touches) for a in projet.adaptateurs):
+        return []
+    memoire = projet.chemins.memoire.rstrip("/") + "/"
+
+    def accompagne(f: str) -> bool:
+        return f.startswith((config.DOSSIER + "/", memoire)) or f.endswith(".md")
+
+    return sorted(touches, key=lambda f: (accompagne(f), f))
+
+
+def corrige_son_code(ctx, parent: str, sha: str) -> bool:
+    """Dans un projet à plusieurs adaptateurs, un correctif se prouve dans le
+    langage du code qu'il corrige, et dans chacun s'il en corrige plusieurs
+    (ADR-0051, point 3) : il concerne l'adaptateur de la vue s'il touche ses
+    sources. Un correctif qui ne touche les sources d'aucun revient au
+    principal, comme dans un projet à un seul langage."""
+    return concerne(ctx.projet, ctx.projet.hors_tiers(outils.fichiers_changes(ctx.racine, parent, sha)))
+
+
+def concerne(projet, touches: list[str]) -> bool:
+    """Les fichiers qu'un correctif touche concernent l'adaptateur de la vue
+    s'ils comptent de son code (sa section `[code]`, ses sources hors tests
+    à défaut) : un test ajouté dans un autre langage ne fait pas de ce
+    langage celui du code corrigé. Un correctif qui ne touche le code
+    d'aucun concerne ceux dont il touche les sources, ses tests par exemple,
+    sinon le principal."""
+    courant = projet.adaptateur_courant
+    tous = projet.adaptateurs
+    hors = [f"{config.DOSSIER}/**"]
+
+    def code_de(a) -> list[str]:
+        chemins, exclus, _ = config_code(projet.pour(a))
+        return outils.filtrer(touches, chemins, exclus)
+
+    if any(code_de(a) for a in tous):
+        return bool(code_de(courant))
+    if any(outils.filtrer(touches, a.donnees.get("sources", []), hors) for a in tous):
+        return bool(outils.filtrer(touches, courant.donnees.get("sources", []), hors))
+    return courant.chemin == tous[0].chemin
+
+
+@controle("adaptateur.recouvrement")
+def recouvrement(ctx, r):
+    """Aucun fichier n'est désigné par deux adaptateurs : chacun est jugé par
+    celui dont les motifs le désignent, et par lui seul (ADR-0051, point 2)."""
+    tous = ctx.projet.adaptateurs
+    if len(tous) < 2:
+        return
+    par_fichier: dict[str, list[str]] = defaultdict(list)
+    for a in tous:
+        for f in ctx.projet.designes(a, ctx.fichiers):
+            par_fichier[f].append(a.nom)
+    doubles: dict[tuple[str, ...], list[str]] = defaultdict(list)
+    for f, noms in sorted(par_fichier.items()):
+        if len(noms) > 1:
+            doubles[tuple(noms)].append(f)
+    for noms, fichiers in doubles.items():
+        for f in fichiers[:10]:
+            r.erreur("adaptateur.recouvrement", trad("désigné par plusieurs adaptateurs ({noms}) : resserrer les "
+                                                     "motifs d'une copie, par une demande, pour qu'un seul le "
+                                                     "juge", noms=", ".join(noms)), f)
+        if len(fichiers) > 10:
+            r.erreur("adaptateur.recouvrement", trad("… et {n} autre(s) fichier(s) désigné(s) par {noms}",
+                                                     n=len(fichiers) - 10, noms=", ".join(noms)))
+
+
 def _admis_par(ctx, sha: str) -> str | None:
     """La demande validée dans la plage qui nomme ce correctif par son SHA,
-    sept caractères au moins : l'humain y admet un test dont la preuve dépend
-    de l'environnement (D-0047)."""
+    sept caractères au moins, dans son texte et non dans l'adresse d'un
+    lien : l'humain y admet un test dont la preuve dépend de l'environnement
+    (D-0047), ou un correctif qu'aucun adaptateur ne juge (D-0088). Un
+    permalien porte le SHA du dernier commit poussé : une demande sans
+    rapport ne l'admet pas pour autant."""
     for d in ctx.validations:
-        if any(sha.startswith(m.group(0)) for m in re.finditer(r"\b[0-9a-f]{7,40}\b", d.texte)):
+        texte = re.sub(r"https?://\S+", " ", d.texte)
+        if any(sha.startswith(m.group(0)) for m in re.finditer(r"\b[0-9a-f]{7,40}\b", texte)):
             return d.id
     return None
 
@@ -677,7 +785,7 @@ def _executer_superpose(ctx, rev: str, fichiers: dict[str, str], commande: str, 
         shutil.rmtree(atelier, ignore_errors=True)
 
 
-@controle("mutation.couverture")
+@controle("mutation.couverture", par_adaptateur=True)
 def couverture_mutation(ctx, r):
     """Tout module qui porte du code est dans le cliquet de mutation, et le
     cliquet ne nomme que des modules qui existent."""

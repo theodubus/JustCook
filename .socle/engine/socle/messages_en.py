@@ -371,6 +371,12 @@ MESSAGES: dict[str, str] = {
         "— to review:\n      {ecart}",
     "{nom} existe : conservé (comparer au gabarit à la main si besoin)":
         "{nom} exists: kept (compare it with the template by hand if needed)",
+    "!! réglages du gabarit absents de {nom} ({n}) : à déclarer s'ils servent au projet, une fois ce moteur commité "
+    "(la CI juge avec le moteur commité, et un réglage qu'il ne connaît pas compte pour un assouplissement) ; ce qui "
+    "durcit est libre, un assouplissement attend une demande validée :\n      {liste}":
+        "!! template settings missing from {nom} ({n}): declare them if the project needs them, once this engine is "
+        "committed (CI judges with the committed engine, and a setting it does not know counts as loosening); "
+        "tightening is free, loosening waits for a validated request:\n      {liste}",
     "{nom} posé":
         "{nom} installed",
     "mémoire initiale posée, journal ouvert par {ident}":
@@ -460,6 +466,12 @@ MESSAGES: dict[str, str] = {
         "budget of CLAUDE.md, kept as a source: {taille} bytes (it can only go down)",
     "budget de {motif} fixé au niveau actuel : {nouveau} octets (il ne pourra que baisser)":
         "budget of {motif} set at the current level: {nouveau} bytes (it can only go down)",
+    "!! {fichier} dépasse son budget : {octets} octets pour {budget}, la section du socle, posée ou régénérée, "
+    "ayant grossi de {ecart} ; resserrer la partie propre au projet, hors de cette section, ou relever le budget par "
+    "une demande validée, puisque le relever assouplit un garde-fou":
+        "!! {fichier} exceeds its budget: {octets} bytes for {budget}, the socle's section, added or regenerated, "
+        "having grown by {ecart}; tighten the project's own part, outside that section, or raise the budget through "
+        "a validated request, since raising it loosens a guardrail",
     "# Contrôles en échec sur l'existant, passés en avertissement. En retirer un\n# durcit (libre) ; en ajouter un "
     "assouplit (demande validée).\n":
         "# Checks failing on the existing code, turned into warnings. Removing one\n# tightens (free); adding one "
@@ -520,6 +532,14 @@ MESSAGES: dict[str, str] = {
     "depuis {jours} jours ; la livrer par une pull request si son travail sert, sinon la supprimer":
         "examine the remote branch `{branche}`: {n} commit(s) missing from the default branch, no activity for "
         "{jours} days; deliver it through a pull request if its work is useful, otherwise delete it",
+    "examiner la branche distante `{branche}` : {n} commit(s) absents de la branche par défaut, sans activité depuis "
+    "{jours} jours, dont {cites}, que la mémoire cite et qu'elle seule garde ; la livrer par une pull request si son "
+    "travail sert, sinon étiqueter d'abord ces commits (`{commande}`), puis la supprimer : sans quoi la CI ne les "
+    "retrouve plus":
+        "examine the remote branch `{branche}`: {n} commit(s) missing from the default branch, no activity for "
+        "{jours} days, including {cites}, which the memory cites and only it keeps; deliver it through a pull request "
+        "if its work is useful, otherwise tag these commits first (`{commande}`), then delete it: otherwise CI no "
+        "longer finds them",
     "écrire ton nom dans `{politique}` (`[human] name`) avant de fusionner l'installation : il signe les réponses "
     "que l'agent relaie. En session cloud, l'identité git est celle de l'agent, que l'installeur ne prend pas ; "
     "`--human <nom>` le donne à l'installation":
@@ -631,9 +651,10 @@ MESSAGES: dict[str, str] = {
     "`commit:{cible}` n'est pas un SHA":
         "`commit:{cible}` is not a SHA",
     "`commit:{cible}` n'existe pas dans ce dépôt, ni dans ses pull requests (historique complet ? `fetch-depth: "
-    "0`)":
+    "0` ; sa branche supprimée sans pull request ? depuis un clone qui l'a encore, `{commande}` le rend)":
         "`commit:{cible}` does not exist in this repository, nor in its pull requests (full history? `fetch-depth: "
-        "0`)",
+        "0`; its branch deleted without a pull request? from a clone that still has it, `{commande}` brings it "
+        "back)",
     "`fichier:{cible}` : {chemin} n'existe pas":
         "`file:{cible}`: {chemin} does not exist",
     "`cmd:{cible}` : {premier} n'existe pas":
@@ -689,8 +710,16 @@ MESSAGES: dict[str, str] = {
         "`{id}` is closed (“{statut}”) without a `ref` to what closed it",
     "{octets} octets pour un budget de {budget} ({motif}) : archiver dans le journal":
         "{octets} bytes for a budget of {budget} ({motif}): archive into the journal",
+    "{octets} octets pour un budget de {budget} ({motif}) : resserrer la partie propre au projet, hors de la section "
+    "du socle, ou relever le budget par une demande validée":
+        "{octets} bytes for a budget of {budget} ({motif}): tighten the project's own part, outside the socle's "
+        "section, or raise the budget through a validated request",
     "{lignes} lignes pour un budget de {budget} ({motif}) : archiver dans le journal":
         "{lignes} lines for a budget of {budget} ({motif}): archive into the journal",
+    "{lignes} lignes pour un budget de {budget} ({motif}) : resserrer la partie propre au projet, hors de la section "
+    "du socle, ou relever le budget par une demande validée":
+        "{lignes} lines for a budget of {budget} ({motif}): tighten the project's own part, outside the socle's "
+        "section, or raise the budget through a validated request",
     "aucun budget ne couvre ce fichier (`[budgets]` des garde-fous)":
         "no budget covers this file (`[budgets]` of the guardrails)",
     "chantier actif inchangé depuis {age} jours (seuil : {jours})":
@@ -782,6 +811,10 @@ MESSAGES: dict[str, str] = {
     "modification en attente de {id} : le tour peut finir, le commit et la CI attendent la réponse de "
     "l'humain":
         "change awaiting {id}: the turn may end, the commit and the CI wait for the human's answer",
+    "modification en attente de {id} : elle se commite et se pousse, la CI la refuse jusqu'à la réponse de "
+    "l'humain, qui la lit dans la pull request":
+        "change awaiting {id}: it can be committed and pushed, the CI refuses it until the human's answer, who "
+        "reads it in the pull request",
     "modification validée par {id}":
         "change approved by {id}",
     "fichier protégé modifié sans validation humaine. Une demande validée doit citer `{fichier}` et `{cite}`":
@@ -1521,6 +1554,84 @@ MESSAGES: dict[str, str] = {
         "agreement given by the human in the conversation",
     "le permalien d'un fichier ou d'une entrée, à donner à l'humain":
         "the permalink of a file or an entry, to give to the human",
+    "le dossier de la revue adversariale d'un lot, pour un relecteur sans contexte":
+        "the brief of a batch's adversarial review, for a reviewer without context",
+    "la base du lot (par défaut : la branche distante, sinon la branche par défaut)":
+        "the base of the batch (by default: the remote branch, otherwise the default branch)",
+    "le plafond du diff montré":
+        "the cap of the diff shown",
+    "# Revue adversariale d'un lot":
+        "# Adversarial review of a batch",
+    "# Relecture à froid d'une demande":
+        "# Cold reading of a request",
+    "## La demande":
+        "## The request",
+    "une demande récente, ouverte sur le projet, le chantier et la question, passe le hook de l'agent":
+        "a recent request, opening on the project, the work and the question, passes the agent's hook",
+    "demande dont le contexte ne part pas du projet : l'humain qui y revient après des semaines ne sait plus de "
+    "quoi elle parle":
+        "request whose context does not start from the project: the human coming back to it after weeks no longer "
+        "knows what it is about",
+    "Tu es l'humain à qui cette demande s'adresse. Tu n'as pas ouvert ce projet depuis trois semaines : tu ne te "
+    "souviens ni de ce qu'il fait en détail, ni du travail en cours, ni de ce que tu as décidé avant. Tu n'as que le "
+    "texte ci-dessous : n'ouvre aucun lien, ne lis aucun fichier, ne cherche rien. Lis la demande, puis rends, sans "
+    "rien modifier nulle part :\n\n"
+    "1. Le projet et le but du travail en cours, en tes mots, tels que la demande te les apprend ; « je ne sais pas » "
+    "pour ce qu'elle ne dit pas.\n"
+    "2. La décision qu'on te demande, et ce que change chacune des réponses possibles.\n"
+    "3. Chaque mot, nom, sigle ou renvoi que le texte emploie sans te l'expliquer, avec la phrase où il apparaît.\n"
+    "4. Ce qu'il te manquerait pour décider sans aller chercher ailleurs.\n\n"
+    "Ne juge pas si la décision est bonne : seulement si le texte seul te permet de la prendre.":
+        "You are the human this request is addressed to. You have not opened this project for three weeks: you "
+        "remember neither what it does in detail, nor the work in progress, nor what you decided before. You only "
+        "have the text below: open no link, read no file, look nothing up. Read the request, then return, changing "
+        "nothing anywhere:\n\n"
+        "1. The project and the goal of the work in progress, in your own words, as the request teaches them to "
+        "you; “I don't know” for what it does not say.\n"
+        "2. The decision you are asked for, and what each possible answer changes.\n"
+        "3. Each word, name, acronym or reference the text uses without explaining it, with the sentence where it "
+        "appears.\n"
+        "4. What you would lack to decide without looking anywhere else.\n\n"
+        "Do not judge whether the decision is good: only whether the text alone lets you make it.",
+    "aucune demande {id}":
+        "no request {id}",
+    "le dossier de la relecture à froid de cette demande, pour un lecteur qui n'a que son texte":
+        "the cold-reading brief of this request, for a reader who only has its text",
+    "« Contexte » : il commence par trois paragraphes, chacun ouvert par son nom en gras, pour qui revient sur le "
+    "projet après des semaines : **Le projet.** (ce que fait le projet), **Le chantier.** (le but du travail en "
+    "cours, ce qui est fait et ce qui reste), **La question.** (ce qui la pose maintenant) ; il manque : {manque}":
+        "“Context”: it opens with three paragraphs, each led by its name in bold, for whoever comes back to the "
+        "project after weeks: **The project.** (what the project does), **The work.** (the goal of the work in "
+        "progress, what is done and what remains), **The question.** (what raises it now); missing: {manque}",
+    "« Contexte » : il commence par « Le projet », puis « Le chantier », puis « La question », dans cet ordre":
+        "“Context”: it opens with “The project”, then “The work”, then “The question”, in that order",
+    "« Contexte » : le paragraphe « {nom} » fait moins de {n} mots":
+        "“Context”: the “{nom}” paragraph has fewer than {n} words",
+    "Tu relis le lot de travail d'un autre agent, sans sa conversation ni son raisonnement : tu as ce dossier, et tu peux lire le dépôt pour vérifier un constat, mais tu ne modifies rien. "
+    "Ton rôle est de le prendre en défaut. Cherche ce qui casse (un cas limite, une erreur de logique, une "
+    "régression), ce qu'aucun test ne prouve (une branche du code, un message, un cas que rien n'exerce), et ce qui "
+    "contredit un sujet, un critère « Fait quand » ou une décision cités plus bas. Ne juge ni le style, ni ce que les "
+    "contrôles automatiques jugent déjà : la forme de la mémoire, les liens, la présence des tests. Rends des "
+    "constats numérotés, chacun avec son fichier et sa ligne, ce qui casse et comment le vérifier ; ou « aucun "
+    "constat ».":
+        "You review another agent's batch of work, without its conversation or its reasoning: you have this brief, and you may read the repository to check a finding, but you change "
+        "nothing. Your role is to find fault with it. Look for what breaks (an edge case, a logic error, a "
+        "regression), what no test proves (a code branch, a message, a case nothing exercises), and what contradicts "
+        "a topic, a “Done when” criterion or a decision cited below. Judge neither style nor what the automatic "
+        "checks already judge: the form of the memory, the links, the presence of tests. Return numbered findings, "
+        "each with its file and line, what breaks and how to verify it; or “no finding”.",
+    "(aucune base connue : ni branche distante, ni branche par défaut ; rien à relire)":
+        "(no known base: neither a remote branch nor a default branch; nothing to review)",
+    "## Le diff du lot ({n} fichier(s), depuis {base})":
+        "## The batch's diff ({n} file(s), since {base})",
+    "(aucun changement hors de la mémoire : rien à relire)":
+        "(no change outside the memory: nothing to review)",
+    "(diff tronqué : {n} caractère(s) de plus non montrés ; `git diff {base}` les donne)":
+        "(diff truncated: {n} more character(s) not shown; `git diff {base}` gives them)",
+    "## Les sujets que le lot ferme":
+        "## The topics the batch closes",
+    "## Les décisions et les demandes qu'ils citent":
+        "## The decisions and requests they cite",
     "répondre à une demande ; l'agent y relaie (--relayed) ta réponse donnée dans la conversation":
         "answer a request; the agent relays (--relayed) your answer given in the conversation",
     "réponse donnée par l'humain dans la conversation":
@@ -1535,9 +1646,10 @@ MESSAGES: dict[str, str] = {
         "without --files: approve without asking for confirmation",
     "installer ou mettre à jour le socle dans un projet":
         "install or update the socle in a project",
-    "`auto`, le défaut (déduit du dépôt), un adaptateur maintenu ({adaptateurs}) ou le chemin d'un .toml":
-        "`auto`, the default (deduced from the repository), a maintained adapter ({adaptateurs}) or the path of a "
-        ".toml",
+    "`auto`, le défaut (un par langage du dépôt), un adaptateur maintenu ({adaptateurs}) ou le chemin d'un .toml ; "
+    "répété, un par langage, le premier nommé étant le principal":
+        "`auto`, the default (one per language of the repository), a maintained adapter ({adaptateurs}) or the path "
+        "of a .toml; repeated, one per language, the first named being the main one",
     "ce que la décision approuve (le chemin du document)":
         "what the decision approves (the document's path)",
     "propriétaire pour CODEOWNERS, ex. @theodubus":
@@ -1571,8 +1683,8 @@ MESSAGES: dict[str, str] = {
         "survivors of a sweep against the caps",
     "écrire le plafond mesuré des modules « à mesurer » dans les garde-fous":
         "write the measured cap of the modules “to measure” into the guardrails",
-    "lance le balayage de mutation de l'adaptateur, puis son verdict":
-        "runs the adapter's mutation sweep, then its verdict",
+    "lance le balayage de mutation de chaque adaptateur, puis son verdict":
+        "runs each adapter's mutation sweep, then its verdict",
     "donne le prochain identifiant libre à une entrée qu'une autre branche a prise aussi":
         "gives the next free identifier to an entry another branch also took",
     "liste des contrôles":
@@ -1864,14 +1976,18 @@ MESSAGES: dict[str, str] = {
         "container may disappear with it.",
     "approuver les fichiers protégés que la mise à jour a changés : en session cloud, l'humain n'a pas de terminal "
     "pour `socle approve` ; poser une demande qui cite chaque fichier protégé changé et son empreinte (`python3 "
-    ".socle/socle check` les donne), que l'humain valide dans la conversation ; poussée, elle laisse finir le tour, "
-    "les fichiers changés restant dans l'arbre jusqu'à sa réponse, puis se commitant avec elle. Une session qui a dû "
+    ".socle/socle check` les donne), que l'humain valide dans la conversation. Poussée, elle laisse commiter et "
+    "pousser ces fichiers si la branche par défaut exige la CI du socle, qui les refuse jusqu'à la réponse et où "
+    "l'humain les lit dans la pull request (D-0071) ; sinon, ils restent dans l'arbre jusqu'à sa réponse, puis se "
+    "commitent avec elle. Une session qui a dû "
     "ajouter le dépôt du socle ne se reprend pas : y commiter, pousser la branche et ouvrir la pull request, d'une traite et sans rien "
     "attendre, et poser la demande dans une session neuve sur le seul dépôt du projet, sur cette branche":
         "approve the protected files the update changed: in a cloud session, the human has no terminal for `socle "
         "approve`; put a request that cites each changed protected file and its fingerprint (`python3 .socle/socle "
-        "check` gives them), which the human approves in the conversation; once pushed, it lets the turn end, the "
-        "changed files staying in the tree until the answer, then committed with it. A session that had to add the socle's "
+        "check` gives them), which the human approves in the conversation. Once pushed, it lets these files be "
+        "committed and pushed if the default branch requires the socle CI, which refuses them until the answer and "
+        "where the human reads them in the pull request (D-0071); otherwise they stay in the tree until the answer, "
+        "then are committed with it. A session that had to add the socle's "
         "repository is not resumed: commit there, push the branch and open the pull request, in one go and without "
         "waiting for anything, and put the request in a new session on the project's repository alone, on that "
         "branch",
@@ -1908,6 +2024,12 @@ MESSAGES: dict[str, str] = {
         "no linter imposed; a project that adopts checkstyle or spotbugs declares it here",
     "capacité `build` : `javac` avec ses avertissements":
         "capability `build`: `javac` with its warnings",
+    "aucun formateur imposé ; un projet qui adopte ktlint ou ktfmt le déclare ici":
+        "no formatter imposed; a project that adopts ktlint or ktfmt declares it here",
+    "aucun linter imposé ; un projet qui adopte detekt ou ktlint le déclare ici":
+        "no linter imposed; a project that adopts detekt or ktlint declares it here",
+    "capacité `build` : le compilateur Kotlin et ses avertissements":
+        "capability `build`: the Kotlin compiler and its warnings",
     "aucun formateur imposé ; un projet qui adopte prettier le déclare ici (`npx prettier --check .`)":
         "no formatter imposed; a project that adopts prettier declares it here (`npx prettier --check .`)",
     "relecture du diff, et la capacité `tests`, qui charge chaque module testé":
@@ -2036,6 +2158,8 @@ MESSAGES: dict[str, str] = {
         "protected file renamed: its old path disappears",
     "fichier protégé changé, commité sans validation":
         "protected file changed, committed without approval",
+    "fichier protégé commité sous une demande en attente, la CI du socle exigée":
+        "protected file committed under a pending request, the socle CI required",
     "demande humaine avec identifiant nu":
         "human request with a bare identifier",
     "demande qui ne dit pas où regarder":
@@ -2288,6 +2412,8 @@ MESSAGES: dict[str, str] = {
         "a high-priority topic done after the answer it waited for, its criteria checked, passes the commit and the CI",
     "un fichier protégé changé sous une demande en attente, poussée : le tour finit, le commit attend":
         "a protected file changed under a pending request, pushed: the turn ends, the commit waits",
+    "un fichier protégé sous une demande en attente, poussée, la CI du socle exigée : il se commite et se pousse":
+        "a protected file under a pending request, pushed, the socle CI required: it is committed and pushed",
     "un push relu par l'humain, son accord relayé avec son texte exact, passe le hook de l'agent":
         "a push reviewed by the human, their agreement relayed with their exact text, passes the agent's hook",
     "sans la clé (une CI de fork), la mémoire privée est indisponible et rien n'échoue":
@@ -2455,4 +2581,70 @@ MESSAGES: dict[str, str] = {
     "un correctif dont le test passe sur le parent, admis par une demande validée qui nomme son commit, passe la "
     "CI":
         "a fix whose test passes on the parent, admitted by an approved request that names its commit, passes the CI",
+    "Aucun fichier n'est désigné par deux adaptateurs : chacun est jugé par celui dont les motifs le désignent, et "
+    "par lui seul (ADR-0051, point 2).":
+        "No file is designated by two adapters: each is judged by the one whose patterns designate it, and by it "
+        "alone (ADR-0051, item 2).",
+    "désigné par plusieurs adaptateurs ({noms}) : resserrer les motifs d'une copie, par une demande, pour qu'un seul "
+    "le juge":
+        "designated by several adapters ({noms}): narrow the patterns of one copy, through a request, so that only "
+        "one judges it",
+    "… et {n} autre(s) fichier(s) désigné(s) par {noms}":
+        "… and {n} other file(s) designated by {noms}",
+    "{adaptateur} : {message}":
+        "{adaptateur}: {message}",
+    "adaptateur inconnu : « {nom} » (ceux du projet : {liste})":
+        "unknown adapter: “{nom}” (the project's: {liste})",
+    "dans un projet à plusieurs adaptateurs, celui dont l'outil a écrit ces résultats (le principal sinon)":
+        "in a project with several adapters, the one whose tool wrote these results (the main one otherwise)",
+    "{nom} rafraîchi depuis l'adaptateur maintenu {base}, que le projet n'avait pas adapté : un changement protégé, "
+    "à approuver":
+        "{nom} refreshed from the maintained adapter {base}, which the project had not adapted: a protected change, "
+        "to approve",
+    "!! {nom} adapté par le projet : conservé ; l'adaptateur maintenu {base} a changé depuis le moteur installé : "
+    "proposer à l'humain, par une demande, d'y reporter ses corrections (ce qui a changé : `{voir}`)":
+        "!! {nom} adapted by the project: kept; the maintained adapter {base} has changed since the installed engine: "
+        "propose to the human, through a request, to carry its corrections over (what changed: `{voir}`)",
+    "!! {nom} : conservé ; l'adaptateur maintenu {base} n'était pas dans le moteur installé : le comparer à la copie "
+    "(`diff {nom} {source}`), et proposer à l'humain, par une demande, ce qu'il faut en reprendre":
+        "!! {nom}: kept; the maintained adapter {base} was not in the installed engine: compare it with the copy "
+        "(`diff {nom} {source}`), and propose to the human, through a request, what to take from it",
+    "!! clone superficiel : l'historique du moteur y est incomplet, et une copie d'adaptateur que le projet n'a pas "
+    "adaptée peut y être prise pour adaptée, et gardée ; `git fetch --unshallow`, puis relancer l'installeur":
+        "!! shallow clone: the engine's history is incomplete in it, and an adapter copy that the project has not "
+        "adapted may be taken for adapted, and kept; `git fetch --unshallow`, then run the installer again",
+    "{nom} adapté par le projet : conservé ; l'adaptateur maintenu {base} n'a pas changé":
+        "{nom} adapted by the project: kept; the maintained adapter {base} has not changed",
+    "{sha} « {sujet} » : correctif qui ne touche aucun fichier qu'un adaptateur juge ({liste}) : aucun test ne "
+    "peut le prouver ici. Trois issues : un adaptateur pour leur langage ; ces fichiers déclarés tiers "
+    "(`[thirdparty] paths` des garde-fous, un assouplissement, donc par une demande) ; ou une demande que l'humain "
+    "valide, qui nomme ce commit et l'admet sans test":
+        "{sha} “{sujet}”: fix that touches no file an adapter judges ({liste}): no test can prove it here. Three "
+        "ways out: an adapter for their language; these files declared third-party (`[thirdparty] paths` in the "
+        "guardrails, a relaxation, so through a request); or a request the human approves, which names this commit "
+        "and admits it without a test",
+    "{faute} — branche jetable, fichier qu'elle ajoute : averti, sa pull request le jugera":
+        "{faute} — disposable branch, a file it adds: warned, its pull request will judge it",
+    "{sha} « {sujet} » : correctif qui ne touche que des fichiers tiers : non jugé":
+        "{sha} “{sujet}”: fix that touches only third-party files: not judged",
+    "{sha} « {sujet} » : correctif hors de tout adaptateur, admis sans test par {id}, une demande validée qui nomme "
+    "ce commit":
+        "{sha} “{sujet}”: fix outside every adapter, admitted without a test by {id}, an approved request that "
+        "names this commit",
+    "socle — avertissement : ce correctif ne touche aucun fichier qu'un adaptateur juge ({liste}) : la CI le "
+    "refusera (`tests.regression`), sauf si une demande validée nomme ce commit et l'admet sans test ; sinon, un "
+    "adaptateur pour leur langage, ou ces fichiers déclarés tiers, par une demande.":
+        "socle — warning: this fix touches no file an adapter judges ({liste}): the CI will refuse it "
+        "(`tests.regression`), unless an approved request names this commit and admits it without a test; "
+        "otherwise, an adapter for their language, or these files declared third-party, through a request.",
+    "fichier désigné par deux adaptateurs":
+        "file designated by two adapters",
+    "un second adaptateur aux motifs disjoints, posé par l'installeur et approuvé par l'humain, passe la CI":
+        "a second adapter with disjoint patterns, set by the installer and approved by the human, passes the CI",
+    "!! {adaptateur} ne déclare pas `language` : aucun autre adaptateur ne s'ajoute en automatique ({liste}) ; les "
+    "nommer par `--adapter`, ou y déclarer son langage":
+        "!! {adaptateur} does not declare `language`: no other adapter is added automatically ({liste}); name them "
+        "with `--adapter`, or declare its language in it",
+    "plafonds de mutation : {n} module(s) des adaptateurs ajoutés posé(s) à mesurer":
+        "mutation caps: {n} module(s) of the added adapters set to measure",
 }

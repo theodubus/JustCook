@@ -385,6 +385,25 @@ def cmd_url(args) -> int:
     return code
 
 
+def cmd_review(args) -> int:
+    """Le dossier de la revue adversariale d'un lot (ADR-0042) : ce que
+    reçoit le relecteur, qui n'a pas la conversation. Avec `--request`, celui
+    de la relecture à froid d'une demande (ADR-0046). Le moteur ne lance pas
+    le lecteur : les skills `socle-review` et `socle-request` disent comment."""
+    from socle import review as revue
+
+    demande = getattr(args, "request", None)
+    if demande:
+        texte = revue.dossier_demande(_projet(args), demande)
+        if texte is None:
+            print(trad("aucune demande {id}", id=demande), file=sys.stderr)
+            return 2
+        print(texte, end="")
+        return 0
+    print(revue.dossier(_projet(args), args.base, args.max_bytes), end="")
+    return 0
+
+
 def _texte_index(mem, index: str) -> str:
     from socle import memory as memoire
 
@@ -604,7 +623,7 @@ def cmd_install(args) -> int:
 
     return installeur.installer(
         cible=Path(args.target).resolve(),
-        adaptateur=args.adapter,
+        adaptateur=args.adapter or "auto",
         proprietaire=args.owner,
         adoption=args.adoption,
         mode=args.mode,
@@ -652,7 +671,15 @@ def cmd_fingerprint(args) -> int:
 def cmd_mutation_verdict(args) -> int:
     from socle import mutation
 
-    rapport = mutation.verdict(_projet(args), Path(args.results), poser=getattr(args, "poser", False))
+    projet = _projet(args)
+    if getattr(args, "adaptateur", None):
+        a = next((a for a in projet.adaptateurs if a.nom == args.adaptateur), None)
+        if a is None:
+            print(trad("adaptateur inconnu : « {nom} » (ceux du projet : {liste})", nom=args.adaptateur,
+                       liste=", ".join(a.nom for a in projet.adaptateurs)), file=sys.stderr)
+            return 2
+        projet = projet.pour(a)
+    rapport = mutation.verdict(projet, Path(args.results), poser=getattr(args, "poser", False))
     rapport.afficher(trad("socle {version} — verdict de mutation", version=VERSION))
     return 0 if rapport.reussi else 1
 
@@ -697,8 +724,8 @@ def cmd_checks(args) -> int:
 GROUPES = {
     a_traduire("pour l'humain"): ["help", "install", "init", "state", "answer", "decision", "approve", "reviewed",
                                   "private install"],
-    a_traduire("pour l'agent"): ["new", "show", "url", "verify", "check", "next-id", "private", "mutation-verdict", "mutation-run",
-                     "renumber", "archive", "checks"],
+    a_traduire("pour l'agent"): ["new", "show", "url", "review", "verify", "check", "next-id", "private",
+                                 "mutation-verdict", "mutation-run", "renumber", "archive", "checks"],
     a_traduire("internes (hooks, CI, moteur)"): ["hook", "ci", "selftest", "fingerprint"],
 }
 
@@ -820,6 +847,15 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
     s.add_argument("cibles", nargs="+", metavar="chemin|ID")
     s.set_defaults(f=cmd_url)
 
+    s = sp.add_parser("review", help=trad("le dossier de la revue adversariale d'un lot, pour un relecteur sans "
+                                          "contexte"))
+    s.add_argument("--base", help=trad("la base du lot (par défaut : la branche distante, sinon la branche par "
+                                       "défaut)"))
+    s.add_argument("--max-bytes", type=int, default=60_000, help=trad("le plafond du diff montré"))
+    s.add_argument("--request", metavar="D-NNNN", help=trad("le dossier de la relecture à froid de cette demande, "
+                                                            "pour un lecteur qui n'a que son texte"))
+    s.set_defaults(f=cmd_review)
+
     s = sp.add_parser("answer", help=trad("répondre à une demande ; l'agent y relaie (--relayed) ta réponse "
                                           "donnée dans la conversation"))
     s.add_argument("request")
@@ -856,9 +892,10 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
 
     s = sp.add_parser("install", help=trad("installer ou mettre à jour le socle dans un projet"))
     s.add_argument("--target", default=".")
-    s.add_argument("--adapter", default="auto",
-                   help=trad("`auto`, le défaut (déduit du dépôt), un adaptateur maintenu ({adaptateurs}) ou le "
-                             "chemin d'un .toml", adaptateurs=", ".join(sorted(
+    s.add_argument("--adapter", action="append",
+                   help=trad("`auto`, le défaut (un par langage du dépôt), un adaptateur maintenu ({adaptateurs}) "
+                             "ou le chemin d'un .toml ; répété, un par langage, le premier nommé étant le "
+                             "principal", adaptateurs=", ".join(sorted(
                                  x.stem for x in (Path(__file__).resolve().parent / "adapters").glob("*.toml")))))
     s.add_argument("--owner", default="", help=trad("propriétaire pour CODEOWNERS, ex. @theodubus"))
     s.add_argument("--human", help=trad("le nom de l'humain, qui signe les réponses que l'agent relaie (défaut : son "
@@ -893,12 +930,15 @@ def analyseur() -> tuple[argparse.ArgumentParser, dict[str, str]]:
 
     s = sp.add_parser("mutation-verdict", help=trad("survivants d'un balayage contre les plafonds"))
     s.add_argument("results")
+    s.add_argument("--adapter", dest="adaptateur",
+                   help=trad("dans un projet à plusieurs adaptateurs, celui dont l'outil a écrit ces résultats "
+                             "(le principal sinon)"))
     s.add_argument("--record", action="store_true", dest="poser",
                    help=trad("écrire le plafond mesuré des modules « à mesurer » dans les garde-fous"))
     s.set_defaults(f=cmd_mutation_verdict)
 
-    s = sp.add_parser("mutation-run", help=trad("lance le balayage de mutation de l'adaptateur, puis son "
-                                                "verdict"))
+    s = sp.add_parser("mutation-run", help=trad("lance le balayage de mutation de chaque adaptateur, puis "
+                                                "son verdict"))
     s.add_argument("--record", action="store_true", dest="poser",
                    help=trad("écrire le plafond mesuré des modules « à mesurer » dans les garde-fous"))
     s.set_defaults(f=cmd_mutation_run)

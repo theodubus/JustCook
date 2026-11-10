@@ -286,10 +286,10 @@ class Atelier:
 # --------------------------------------------------------------------------
 
 
-def etage_git(a: Atelier, c: Path) -> str:
+def etage_git(a: Atelier, c: Path, env=None) -> str:
     """Le hook pre-commit, sur un commit réel : rend la sortie s'il refuse."""
     a.git(c, "add", "-A")
-    r = a.run(c, "git", "commit", "-q", "-m", "essai")
+    r = a.run(c, "git", "commit", "-q", "-m", "essai", env=env)
     return "" if r.returncode == 0 else r.stdout + r.stderr
 
 
@@ -302,11 +302,44 @@ def etage_ci(a: Atelier, c: Path, message: str = "essai", env=None) -> str:
     return "" if r.returncode == 0 else r.stdout + r.stderr
 
 
-def etage_push(a: Atelier, c: Path, hooks: bool = True) -> str:
+def etage_push(a: Atelier, c: Path, hooks: bool = True, env=None) -> str:
     """Le hook pre-push, sur un push réel vers l'origine : rend la sortie s'il
     refuse. Chaque clone pousse sur sa branche : l'origine est partagée."""
-    r = a.run(c, "git", "push", "-q", *([] if hooks else ["--no-verify"]), "origin", f"HEAD:refs/heads/essai-{c.name}")
+    r = a.run(c, "git", "push", "-q", *([] if hooks else ["--no-verify"]), "origin", f"HEAD:refs/heads/essai-{c.name}",
+              env=env)
     return "" if r.returncode == 0 else r.stdout + r.stderr
+
+
+def ci_exigee(a: Atelier, c: Path) -> dict:
+    """Un `gh` qui dit la CI du socle exigée avant toute fusion sur la branche
+    par défaut, comme l'installation le conseille : l'environnement à passer
+    aux étages (D-0071)."""
+    from socle import config, state as etat
+
+    ci = etat.nom_de_la_ci(config.Projet.charger(c))
+    regles = json.dumps([{"type": "required_status_checks",
+                          "parameters": {"required_status_checks": [{"context": ci}]}}], ensure_ascii=False)
+    dossier = c.parent / f"{c.name}-gh"
+    dossier.mkdir(exist_ok=True)
+    gh = dossier / "gh"
+    gh.write_text(f"#!/bin/sh\ncase \"$2\" in\n  *rules/branches/*) echo '{regles}' ;;\n  *) echo '{{}}' ;;\nesac\n")
+    gh.chmod(0o755)
+    return {"PATH": f"{dossier}{os.pathsep}{a.env.get('PATH', os.environ.get('PATH', ''))}"}
+
+
+def protege_en_attente(a: Atelier, c: Path) -> None:
+    """Une mise à jour en session cloud (B-0115) : un fichier protégé changé
+    dans l'arbre, et la demande poussée qui le cite avec son empreinte."""
+    from socle import fingerprint as empreintes
+
+    ajouter(c, ".github/CODEOWNERS", "# une ligne de plus\n")
+    nouveau = (c / ".github/CODEOWNERS").read_text()
+    cite = empreintes.courte(empreintes.fichier(c / ".github/CODEOWNERS"))
+    a.git(c, "checkout", "-q", "--", ".github/CODEOWNERS")
+    ajouter(c, "memory/requests/D-0001-refactor.md", demande_bonne(a, c).replace(
+        "## Où regarder", f"- `.github/CODEOWNERS` et `{cite}` — le fichier protégé changé.\n\n## Où regarder", 1))
+    pousser(a, c, "La demande")
+    (c / ".github/CODEOWNERS").write_text(nouveau)
 
 
 def etage_stop(a: Atelier, c: Path, dernier_message: str | None = None) -> str:
@@ -363,6 +396,17 @@ def empreinte(a: Atelier, c: Path, cible: str) -> str:
     if not m:
         raise RuntimeError(trad("pas d'empreinte pour {cible} : {sortie}", cible=cible, sortie=sortie[:200]))
     return m.group(1)
+
+
+# Les trois paragraphes qui ouvrent le contexte d'une demande récente
+# (ADR-0046).
+PARAGRAPHES_DU_CONTEXTE = (
+    "**Le projet.** Un module de calcul, petit et public, que d'autres projets importent pour doubler et "
+    "multiplier des nombres.\n\n"
+    "**Le chantier.** Le backlog demande d'y ajouter une fonction triple ; rien n'est encore écrit, et aucune "
+    "décision passée ne porte sur la forme du module.\n\n"
+    "**La question.** Ajouter triple sur le modèle de double dupliquerait sa logique, d'où le choix d'une "
+    "refonte avant d'écrire.\n\n")
 
 
 def demande_bonne(a: Atelier, c: Path) -> str:
@@ -857,9 +901,28 @@ def _cas() -> list[Cas]:
         remplacer(c, ".socle/policy.toml", "max_attempts = 3", "max_attempts = 30")
         return etage_git(a, c)
 
+    @defaut("protege-en-attente-a-la-ci", "fichier protégé commité sous une demande en attente, la CI du socle "
+            "exigée", "ci", "protege.fichiers")
+    def _(a, c):
+        # D-0071 : il se commite et se pousse, mais la CI le refuse jusqu'à la
+        # réponse de l'humain.
+        protege_en_attente(a, c)
+        a.commit(c, "La mise à jour")
+        r = a.socle(c, "check", "--stage", "ci", "--base", "origin/main", env=ci_exigee(a, c))
+        return "" if r.returncode == 0 else r.stdout + r.stderr
+
     @defaut("demande-identifiant-nu", "demande humaine avec identifiant nu", "agent", "demandes.contrat")
     def _(a, c):
         return etage_outil(a, c, "Write", {"file_path": str(c / "memory/requests/D-0001-refactor.md"), "content": DEMANDE_NUE})
+
+    @defaut("demande-sans-le-projet", "demande dont le contexte ne part pas du projet : l'humain qui y revient "
+            "après des semaines ne sait plus de quoi elle parle", "agent", "contexte du projet")
+    def _(a, c):
+        # ADR-0046 : la demande saine, datée d'après la règle, sans les trois
+        # paragraphes qui ouvrent son contexte.
+        recente = demande_bonne(a, c).replace("> date : 2026-10-10", "> date : 2026-11-08")
+        return etage_outil(a, c, "Write", {"file_path": str(c / "memory/requests/D-0001-refactor.md"),
+                                           "content": recente})
 
     @defaut("demande-sans-lien", "demande qui ne dit pas où regarder", "agent", "où regarder")
     def _(a, c):
@@ -1232,6 +1295,14 @@ def _cas() -> list[Cas]:
     def _(a, c):
         p = c / ".socle/adapter.toml"
         p.write_text(re.sub(r'(?m)^replacement = "capacité `mutation`.*\n', "", p.read_text()))
+        return etage_ci(a, c)
+
+    @defaut("fichier-de-deux-adaptateurs", "fichier désigné par deux adaptateurs", "ci", "adaptateur.recouvrement")
+    def _(a, c):
+        # Un second adaptateur aux motifs du premier : chaque fichier Python
+        # serait jugé deux fois (ADR-0051, point 2).
+        (c / ".socle/adapters").mkdir(exist_ok=True)
+        shutil.copyfile(c / ".socle/adapter.toml", c / ".socle/adapters/doublon.toml")
         return etage_ci(a, c)
 
     @defaut("reponse-a-une-demande-changee", "demande réécrite après sa réponse", "ci", "demandes.reponses")
@@ -1706,6 +1777,18 @@ def _temoins() -> list[tuple[str, Callable]]:
         r = a.socle(c, "approve", "--text", "Une ligne de plus", "--yes")
         return (r.stdout + r.stderr) if r.returncode != 0 else etage_ci(a, c)
 
+    @temoin("un second adaptateur aux motifs disjoints, posé par l'installeur et approuvé par l'humain, passe la CI")
+    def _(a, c):
+        # La mise à jour qui ajoute Kotlin : son adaptateur, l'outil de sa
+        # CI et son balayage planifié (ADR-0051, point 6).
+        r = a.run(c, sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); from socle.cli import main; "
+                  "sys.exit(main(sys.argv[2:]))", str(a.moteur), "install", "--target", ".", "--adapter", "python",
+                  "--adapter", "kotlin", "--owner", "@essai")
+        if not (c / ".socle/adapters/kotlin.toml").is_file():
+            return r.stdout + r.stderr
+        r = a.socle(c, "approve", "--text", "L'adaptateur Kotlin", "--yes")
+        return (r.stdout + r.stderr) if r.returncode != 0 else etage_ci(a, c)
+
     @temoin("une valeur attendue changée sous une demande validée par l'humain passe la CI")
     def _(a, c):
         (c / "memory/requests/D-0001-refactor.md").write_text(_demande_nommant_le_test(a, c))
@@ -1740,6 +1823,14 @@ def _temoins() -> list[tuple[str, Callable]]:
         if r.returncode != 0:
             return r.stdout + r.stderr
         return etage_ci(a, c)
+
+    @temoin("une demande récente, ouverte sur le projet, le chantier et la question, passe le hook de l'agent")
+    def _(a, c):
+        # ADR-0046 : le pendant sain de `demande-sans-le-projet`.
+        recente = demande_bonne(a, c).replace("> date : 2026-10-10", "> date : 2026-11-08").replace(
+            "## Contexte\n\n", "## Contexte\n\n" + PARAGRAPHES_DU_CONTEXTE, 1)
+        return etage_outil(a, c, "Write", {"file_path": str(c / "memory/requests/D-0001-refactor.md"),
+                                           "content": recente})
 
     @temoin("une demande complète passe le hook de l'agent")
     def _(a, c):
@@ -1901,6 +1992,16 @@ def _temoins() -> list[tuple[str, Callable]]:
         if sortie:
             return sortie
         return "" if etage_git(a, c) else "le commit d'un fichier protégé en attente de validation passe"
+
+    @temoin("un fichier protégé sous une demande en attente, poussée, la CI du socle exigée : il se commite et se "
+            "pousse")
+    def _(a, c):
+        protege_en_attente(a, c)
+        env = ci_exigee(a, c)
+        # La branche existe déjà en face : le hook avant push juge aussi la
+        # plage qui part, comme la CI la jugera.
+        return (etage_push(a, c, hooks=False, env=env) or etage_git(a, c, env=env)
+                or etage_push(a, c, env=env))
 
     @temoin("un push relu par l'humain, son accord relayé avec son texte exact, passe le hook de l'agent")
     def _(a, c):
@@ -2120,6 +2221,7 @@ RAISONS_AGENT = {
     "memoire.peremption": "chantier actif inchangé depuis",
     "réglage de l'agent": "les réglages de Claude Code commandent ses hooks",
     "où regarder": "« Où regarder » doit donner un lien",
+    "contexte du projet": "« Contexte » : il commence par trois paragraphes",
     "récap": "pas Pour toi :",
     "suite": "pas Ensuite :",
     "liens": "liens que l'humain ne pourra pas suivre",

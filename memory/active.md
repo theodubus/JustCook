@@ -5,12 +5,14 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Le framework est choisi : Kotlin avec Compose Multiplatform, et Gemma 4
-E2B sur le téléphone (D-0035, ADR-0017). B-0020, le socle adapté à Kotlin,
-attend D-0036, que Théo tranchera après une passe dans sa session du socle
-(J-2026-11-08-I). Le kit Android, Flutter, les modèles E2B et E4B et le
-miroir de Maven Central (script d'initialisation de Gradle) sont installés
-dans la machine, pas dans l'environnement.
+Mise à jour du socle 0.2.0 (J-2026-11-10-A) : un adaptateur par langage,
+python-pytest (principal) et kotlin ; ses 54 fichiers protégés attendent
+D-0037, puis les branches jetables se déclarent dans les garde-fous. Elle
+répond à D-0036, à laquelle Théo répond. Ensuite B-0020 : adapter les
+commandes Gradle de la copie Kotlin au squelette Compose Multiplatform,
+par une demande, avec B-0021. Le kit Android, Flutter, les modèles E2B et
+E4B et le miroir de Maven Central (script d'initialisation de Gradle) sont
+installés dans la machine, pas dans l'environnement.
 
 B-0017 et B-0074, le corpus du banc : vingt-neuf photos de produits
 approuvées (D-0032) ; les tickets et les photos de plusieurs produits
@@ -25,6 +27,9 @@ Consignes de Théo, valables au-delà du tour, texte exact :
   (J-2026-11-08-I). Donc : signaler à Théo chaque défaut du socle
   rencontré, avec sa preuve, plutôt que le contourner en silence ; ne pas
   toucher au moteur d'ici.
+- « un prototype que tu ne comptes pas fusionner se fait désormais sur une
+  branche `proto/…`, que la CI du socle ne juge pas aux envois »
+  (J-2026-11-10-A).
 
 - « Ne me pose pas de question comme ça, tu écris une demande et tu m'envoie
   le lien dans le chat, comme ça moi je lis le contexte et je te reponds,

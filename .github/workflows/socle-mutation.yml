@@ -37,6 +37,11 @@ jobs:
           python-version: "3.12"
       - name: pytest et mutmut
         run: python3 -m pip install pytest mutmut
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
       # La commande de l'adaptateur, module par module quand elle en nomme
       # un, puis le verdict contre le plafond de chaque module. Un module
       # « à mesurer » reçoit son plafond mesuré, dans cette copie seulement.

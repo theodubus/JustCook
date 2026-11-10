@@ -287,16 +287,27 @@ def references(ctx, r):
     autres: dict[str, list[tuple[str, int, str]]] = {}
     textes = textes_scannes(ctx)
     connus = depots_connus(ctx, textes.values())
+    essais = ajoutes_par_une_branche_jetable(ctx, textes)
+
+    def signaler(faute: str, chemin: str, ligne: int):
+        # Sur une branche jetable, hors de la CI, un fichier qu'elle ajoute
+        # n'est qu'averti, quelle que soit la faute de référence ; sa pull
+        # request le rejuge en entier (D-0087).
+        if chemin in essais:
+            r.avertir("memoire.references", trad("{faute} — branche jetable, fichier qu'elle ajoute : averti, sa "
+                                                 "pull request le jugera", faute=faute), chemin, ligne)
+        else:
+            r.erreur("memoire.references", faute, chemin, ligne)
     for chemin, texte in sorted(textes.items()):
         dossier = chemin.rsplit("/", 1)[0] if "/" in chemin else ""
         gele = memoire.couche_attendue(chemin) in COUCHES_GELEES
+        demande = memoire.couche_attendue(chemin) == "demandes"
         for ident, ligne in memoire.mentions(texte):
             if ident.startswith("P"):
                 if not est_prive(chemin) or not prive_dispo:
                     continue  # fuite : `memoire.prive` ; indisponible : signalé à part
             if ident not in defs:
-                r.erreur("memoire.references", trad("`{ident}` ne désigne aucune entrée de la mémoire",
-                                                    ident=ident), chemin, ligne)
+                signaler(trad("`{ident}` ne désigne aucune entrée de la mémoire", ident=ident), chemin, ligne)
         for i, ligne, code in memoire.lignes_hors_code(texte):
             if code:
                 continue
@@ -305,17 +316,19 @@ def references(ctx, r):
                     continue
                 faute = verifier_ref(ctx, type_, cible, gele)
                 if faute:
-                    r.erreur("memoire.references", faute, chemin, i)
+                    signaler(faute, chemin, i)
             vivante = memoire.sans_barre(ligne)
             for m in LIEN_RE.finditer(vivante):
                 faute = _verifier_lien(ctx, chemin, dossier, m.group(1), gele)
                 if faute:
-                    r.erreur("memoire.references", faute, chemin, i)
+                    signaler(faute, chemin, i)
             sans_refs = memoire.REF_RE.sub(" ", vivante)
             for m in CODE_EN_LIGNE.finditer(sans_refs):
                 faute = _verifier_chemin_cite(ctx, m.group(1), gele)
+                if faute and demande and protege_cite(ctx, m.group(1)):
+                    faute = None
                 if faute:
-                    r.erreur("memoire.references", faute, chemin, i)
+                    signaler(faute, chemin, i)
                 depot = depot_non_declare(ctx, m.group(1), connus)
                 if depot:
                     autres.setdefault(depot, []).append((chemin, i, m.group(1)))
@@ -329,6 +342,19 @@ def references(ctx, r):
                                              jeton=jeton, depot=depot, n=len(ou)), chemin, i)
 
 
+def ajoutes_par_une_branche_jetable(ctx, chemins) -> set[str]:
+    """Hors de la CI, sur une branche jetable, les fichiers qu'elle ajoute :
+    absents de la base, son point de divergence avec la branche par défaut
+    (D-0087). Un ensemble vide sinon : sans base, rien ne dit ce qu'elle
+    ajoute ; avant un push, chaque branche qui part doit être jetable. La
+    mémoire privée reste jugée : aucune CI ne la relit."""
+    noms = ctx.branches if ctx.branches is not None else [outils.branche_courante(ctx.racine)]
+    if ctx.etage == "ci" or not ctx.base or not noms or not all(ctx.projet.branche_jetable(n) for n in noms):
+        return set()
+    base = set(ctx.fichiers_base)
+    return {c for c in chemins if c not in base and not memoire.est_prive(c)}
+
+
 def verifier_ref(ctx, type_: str, cible: str, historique: bool = False) -> str | None:
     if re.search(r"[<>…]", cible):
         return None  # un gabarit (`commit:<sha>`), pas une référence
@@ -339,8 +365,11 @@ def verifier_ref(ctx, type_: str, cible: str, historique: bool = False) -> str |
         # on les récupère avant de le dire absent (B-0117).
         if not outils.objet_existe(ctx.racine, cible) and not (
                 outils.recuperer_pull_requests(ctx.racine) and outils.objet_existe(ctx.racine, cible)):
+            # Sa branche supprimée sans pull request, un clone qui l'a encore
+            # le rend par une étiquette (B-0116).
             return trad("`commit:{cible}` n'existe pas dans ce dépôt, ni dans ses pull requests (historique "
-                        "complet ? `fetch-depth: 0`)", cible=cible)
+                        "complet ? `fetch-depth: 0` ; sa branche supprimée sans pull request ? depuis un clone qui "
+                        "l'a encore, `{commande}` le rend)", cible=cible, commande=outils.etiqueter([cible]))
     elif type_ == "fichier":
         chemin = re.split(r"[#]|:(?=\d)", cible, maxsplit=1)[0]
         if not _existe(ctx, chemin, historique) and not _ignore(ctx.racine, chemin):
@@ -416,6 +445,16 @@ def depot_non_declare(ctx, jeton: str, connus: set[str] | None = None) -> str | 
     if connus is None:
         connus = set(ctx.projet.gf("references", "repos", defaut=[]) or [])
     return None if m.group(1) in connus else m.group(1)
+
+
+def protege_cite(ctx, jeton: str) -> bool:
+    """Un fichier protégé, cité par une demande : elle peut proposer de
+    l'ajouter ou de le retirer, et `protege.fichiers` juge le changement avec
+    son empreinte. Une mise à jour du socle qui pose un fichier protégé
+    nouveau, un skill par exemple, ne se faisait pas valider : sa demande,
+    qui citait un chemin encore absent, était refusée (B-0127)."""
+    j = jeton.strip().strip("/")
+    return bool(j) and bool(outils.filtrer([j], ctx.projet.chemins_proteges()))
 
 
 def _verifier_chemin_cite(ctx, jeton: str, historique: bool = False) -> str | None:
@@ -692,10 +731,23 @@ def budgets(ctx, r):
             texte = ctx.lire(chemin) or ""
             octets = len(texte.encode("utf-8"))
             lignes = texte.count("\n") + (0 if texte.endswith("\n") or not texte else 1)
-            if "max_bytes" in b and octets > b["max_bytes"]:
+            # Rien ne s'archive d'un fichier d'instructions, et la section du
+            # socle s'y régénère à chaque mise à jour (B-0129).
+            instructions_ = chemin in (config.INSTRUCTIONS, "CLAUDE.md")
+            if "max_bytes" in b and octets > b["max_bytes"] and instructions_:
+                r.erreur("memoire.budgets", trad("{octets} octets pour un budget de {budget} ({motif}) : resserrer "
+                                                 "la partie propre au projet, hors de la section du socle, ou "
+                                                 "relever le budget par une demande validée", octets=octets,
+                                                 budget=b['max_bytes'], motif=motif), chemin)
+            elif "max_bytes" in b and octets > b["max_bytes"]:
                 r.erreur("memoire.budgets", trad("{octets} octets pour un budget de {budget} ({motif}) : archiver "
                                                  "dans le journal", octets=octets, budget=b['max_bytes'], motif=motif), chemin)
-            if "max_lines" in b and lignes > b["max_lines"]:
+            if "max_lines" in b and lignes > b["max_lines"] and instructions_:
+                r.erreur("memoire.budgets", trad("{lignes} lignes pour un budget de {budget} ({motif}) : resserrer "
+                                                 "la partie propre au projet, hors de la section du socle, ou "
+                                                 "relever le budget par une demande validée", lignes=lignes,
+                                                 budget=b['max_lines'], motif=motif), chemin)
+            elif "max_lines" in b and lignes > b["max_lines"]:
                 r.erreur("memoire.budgets", trad("{lignes} lignes pour un budget de {budget} ({motif}) : archiver "
                                                  "dans le journal", lignes=lignes, budget=b['max_lines'], motif=motif), chemin)
     # Le fichier d'instructions est AGENTS.md ; tant qu'une adoption garde

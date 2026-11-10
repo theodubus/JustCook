@@ -11,7 +11,8 @@ require_update_on_code_change = true
 code = []
 
 # Size caps, in bytes, per path pattern. Each memory layer and the
-# instructions file have one; beyond it, archive into the journal.
+# instructions file have one. Beyond it, a layer is archived into the
+# journal; the instructions file tightens the project's own part.
 [budgets]
 "AGENTS.md" = { max_bytes = 16000 }
 "memory/canonical.md" = { max_bytes = 16000 }
@@ -34,6 +35,15 @@ exclude = []
 # links (a linked repository is known without a setting); an unknown
 # repository is reported. Adding one is a loosening: a human decision.
 repos = []
+
+[branches]
+# Disposable branches, by the start of their name (letters, digits, `.`, `_`,
+# `-` and `/`; a prefix with another character is ignored): prototypes that
+# are not merged. The socle's CI does not judge them on push, and the dead
+# references of a file they add are only a warning there; a pull request from
+# one judges it whole. Adding one relaxes: a human decision. Changing them:
+# run the installer again, which regenerates the CI.
+disposable = ["proto/"]
 
 [thirdparty]
 # The files of a third-party tool installed in the project (its skills, its

@@ -3,8 +3,10 @@ les mises à jour.
 
 Ce qu'il copie et ce qu'il référence décide de tout :
 - le moteur est remplacé en bloc et son empreinte enregistrée — aucun merge ;
-- la mémoire, la politique, l'adaptateur et les garde-fous appartiennent au
-  projet : posés s'ils manquent, jamais écrasés ;
+- la mémoire, la politique et les garde-fous appartiennent au projet :
+  posés s'ils manquent, jamais écrasés ; une copie d'un adaptateur maintenu
+  se rafraîchit à la mise à jour tant que le projet ne l'a pas adaptée
+  (ADR-0052) ;
 - les hooks, la CI et CODEOWNERS sont régénérés ; leur diff passe par la
   revue humaine (fichiers protégés).
 
@@ -15,6 +17,7 @@ et les contrôles qui échouent sur l'existant passent en avertissement
 
 from __future__ import annotations
 
+import difflib
 import fnmatch
 import json
 import math
@@ -26,6 +29,7 @@ import sys
 import tomllib
 from datetime import date
 from pathlib import Path
+from typing import NamedTuple
 
 from socle import VERSION, config, fingerprint as empreinte, language as langue, messages, mutation, utils as outils
 from socle import verification
@@ -70,11 +74,24 @@ MARQUEURS_LANGAGE = (
     (("pyproject.toml", "setup.py", "setup.cfg"), "python"),
     (("go.mod",), "go"),
     (("pom.xml",), "java"),
+    (("build.gradle.kts", "settings.gradle.kts"), "kotlin"),
     (("Gemfile",), "ruby"),
     (("composer.json",), "php"),
     (("*.sln", "*.slnx", "*.csproj"), "csharp"),
     (("package.json",), "javascript"),
 )
+
+
+# Un langage dont le marqueur ne suffit pas : son build Gradle écrit en
+# Kotlin, un projet Java sous Gradle le porte aussi ; il faut encore une
+# source du langage, hors des greffons de construction (`buildSrc/`), qu'un
+# projet Java écrit souvent en Kotlin.
+SOURCE_EXIGEE = {"kotlin": ".kt"}
+HORS_SOURCES = ("buildSrc",)
+
+
+def _source_du_langage(chemin: str, extension: str) -> bool:
+    return chemin.endswith(extension) and not set(HORS_SOURCES) & set(chemin.split("/")[:-1])
 
 
 def langages_presents(fichiers: list[str]) -> dict[str, list[str]]:
@@ -83,6 +100,8 @@ def langages_presents(fichiers: list[str]) -> dict[str, list[str]]:
     qu'il couvre."""
     res: dict[str, list[str]] = {}
     for marqueurs, langage in MARQUEURS_LANGAGE:
+        if langage in SOURCE_EXIGEE and not any(_source_du_langage(f, SOURCE_EXIGEE[langage]) for f in fichiers):
+            continue
         for f in fichiers:
             nom = f.rsplit("/", 1)[-1]
             if any(fnmatch.fnmatchcase(nom, m) for m in marqueurs) and not f.startswith(config.DOSSIER + "/"):
@@ -93,6 +112,10 @@ def langages_presents(fichiers: list[str]) -> dict[str, list[str]]:
 def detecter_langage(cible: Path) -> str | None:
     for fichiers, langage in MARQUEURS_LANGAGE:
         if any(p.is_file() for f in fichiers for p in cible.glob(f)):
+            if langage in SOURCE_EXIGEE and not any(
+                    _source_du_langage(p.relative_to(cible).as_posix(), SOURCE_EXIGEE[langage])
+                    for p in cible.rglob(f"*{SOURCE_EXIGEE[langage]}")):
+                continue
             return langage
     return None
 
@@ -106,11 +129,159 @@ def detecter_adaptateur(cible: Path) -> str | None:
         langage = "python"
     if langage != "python":
         return langage
-    indices = [f for f in fichiers if f.endswith("conftest.py") or f in ("pytest.ini", "tox.ini")]
-    for f in [f for f in fichiers if f in ("pyproject.toml", "setup.cfg") or f.startswith("requirements")]:
+    return _python_ou_pytest(cible, fichiers)
+
+
+def _python_ou_pytest(cible: Path, fichiers: list[str], partout: bool = False) -> str:
+    """`python-pytest` quand le dépôt dit pytest, `python` sinon. Ses fichiers
+    de configuration se lisent à la racine ; `partout`, dans tout dossier :
+    pour un Python qui n'est pas le premier langage, ses outils vivent souvent
+    dans un sous-dossier (revue du lot de B-0095, constat 7)."""
+    def nom(f):
+        return f.rsplit("/", 1)[-1] if partout else f
+
+    indices = [f for f in fichiers if f.endswith("conftest.py") or nom(f) in ("pytest.ini", "tox.ini")]
+    for f in [f for f in fichiers if nom(f) in ("pyproject.toml", "setup.cfg") or nom(f).startswith("requirements")]:
         if "pytest" in (cible / f).read_text(encoding="utf-8", errors="replace"):
             indices.append(f)
     return "python-pytest" if indices else "python"
+
+
+def detecter_adaptateurs(cible: Path) -> list[str]:
+    """Un adaptateur maintenu par langage que le dépôt porte, celui de
+    `detecter_adaptateur` d'abord : il prend `.socle/adapter.toml`
+    (ADR-0051, point 6). Un dépôt à un seul langage n'en a qu'un."""
+    premier = detecter_adaptateur(cible)
+    if premier is None:
+        return []
+    res = [premier]
+    vus = {_langage_de(premier)}
+    # Les fichiers d'un outil tiers n'appellent pas d'adaptateur : l'état ne
+    # signale pas leur langage non plus.
+    fichiers = config.Projet.charger(cible).hors_tiers(
+        [f for f in outils.fichiers_courants(cible) if not f.startswith((config.DOSSIER + "/", ".claude/"))])
+    presents = langages_presents(fichiers)
+    for _, langage in MARQUEURS_LANGAGE:
+        if langage not in presents or langage in vus:
+            continue
+        nom = _python_ou_pytest(cible, fichiers, partout=True) if langage == "python" else langage
+        if (ADAPTATEURS / f"{nom}.toml").is_file():
+            vus.add(langage)
+            res.append(nom)
+    return res
+
+
+def _langage_de(nom: str) -> str:
+    """Le langage qu'un adaptateur couvre : sa clé `language`, son nom à
+    défaut."""
+    try:
+        return str(tomllib.loads(charger_adaptateur(nom)[0]).get("language") or nom)
+    except (SystemExit, tomllib.TOMLDecodeError):
+        return nom
+
+
+class AdaptateursConnus(NamedTuple):
+    """Ce que le projet a porté des adaptateurs maintenus, lu avant que le
+    moteur ne soit remplacé (ADR-0052)."""
+    installes: dict[str, str]  # nom → texte, dans le moteur installé
+    versions: dict[str, set[str]]  # nom → chaque texte que le moteur du projet en a porté
+    moteur: str  # le dossier du moteur installé
+    commit: str = ""  # le dernier commit avant la mise à jour : ce qui a changé se lit depuis lui
+    superficiel: bool = False  # un clone superficiel : l'historique, et ses versions, sont incomplets
+
+
+def versions_maintenues(cible: Path, dossier_moteur: str) -> AdaptateursConnus:
+    """Les adaptateurs maintenus du moteur installé, et chaque version que
+    l'historique git du projet en a eue sous `**/socle/adapters/` : une copie
+    identique à l'une d'elles n'est pas adaptée (ADR-0052, point 2). Le
+    moteur installé est celui du dernier commit, sinon celui de l'arbre :
+    l'installeur relancé avant ce commit trouve déjà le nouveau dans l'arbre
+    (revue du lot d'ADR-0052, constat 1)."""
+    d = cible / dossier_moteur / "socle/adapters"
+    arbre = {p.stem: p.read_text(encoding="utf-8") for p in sorted(d.glob("*.toml"))} if d.is_dir() else {}
+    installes = dict(arbre)
+    commit = outils.git(cible, "rev-parse", "--verify", "-q", "HEAD", check=False).strip()
+    if commit:
+        for chemin in outils.git(cible, "ls-tree", "-z", "--name-only", commit, "--",
+                                 f"{dossier_moteur}/socle/adapters/", check=False).split("\0"):
+            if chemin.endswith(".toml"):
+                installes[Path(chemin).stem] = outils.git(cible, "show", f"{commit}:{chemin}", check=False)
+    versions: dict[str, set[str]] = {}
+    for textes in (arbre, installes):
+        for nom, texte in textes.items():
+            versions.setdefault(nom, set()).add(texte)
+    sortie = outils.git(cible, "log", "--raw", "--no-abbrev", "--format=", "--",
+                        ":(glob)**/socle/adapters/*.toml", check=False)
+    blobs: dict[str, str] = {}
+    for ligne in sortie.splitlines():
+        champs, _, chemins = ligne.partition("\t")
+        champs = champs.split()
+        if len(champs) < 4 or not chemins or set(champs[3]) == {"0"}:
+            continue
+        blobs.setdefault(champs[3], Path(chemins.split("\t")[-1]).stem)
+    for blob, nom in blobs.items():
+        texte = outils.git(cible, "cat-file", "blob", blob, check=False)
+        if texte:
+            versions.setdefault(nom, set()).add(texte)
+    superficiel = outils.git(cible, "rev-parse", "--is-shallow-repository", check=False).strip() == "true"
+    return AdaptateursConnus(installes, versions, dossier_moteur, commit[:12], superficiel)
+
+
+def adaptateur_de_base(texte: str, versions: dict[str, set[str]]) -> str | None:
+    """L'adaptateur maintenu d'où vient la copie principale : celui dont elle
+    porte une version ; adaptée, celui de son langage dont le texte est le
+    plus proche du sien ; `None` si aucun maintenu n'a son langage (ADR-0052,
+    point 3)."""
+    for nom in sorted(versions):
+        if texte in versions[nom]:
+            return nom
+    try:
+        langage = str(config.lire_toml(texte).get("language") or "")
+    except tomllib.TOMLDecodeError:
+        return None
+    candidats = {}
+    for p in sorted(ADAPTATEURS.glob("*.toml")):
+        maintenu = p.read_text(encoding="utf-8")
+        if langage and str(tomllib.loads(maintenu).get("language") or "") == langage:
+            candidats[p.stem] = maintenu
+    if not candidats:
+        return None
+    lignes = texte.splitlines()
+    return max(candidats, key=lambda nom: difflib.SequenceMatcher(None, lignes, candidats[nom].splitlines()).ratio())
+
+
+def rafraichir_copie(cible: Path, chemin: str, base: str | None, connus: AdaptateursConnus) -> list[str]:
+    """Une copie d'adaptateur que le projet a déjà, à la mise à jour : non
+    adaptée, elle prend l'adaptateur maintenu de cette version ; adaptée, elle
+    se garde, et l'installeur dit quand son adaptateur maintenu a changé
+    depuis le moteur installé (ADR-0052)."""
+    p = cible / chemin
+    maintenu = ADAPTATEURS / f"{base}.toml" if base else None
+    if maintenu is None or not maintenu.is_file():
+        return [trad("{nom} existe : conservé (comparer au gabarit à la main si besoin)", nom=chemin)]
+    texte, nouveau = p.read_text(encoding="utf-8"), maintenu.read_text(encoding="utf-8")
+    if texte == nouveau:
+        return []
+    if texte in connus.versions.get(base, ()):
+        outils.ecrire(p, nouveau)
+        return [trad("{nom} rafraîchi depuis l'adaptateur maintenu {base}, que le projet n'avait pas adapté : un "
+                     "changement protégé, à approuver", nom=chemin, base=base)]
+    source = f"{connus.moteur}/socle/adapters/{base}.toml"
+    if base not in connus.installes:
+        # Un `git diff` ne montrerait rien d'un fichier que le moteur installé
+        # n'avait pas (revue du lot d'ADR-0052, constat 4).
+        return [trad("!! {nom} : conservé ; l'adaptateur maintenu {base} n'était pas dans le moteur installé : le "
+                     "comparer à la copie (`diff {nom} {source}`), et proposer à l'humain, par une demande, ce "
+                     "qu'il faut en reprendre", nom=chemin, base=base, source=source)]
+    if connus.installes[base] != nouveau:
+        # Depuis le commit d'avant la mise à jour : la commande montre encore
+        # ce qui a changé une fois la mise à jour commitée.
+        voir = f"git diff {connus.commit} -- {source}" if connus.commit else f"diff {chemin} {source}"
+        return [trad("!! {nom} adapté par le projet : conservé ; l'adaptateur maintenu {base} a changé depuis le "
+                     "moteur installé : proposer à l'humain, par une demande, d'y reporter ses corrections (ce qui "
+                     "a changé : `{voir}`)", nom=chemin, base=base, voir=voir)]
+    return [trad("{nom} adapté par le projet : conservé ; l'adaptateur maintenu {base} n'a pas changé",
+                 nom=chemin, base=base)]
 
 
 def politique_privee(texte: str, mode: str, relecture: str | None, demandes: bool) -> str:
@@ -126,18 +297,23 @@ def politique_privee(texte: str, mode: str, relecture: str | None, demandes: boo
     return texte[:debut] + bloc + texte[fin:]
 
 
-def _balayage_planifie(cible: Path, texte_adaptateur: str) -> tuple[bool, str]:
+def _balayage_planifie(cible: Path, texte_adaptateur: str, autres: list[str] = ()) -> tuple[bool, str]:
     """(poser, ce qu'en dit le journal) : le workflow de mutation se pose
-    quand l'adaptateur déclare un balayage, sauf si un workflow du projet
+    quand un adaptateur déclare un balayage, sauf si un workflow du projet
     le lance déjà ; celui du socle, déjà posé, se met à jour."""
-    cap = tomllib.loads(texte_adaptateur).get("capabilities", {}).get("mutation", {})
-    if "command" not in cap:
+    caps = [c for x in (texte_adaptateur, *autres)
+            if "command" in (c := tomllib.loads(x).get("capabilities", {}).get("mutation", {}))]
+    if not caps:
         return False, ""
     flux = sorted(str(p.relative_to(cible)).replace(os.sep, "/") for p in (cible / ".github/workflows").glob("*")
                   if p.is_file()) if (cible / ".github/workflows").is_dir() else []
     if mutation.WORKFLOW in flux:
         return True, ""
-    autre = mutation.workflow_de_balayage(cap, flux, lambda f: outils.lire_a(cible, None, f), sauf_le_sien=True)
+    # Un workflow du projet qui lance l'outil d'un seul langage ne balaie pas
+    # les autres : celui du socle se pose tant qu'un outil n'a pas le sien.
+    autres = [mutation.workflow_de_balayage(c, flux, lambda f: outils.lire_a(cible, None, f), sauf_le_sien=True)
+              for c in caps]
+    autre = autres[0] if all(autres) else None
     if autre:
         return False, (trad("balayage de mutation : `{autre}` le lance déjà, le socle n'en pose pas un second "
                             "; la CI vérifie qu'il tourne encore", autre=autre))
@@ -179,20 +355,16 @@ def lire_plafonds(fichier: Path) -> dict[str, dict]:
 
 
 def garde_fous_initiaux(cible: Path, texte_adaptateur: str, ch: config.Chemins = config.FORMAT_ACTUEL,
-                        lg: str = "fr", plafonds: dict[str, dict] | None = None, source: str = "") -> str:
+                        lg: str = "fr", plafonds: dict[str, dict] | None = None, source: str = "",
+                        autres: list[str] = ()) -> str:
     """Les garde-fous du gabarit, avec chaque module qui porte déjà du code
     posé « à mesurer » au cliquet de mutation : une installation sur un
     projet existant finit verte, et le premier balayage pose les plafonds
     mesurés. Un module dont `plafonds` donne la mesure, faite ailleurs, la
     reprend au lieu d'attendre ce balayage (B-0009)."""
     texte = gabarit("guardrails.toml", lg)
-    cap = tomllib.loads(texte_adaptateur).get("capabilities", {}).get("mutation", {})
-    if "command" not in cap:
-        return texte
-    porte = re.compile(cap.get("has_code", r"."))
-    fichiers = [f for f in outils.fichiers_courants(cible) if not f.startswith(config.DOSSIER + "/")]
-    modules = [m for m in outils.filtrer(fichiers, cap.get("modules", []), cap.get("modules_exclude", []))
-               if porte.search(outils.lire_a(cible, None, m) or "")]
+    # Chaque adaptateur pose les modules de son langage (ADR-0051, point 5).
+    modules = modules_a_mesurer(cible, [texte_adaptateur, *autres])
     if not modules:
         return texte
     plafonds = plafonds or {}
@@ -257,6 +429,63 @@ def diff_politique(cible: Path) -> list[str]:
     projet, gab = p.read_text(encoding="utf-8").splitlines(), gab.splitlines()
     return list(difflib.unified_diff(projet, gab, trad("politique du projet"), trad("gabarit de cette version"),
                                      lineterm=""))
+
+
+_ENTETE = re.compile(r"^#?\s*\[\[?([\w.]+)\]\]?\s*$")
+_CLE = re.compile(r"^(#\s*)?([A-Za-z_][\w-]*)\s*=\s*\S")
+
+
+def _reglages(texte: str) -> list[tuple[str, str, str]]:
+    """Les réglages d'un fichier de garde-fous, écrits ou en commentaire :
+    (section, clé, explication), l'explication étant le commentaire qui les
+    précède. Les clés entre guillemets (motifs de budget, modules d'un
+    plafond) sont des données du projet, pas des réglages."""
+    reglages, section, avant_section, courant = [], "", "", []
+    for ligne in texte.splitlines():
+        brute = ligne.strip()
+        entete = _ENTETE.match(brute)
+        cle = _CLE.match(brute)
+        if entete:
+            section, avant_section, courant = entete[1], " ".join(courant), []
+        elif cle:
+            reglages.append((section, cle[2], " ".join(courant) or avant_section))
+            courant = []
+        elif brute.startswith("#"):
+            courant.append(brute.lstrip("#").strip())
+        else:
+            courant = []
+    return reglages
+
+
+def reglages_nouveaux(projet: str, modele: str) -> list[tuple[str, str]]:
+    """Les réglages du gabarit des garde-fous que le fichier du projet
+    n'écrit pas, même en commentaire : (`[section] clé`, ce qu'il fait). Une
+    mise à jour garde les garde-fous du projet ; sans ce relevé, l'agent ne
+    saurait pas qu'un réglage nouveau existe."""
+    connus = {(s, c) for s, c, _ in _reglages(projet)}
+    try:
+        donnees = tomllib.loads(projet)
+    except tomllib.TOMLDecodeError:
+        donnees = {}
+
+    def parcourir(table: dict, chemin: str) -> None:
+        for cle, valeur in table.items():
+            if isinstance(valeur, dict):
+                parcourir(valeur, f"{chemin}.{cle}" if chemin else cle)
+            elif isinstance(valeur, list) and valeur and all(isinstance(v, dict) for v in valeur):
+                for element in valeur:
+                    parcourir(element, f"{chemin}.{cle}" if chemin else cle)
+            else:
+                connus.add((chemin, cle))
+
+    parcourir(donnees, "")
+    nouveaux, vus = [], set()
+    for section, cle, explication in _reglages(modele):
+        if (section, cle) in connus or (section, cle) in vus:
+            continue
+        vus.add((section, cle))
+        nouveaux.append((f"[{section}] {cle}" if section else cle, explication))
+    return nouveaux
 
 
 def _refus_cible(cible: Path) -> str | None:
@@ -333,9 +562,13 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
                          relecture: str | None, demandes_privees: bool,
                          langue_memoire: str | None, ch: config.Chemins,
                          plafonds: dict[str, dict] | None = None, source: str = "",
-                         humain: str = "") -> tuple[str, list[str]]:
-    """La politique, l'adaptateur et les garde-fous, posés s'ils manquent ;
-    rend la langue de la mémoire."""
+                         humain: str = "", autres: list[tuple[str, str]] = (),
+                         connus: AdaptateursConnus | None = None) -> tuple[str, list[str]]:
+    """La politique, les adaptateurs et les garde-fous, posés s'ils manquent ;
+    rend la langue de la mémoire. `autres` : (nom, texte) des adaptateurs des
+    autres langages, posés dans `.socle/adapters/` (ADR-0051). `connus` : à la
+    mise à jour, ce que le projet a porté des adaptateurs maintenus ; une copie
+    qu'il n'a pas adaptée s'en rafraîchit (ADR-0052)."""
     journal = []
     neuf = not (cible / ch.politique).is_file()
     politique = gabarit("policy.toml", langue_memoire if langue_memoire and neuf else "fr")
@@ -373,14 +606,31 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
     for nom, contenu in (
         (ch.politique, politique),
         (ch.adaptateur, texte_adaptateur),
-        (ch.garde_fous, garde_fous_initiaux(cible, texte_adaptateur, ch, lg, plafonds, source)),
+        (ch.garde_fous, garde_fous_initiaux(cible, texte_adaptateur, ch, lg, plafonds, source,
+                                            [x for _, x in autres])),
     ):
         p = cible / nom
-        if p.is_file():
+        if p.is_file() and nom == ch.adaptateur and connus is not None:
+            journal += rafraichir_copie(cible, nom, adaptateur_de_base(p.read_text(encoding="utf-8"),
+                                                                       connus.versions), connus)
+        elif p.is_file():
             journal.append(trad("{nom} existe : conservé (comparer au gabarit à la main si besoin)", nom=nom))
             if nom == ch.garde_fous and plafonds:
                 journal.append(trad("!! plafonds de {source} non repris : les garde-fous existent déjà",
                                     source=source))
+            # Le pilote les avait déclarés avant que son moteur nouveau soit commité :
+            # l'ancien, qui jugeait la CI, les a pris pour un assouplissement.
+            if nom == ch.garde_fous:
+                nouveaux = reglages_nouveaux(p.read_text(encoding="utf-8"), gabarit("guardrails.toml", lg))
+                if nouveaux:
+                    journal.append(trad(
+                        "!! réglages du gabarit absents de {nom} ({n}) : à déclarer s'ils servent au projet, une "
+                        "fois ce moteur commité (la CI juge avec le moteur commité, et un réglage qu'il ne connaît "
+                        "pas compte pour un assouplissement) ; ce qui durcit est libre, un assouplissement attend "
+                        "une demande validée :\n      {liste}",
+                        nom=nom, n=len(nouveaux),
+                        liste="\n      ".join(f"`{cle}` — {quoi}" if quoi else f"`{cle}`"
+                                              for cle, quoi in nouveaux)))
         else:
             outils.ecrire(p, contenu)
             journal.append(trad("{nom} posé", nom=nom))
@@ -392,7 +642,73 @@ def _poser_configuration(cible: Path, texte_adaptateur: str, ancien: dict, prive
                 if ecartes:
                     journal.append(trad("!! plafonds de {source} écartés, faute d'un module de ce nom qui porte du "
                                         "code : {liste}", source=source, liste=", ".join(ecartes)))
+    poses, sortie = _poser_autres_adaptateurs(cible, autres, ch, connus)
+    journal += sortie
+    gf = cible / ch.garde_fous
+    if poses and gf.is_file():
+        # Une mise à jour qui ajoute un langage : ses modules entrent « à
+        # mesurer » au cliquet, comme ceux d'une installation neuve (revue du
+        # lot de B-0095, constat 2). Ajouter un plafond durcit.
+        texte = gf.read_text(encoding="utf-8")
+        modules = [m for m in modules_a_mesurer(cible, poses)
+                   if m not in (tomllib.loads(texte).get("mutation", {}).get("caps", {}) or {})]
+        if modules:
+            outils.ecrire(gf, ajouter_a_mesurer(texte, modules))
+            journal.append(trad("plafonds de mutation : {n} module(s) des adaptateurs ajoutés posé(s) à mesurer",
+                                n=len(modules)))
     return lg, journal
+
+
+def modules_a_mesurer(cible: Path, textes: list[str]) -> list[str]:
+    """Les modules qui portent du code, pour chaque adaptateur qui déclare un
+    balayage de mutation."""
+    fichiers = [f for f in outils.fichiers_courants(cible) if not f.startswith(config.DOSSIER + "/")]
+    modules = []
+    for x in textes:
+        cap = tomllib.loads(x).get("capabilities", {}).get("mutation", {})
+        if "command" not in cap:
+            continue
+        porte = re.compile(cap.get("has_code", r"."))
+        modules += [m for m in outils.filtrer(fichiers, cap.get("modules", []), cap.get("modules_exclude", []))
+                    if porte.search(outils.lire_a(cible, None, m) or "") and m not in modules]
+    return sorted(modules)
+
+
+def ajouter_a_mesurer(texte: str, modules: list[str]) -> str:
+    """Les garde-fous, avec ces modules « à mesurer » sous `[mutation.caps]`,
+    la table ajoutée si elle manque."""
+    lignes = "".join(f"{json.dumps(m, ensure_ascii=False)} = {{ pending = true }}\n" for m in modules)
+    m = re.search(r"(?m)^\[mutation\.caps\]\s*\n", texte)
+    if m:
+        return texte[:m.end()] + lignes + texte[m.end():]
+    return texte.rstrip("\n") + "\n\n[mutation.caps]\n" + lignes
+
+
+def _poser_autres_adaptateurs(cible: Path, autres: list[tuple[str, str]], ch: config.Chemins,
+                              connus: AdaptateursConnus | None = None) -> tuple[list[str], list[str]]:
+    """Les adaptateurs des autres langages, `.socle/adapters/<nom>.toml` :
+    posés s'ils manquent. À la mise à jour, une copie d'un adaptateur maintenu
+    que le projet n'a pas adaptée s'en rafraîchit, et l'humain l'approuve comme
+    tout fichier protégé ; une copie adaptée, ou un adaptateur propre au
+    projet, se garde (ADR-0052)."""
+    journal, poses = [], []
+    a_poser = dict(autres)
+    for chemin in config.fichiers_adaptateurs(cible, ch.adaptateurs):
+        nom = Path(chemin).stem
+        if nom not in a_poser and (ADAPTATEURS / f"{nom}.toml").is_file():
+            a_poser[nom] = (ADAPTATEURS / f"{nom}.toml").read_text(encoding="utf-8")
+    for nom, texte in a_poser.items():
+        p = cible / ch.adaptateurs / f"{nom}.toml"
+        if not p.is_file():
+            outils.ecrire(p, texte)
+            poses.append(texte)
+            journal.append(trad("{nom} posé", nom=f"{ch.adaptateurs}/{nom}.toml"))
+        elif connus is not None:
+            journal += rafraichir_copie(cible, f"{ch.adaptateurs}/{nom}.toml", nom, connus)
+        else:
+            journal.append(trad("{nom} existe : conservé (comparer au gabarit à la main si besoin)",
+                                nom=f"{ch.adaptateurs}/{nom}.toml"))
+    return poses, journal
 
 
 def _poser_memoire(cible: Path, lg: str, nom_adaptateur: str, adoption: bool, ch: config.Chemins) -> list[str]:
@@ -441,8 +757,34 @@ def poser_skills(cible: Path, lg: str = "fr") -> list[str]:
     return [trad("skills du socle posés dans {dossier} : {noms}", dossier=SKILLS, noms=", ".join(noms))]
 
 
+def ignorer_aux_envois(projet: config.Projet) -> str:
+    """Les lignes du workflow de CI qui écartent les branches jetables des
+    envois ; une pull request qui en part la lance toujours (D-0087). Un
+    préfixe n'a aucun caractère de motif (`Projet.branches_jetables`) : `**`
+    le prolonge comme `startswith`. Les étiquettes se nomment, faute de quoi
+    GitHub ne lancerait plus la CI pour elles."""
+    motifs = [p + "**" for p in projet.branches_jetables()]
+    if not motifs:
+        return ""
+    return f"    branches-ignore: [{', '.join(json.dumps(m) for m in motifs)}]\n    tags: [\"**\"]\n"
+
+
+def etapes_de_ci(textes: list[str]) -> str:
+    """Les étapes de CI des adaptateurs, l'une après l'autre ; une étape que
+    deux adaptateurs déclarent à l'identique ne se répète pas (ADR-0051,
+    point 4)."""
+    res = []
+    for x in textes:
+        setup = tomllib.loads(x).get("ci_setup", "")
+        for bloc in re.split(r"(?m)^(?=      - )", setup):
+            if bloc.strip() and bloc not in res:
+                res.append(bloc if bloc.endswith("\n") else bloc + "\n")
+    return "".join(res)
+
+
 def _poser_etages(cible: Path, texte_adaptateur: str, dossier_moteur: str, proprietaire: str,
-                  balayage: bool, motif: str, ch: config.Chemins, lg: str = "fr") -> list[str]:
+                  balayage: bool, motif: str, ch: config.Chemins, lg: str = "fr",
+                  autres: list[tuple[str, str]] = ()) -> list[str]:
     """Les étages d'application : hooks de l'agent, hooks git, CI, balayage
     de mutation, CODEOWNERS, .gitignore. Les workflows sont dans la langue de
     la mémoire."""
@@ -456,9 +798,10 @@ def _poser_etages(cible: Path, texte_adaptateur: str, dossier_moteur: str, propr
         journal.append(trad("hooks git branchés (core.hooksPath)"))
     else:
         journal.append(trad("!! core.hooksPath pointe ailleurs : hooks git NON branchés"))
-    setup = noms_d_etapes_traduits(tomllib.loads(texte_adaptateur).get("ci_setup", ""))
+    setup = noms_d_etapes_traduits(etapes_de_ci([texte_adaptateur, *(x for _, x in autres)]))
     etapes = setup.strip("\n") + "\n" if setup.strip() else ""
     workflow = gabarit("socle.yml", lg).replace("@@ETAPES_ADAPTATEUR@@\n", etapes)
+    workflow = workflow.replace("@@BRANCHES_JETABLES@@", ignorer_aux_envois(config.Projet.charger(cible)))
     # Le nom du travail est celui qu'une protection de branche exige : une
     # mise à jour garde celui qui est en place, quelle que soit la langue.
     existant = cible / ".github/workflows/socle.yml"
@@ -470,10 +813,11 @@ def _poser_etages(cible: Path, texte_adaptateur: str, dossier_moteur: str, propr
                             "peut-être", nom=avant))
     outils.ecrire(cible / ".github/workflows/socle.yml", workflow)
     if balayage:
-        installation = tomllib.loads(texte_adaptateur).get("capabilities", {}).get("mutation", {}).get("install", "")
+        installations = [i for x in (texte_adaptateur, *(y for _, y in autres))
+                         if (i := tomllib.loads(x).get("capabilities", {}).get("mutation", {}).get("install", ""))]
         # En bloc littéral : la commande peut porter ce que YAML lirait autrement.
-        etape = (f"      - name: {trad('Outil de mutation')}\n        run: |\n          {installation}\n"
-                 if installation else "")
+        etape = "".join(f"      - name: {trad('Outil de mutation')}\n        run: |\n          {i}\n"
+                        for i in dict.fromkeys(installations))
         outils.ecrire(cible / mutation.WORKFLOW, gabarit("mutation.yml", lg).replace("@@ETAPES_ADAPTATEUR@@\n", etapes)
                 .replace("@@INSTALLATION@@\n", etape))
     if motif:
@@ -481,6 +825,7 @@ def _poser_etages(cible: Path, texte_adaptateur: str, dossier_moteur: str, propr
     journal += _codeowners(cible, proprietaire)
     journal += _gitignore(cible)
     journal += _non_ignores(cible, [config.LANCEUR, ch.lock, ch.politique, ch.adaptateur, ch.garde_fous,
+                                    *config.fichiers_adaptateurs(cible, ch.adaptateurs),
                                     f"{config.GIT_HOOKS}/pre-commit", ".github/workflows/socle.yml", mutation.WORKFLOW,
                                     ".claude/settings.json", f"{SKILLS}/socle-request/SKILL.md", config.INSTRUCTIONS,
                                     "CLAUDE.md", ch.canonique,
@@ -488,7 +833,7 @@ def _poser_etages(cible: Path, texte_adaptateur: str, dossier_moteur: str, propr
     return journal
 
 
-def installer(cible: Path, adaptateur: str, proprietaire: str = "", adoption: bool = False,
+def installer(cible: Path, adaptateur: str | list[str], proprietaire: str = "", adoption: bool = False,
               mode: str = config.MODE_PROJET, source: Path | None = None, prive: str | None = None,
               relecture: str | None = None, demandes_privees: bool = False, filtre: str = "git-crypt",
               langue_memoire: str | None = None, plafonds: Path | None = None, humain: str = "") -> int:
@@ -509,7 +854,8 @@ def installer(cible: Path, adaptateur: str, proprietaire: str = "", adoption: bo
                           humain)
 
 
-def _installer(cible: Path, adaptateur: str, proprietaire: str, adoption: bool, mode: str, source: Path | None,
+def _installer(cible: Path, adaptateur: str | list[str], proprietaire: str, adoption: bool, mode: str,
+               source: Path | None,
                prive: str | None, relecture: str | None, demandes_privees: bool, filtre: str,
                langue_memoire: str | None, plafonds: dict[str, dict] | None = None, source_plafonds: str = "",
                humain: str = "") -> int:
@@ -520,25 +866,63 @@ def _installer(cible: Path, adaptateur: str, proprietaire: str, adoption: bool, 
         print(trad("refus : {refus}", refus=refus), file=sys.stderr)
         return 2
     source = source or Path(__file__).resolve().parent.parent
-    if adaptateur == "auto":
-        detecte = detecter_adaptateur(cible)
-        if detecte is None:
+    # Plusieurs `--adapter` : un par langage, le premier nommé prend
+    # `.socle/adapter.toml` ; `auto` en pose un par langage reconnu
+    # (ADR-0051, point 6).
+    demandes_ = [adaptateur] if isinstance(adaptateur, str) else list(adaptateur) or ["auto"]
+    noms, detectes, nommes = [], False, set()
+    for n in demandes_:
+        if n != "auto":
+            noms += [n] if n not in noms else []
+            nommes.add(n)
+            continue
+        trouves = detecter_adaptateurs(cible)
+        if not trouves and not noms and n == demandes_[-1]:
             connus = "|".join(sorted(x.stem for x in ADAPTATEURS.glob("*.toml")))
             print(trad("refus : langage non détecté (aucun de Cargo.toml, pyproject.toml, go.mod, pom.xml, "
                        "Gemfile, composer.json, *.sln, *.csproj, package.json, ni fichier Python) : le demander "
                        "à l'humain, puis `--adapter <{connus}>` ou le chemin d'un .toml", connus=connus), file=sys.stderr)
             return 2
-        adaptateur = detecte
-    texte_adaptateur, nom_adaptateur = charger_adaptateur(adaptateur)
+        detectes = True
+        noms += [x for x in trouves if x not in noms]
+    charges = []
+    for n in noms:
+        texte, nom = charger_adaptateur(n)
+        try:
+            donnees = tomllib.loads(texte)
+        except tomllib.TOMLDecodeError as e:
+            print(trad("refus : adaptateur « {nom} » illisible : {erreur}", nom=nom, erreur=e), file=sys.stderr)
+            return 2
+        charges.append((nom, texte, str(donnees.get("language") or nom), n in nommes))
+    # Le principal : celui que le projet a déjà, sinon le premier nommé. Un
+    # autre adaptateur du même langage que lui ne s'ajoute pas.
+    principal = cible / ch.adaptateur
+    texte_principal = principal.read_text(encoding="utf-8") if principal.is_file() else ""
+    langage_principal = (str(config.lire_toml(texte_principal).get("language") or "") if principal.is_file()
+                         else charges[0][2])
+    texte_adaptateur, nom_adaptateur = charges[0][1], charges[0][0]
+    langages, autres, sans_langage = {langage_principal}, [], []
+    for nom, texte, langage, nomme in charges[1:] if not principal.is_file() else charges:
+        if langage in langages:
+            continue
+        if principal.is_file() and not langage_principal and not nomme:
+            # Un principal qui ne dit pas son langage : un adaptateur détecté
+            # pourrait le doubler (revue du lot de B-0095, constat 9).
+            sans_langage.append(nom)
+            continue
+        langages.add(langage)
+        autres.append((nom, texte))
+    if principal.is_file() and autres and charges[0][2] != langage_principal:
+        # Le premier nommé n'est pas le principal du projet : la CI part du
+        # principal, qui reste (constat 3).
+        texte_adaptateur, nom_adaptateur = texte_principal, langage_principal or Path(ch.adaptateur).stem
     ancien = config.Projet.charger(cible).lock if (cible / config.FORMAT_ACTUEL.lock).is_file() else {}
-    try:
-        tomllib.loads(texte_adaptateur)
-    except tomllib.TOMLDecodeError as e:
-        print(trad("refus : adaptateur « {nom} » illisible : {erreur}", nom=nom_adaptateur, erreur=e),
-              file=sys.stderr)
-        return 2
-    journal = [trad("adaptateur : {nom}", nom=nom_adaptateur)
-               + (trad(" (détecté)") if adaptateur != nom_adaptateur else "")]
+    journal = [trad("adaptateur : {nom}", nom=", ".join([nom_adaptateur, *(n for n, _ in autres)]))
+               + (trad(" (détecté)") if detectes else "")]
+    if sans_langage:
+        journal.append(trad("!! {adaptateur} ne déclare pas `language` : aucun autre adaptateur ne s'ajoute en "
+                            "automatique ({liste}) ; les nommer par `--adapter`, ou y déclarer son langage",
+                            adaptateur=ch.adaptateur, liste=", ".join(sans_langage)))
     if ancien:
         journal.append(trad("mise à jour : moteur {avant} → {version}", avant=ancien.get("version", "amont"),
                             version=VERSION))
@@ -551,24 +935,47 @@ def _installer(cible: Path, adaptateur: str, proprietaire: str, adoption: bool, 
             journal.append(trad("backlog : {n} sujet(s) clos rangé(s) dans `{dossier}/`", n=len(ranges),
                                 dossier=memoire.DOSSIER_CLOS))
 
+    # Ce que le projet a porté des adaptateurs maintenus se lit avant que le
+    # moteur installé ne soit remplacé (ADR-0052).
+    connus = versions_maintenues(cible, str(ancien.get("engine_dir") or ch.moteur)) if ancien else None
+    if connus is not None and connus.superficiel:
+        journal.append(trad("!! clone superficiel : l'historique du moteur y est incomplet, et une copie d'adaptateur "
+                            "que le projet n'a pas adaptée peut y être prise pour adaptée, et gardée ; "
+                            "`git fetch --unshallow`, puis relancer l'installeur"))
+
     # 1. Le moteur, remplacé en bloc, et son verrou.
     dossier_moteur, poses = _poser_moteur(cible, mode, source, ch)
     journal += poses
 
     # 2. Les fichiers du projet : posés s'ils manquent, jamais écrasés.
     lg, poses = _poser_configuration(cible, texte_adaptateur, ancien, prive, relecture, demandes_privees,
-                                     langue_memoire, ch, plafonds, source_plafonds, humain)
+                                     langue_memoire, ch, plafonds, source_plafonds, humain, autres, connus)
     journal += poses
 
     # 3. La mémoire initiale.
-    journal += _poser_memoire(cible, lg, nom_adaptateur, adoption, ch)
+    journal += _poser_memoire(cible, lg, ", ".join([nom_adaptateur, *(n for n, _ in autres)]), adoption, ch)
 
-    # 4. Les instructions : AGENTS.md fait foi, CLAUDE.md l'importe.
-    balayage, motif = _balayage_planifie(cible, texte_adaptateur)
+    # 4. Les instructions : AGENTS.md fait foi, CLAUDE.md l'importe. La CI et
+    # le balayage partent des copies telles qu'elles sont désormais : une
+    # copie adaptée, gardée, y garde ses adaptations. Nommer pour le langage
+    # du principal un autre adaptateur maintenu que le sien en fait la CI,
+    # comme avant ; détecté, il ne la fait pas (ADR-0052, point 5). Ceux
+    # qu'il vient de nommer d'abord.
+    if texte_principal and (texte_adaptateur == texte_principal or not charges[0][3] or (
+            connus is not None and adaptateur_de_base(texte_principal, connus.versions) == nom_adaptateur)):
+        texte_adaptateur = principal.read_text(encoding="utf-8")
+    en_place = {Path(c).stem: (cible / c).read_text(encoding="utf-8")
+                for c in config.fichiers_adaptateurs(cible, ch.adaptateurs)}
+    tous_autres = [(nom, en_place[nom]) for nom in dict.fromkeys([*(n for n, _ in autres), *en_place])
+                   if nom in en_place]
+    balayage, motif = _balayage_planifie(cible, texte_adaptateur, [x for _, x in tous_autres])
+    section_avant = sum(_taille_section((cible / nom).read_text(encoding="utf-8")) for nom in INSTRUCTIONS
+                        if (cible / nom).is_file())
     journal += _instructions(cible, dossier_moteur, lg, balayage, ch)
 
     # 5. Les étages d'application.
-    journal += _poser_etages(cible, texte_adaptateur, dossier_moteur, proprietaire, balayage, motif, ch, lg)
+    journal += _poser_etages(cible, texte_adaptateur, dossier_moteur, proprietaire, balayage, motif, ch, lg,
+                             tous_autres)
     if prive:
         journal += _prive(cible, prive, filtre)
 
@@ -581,6 +988,7 @@ def _installer(cible: Path, adaptateur: str, proprietaire: str, adoption: bool, 
     # 7. Adoption : budgets au niveau actuel, contrôles en échec en avertissement.
     if adoption:
         journal += _adopter(cible)
+    journal += _alerte_budget(cible, section_avant)
 
     print(trad("socle {version} installé dans {cible}", version=VERSION, cible=cible))
     for l in journal:
@@ -654,6 +1062,45 @@ def _instructions(cible: Path, dossier_moteur: str, lg: str = "fr", balayage: bo
         res.append(trad("le contenu de CLAUDE.md, propre au projet, est repris dans AGENTS.md, qui fait foi ; "
                         "CLAUDE.md n'importe plus qu'AGENTS.md"))
     claude.write_text("@AGENTS.md\n", encoding="utf-8")
+    return res
+
+
+# Les fichiers d'instructions qui peuvent porter la section du socle :
+# AGENTS.md, ou CLAUDE.md tant qu'une adoption le garde comme source.
+INSTRUCTIONS = (config.INSTRUCTIONS, "CLAUDE.md")
+
+
+def _taille_section(texte: str) -> int:
+    """La taille, en octets, de la section du socle d'un fichier
+    d'instructions, ses marqueurs compris ; 0 sans elle."""
+    if DEBUT_SOCLE not in texte or FIN_SOCLE not in texte:
+        return 0
+    debut = texte.index(DEBUT_SOCLE)
+    return len(texte[debut:texte.index(FIN_SOCLE, debut) + len(FIN_SOCLE)].encode("utf-8"))
+
+
+def _alerte_budget(cible: Path, section_avant: int) -> list[str]:
+    """B-0129 : le fichier d'instructions que la section du socle, posée ou
+    régénérée, fait passer au-delà de son budget : sans ce que la section a
+    gagné, il tenait. Le cliquet ne laisse un budget que baisser :
+    l'installeur dit ce que l'humain peut faire, au lieu que l'audit le dise
+    seulement rouge. Le contenu repris d'un CLAUDE.md n'est pas la section."""
+    budgets = config.Projet.charger(cible).gf("budgets", defaut={}) or {}
+    res = []
+    for nom in INSTRUCTIONS:
+        f = cible / nom
+        if not f.is_file():
+            continue
+        texte = f.read_text(encoding="utf-8")
+        octets, ecart = len(texte.encode("utf-8")), _taille_section(texte) - section_avant
+        # Le plus bas des budgets qui le couvrent : le contrôle les juge tous.
+        budget = min((int(b["max_bytes"]) for motif, b in budgets.items()
+                      if "max_bytes" in b and outils.correspond(nom, [motif])), default=None)
+        if budget is not None and ecart > 0 and octets > budget >= octets - ecart:
+            res.append(trad("!! {fichier} dépasse son budget : {octets} octets pour {budget}, la section du socle, "
+                            "posée ou régénérée, ayant grossi de {ecart} ; resserrer la partie propre au projet, hors "
+                            "de cette section, ou relever le budget par une demande validée, puisque le relever "
+                            "assouplit un garde-fou", fichier=nom, octets=octets, budget=budget, ecart=ecart))
     return res
 
 
@@ -870,8 +1317,10 @@ def et_maintenant(cible: Path, mise_a_jour: bool, echecs: list[str]) -> list[str
         etapes.append(trad("approuver les fichiers protégés que la mise à jour a changés : en session cloud, "
                            "l'humain n'a pas de terminal pour `socle approve` ; poser une demande qui cite chaque "
                            "fichier protégé changé et son empreinte (`python3 .socle/socle check` les donne), que "
-                           "l'humain valide dans la conversation ; poussée, elle laisse finir le tour, les fichiers "
-                           "changés restant dans l'arbre jusqu'à sa réponse, puis se commitant avec elle. Une session qui a dû ajouter le dépôt du socle "
+                           "l'humain valide dans la conversation. Poussée, elle laisse commiter et pousser ces "
+                           "fichiers si la branche par défaut exige la CI du socle, qui les refuse jusqu'à la réponse "
+                           "et où l'humain les lit dans la pull request (D-0071) ; sinon, ils restent dans l'arbre "
+                           "jusqu'à sa réponse, puis se commitent avec elle. Une session qui a dû ajouter le dépôt du socle "
                            "ne se reprend pas : y commiter, pousser la branche et ouvrir la pull request, d'une "
                            "traite et sans rien attendre, et poser la demande dans une session neuve sur le seul "
                            "dépôt du projet, sur cette branche"))
