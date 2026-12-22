@@ -20,3 +20,4 @@ dependencyResolutionManagement {
 include(":app:domaine")
 include(":app:ecrans")
 include(":app:android")
+include(":app:essai")
