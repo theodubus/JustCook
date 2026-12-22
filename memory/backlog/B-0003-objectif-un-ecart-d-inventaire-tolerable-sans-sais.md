@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0003 — Objectif : un écart d'inventaire tolérable sans saisie systématique
 
-> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@b891fe12 · après : B-0039 · réserve : se juge après un mois d'usage réel, hors des jalons
+> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@b891fe12 · après : B-0039 · réserve : se juge après un mois d'usage réel, hors des jalons · trié : L-0002
 
 Objectif F-0004, tiré du cadrage (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#vision-objectifs-et-principes). Le
 cadrage en fait le risque principal (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#risques-et-parades).
