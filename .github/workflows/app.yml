@@ -1,0 +1,24 @@
+# L'APK de l'app et l'analyse d'Android. Les tests de l'app, eux, tournent
+# dans la CI du socle (`socle verify`), par la tâche `test` de Gradle.
+name: App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: App — APK et analyse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew :app:android:assembleDebug :app:android:lintDebug

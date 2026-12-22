@@ -12,6 +12,11 @@
 # multiplateforme ou Android, dont les tâches de Gradle ont d'autres noms
 # (`testDebugUnitTest`), et dont la mutation passe par un autre greffon,
 # remplace les commandes dans sa copie (`.socle/adapter.toml`).
+#
+# Copie adaptée à JustCook (D-0043) : la mutation vise le domaine, un module
+# multiplateforme, et le rejeu d'un correctif nomme les tâches de test de
+# chaque module. `test` et `testClasses` sont définies à la racine du projet
+# (`build.gradle.kts`) et couvrent tous les modules.
 
 language = "kotlin"
 name = "Kotlin (Gradle, kotlin.test ou JUnit 5, PIT)"
@@ -52,7 +57,8 @@ fast = true
 # est réécrit à chaque balayage.
 tool = "pit"
 command = "./gradlew -q pitest"
-modules = ["src/main/kotlin/**/*.kt", "**/src/main/kotlin/**/*.kt"]
+# Le domaine seul : PIT ne juge ni les écrans de Compose ni l'activité Android.
+modules = ["app/domaine/src/commonMain/kotlin/**/*.kt"]
 # Une fonction qui a un corps : une interface ou un `expect` n'a rien à muter.
 has_code = '\bfun\b[^\n]*\)[^\n(]*[{=]'
 parser = "pit"
@@ -64,7 +70,11 @@ replacement = "capacité `mutation`"
 [capabilities.regression]
 # Un test rejoué sur le commit parent : sa classe, par `--tests`, une fois
 # par fichier.
-command = "./gradlew -q test {test_args}"
+# La tâche `test` de la racine n'accepte pas `--tests` : chaque module nomme la
+# sienne, et celui qui n'a pas la classe n'échoue pas.
+command = "./gradlew -q :app:domaine:jvmTest {test_args} :app:ecrans:testAndroidHostTest {test_args} :app:android:testDebugUnitTest {test_args}"
+# Le chemin du kit Android, propre à la machine, que git ne suit pas.
+shared = ["local.properties"]
 test_arg = "--tests '*{stem}'"
 test_paths = ["src/test/kotlin/**/*Test.kt", "src/test/kotlin/**/*Tests.kt", "**/src/test/kotlin/**/*Test.kt",
               "**/src/test/kotlin/**/*Tests.kt", "**/src/*Test/kotlin/**/*Test.kt", "**/src/test/java/**/*Test.kt"]

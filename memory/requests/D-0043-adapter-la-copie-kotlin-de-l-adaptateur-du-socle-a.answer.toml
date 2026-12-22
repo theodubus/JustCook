@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0043-adapter-la-copie-kotlin-de-l-adaptateur-du-socle-a.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "Valider D-0043 et D-0044\nMais l'ajout du serveur en option est clairement non prioritaire, on se garde juste en tête qu'on le fera mais c'est pas ce qui est urgent"
+empreinte = "sha256:ba67f7c41de96a85c7d59816d8bf703e2eb85c98f95d77abd78b9f075921e47b"

@@ -44,9 +44,10 @@ hors des phases actives, mais le modèle de données porte dès la phase 0 les
 ### Phase 0 · Fondations
 
 Aucune fonction visible. Elle livre : les choix techniques tranchés et écrits
-(framework mobile, hébergement, synchronisation, langage du serveur,
-licence), le modèle de données, les règles du domaine avec leurs cas
-d'essai, le banc d'essai de l'IA, le squelette de l'app et sa CI.
+(framework mobile, hébergement), le modèle de données, les règles du
+domaine avec leurs cas d'essai, le banc d'essai de l'IA, le squelette de
+l'app et sa CI. La synchronisation et le langage du serveur se tranchent en
+phase 4, avec lui (D-0045), et la licence avant la publication (D-0016).
 
 **Porte 0** : les choix techniques sont tranchés et écrits.
 

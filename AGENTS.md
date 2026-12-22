@@ -1,37 +1,30 @@
 # JustCook
 
 Un assistant de cuisine open source, Android d'abord : il connaît le stock,
-propose en quelques secondes un repas faisable selon l'envie et le temps,
-et organise les courses pour que rien ne se perde. L'inventaire tolère
-l'imprécision plutôt qu'il n'exige une saisie exacte ; l'IA, locale par
+propose en quelques secondes un repas faisable et organise les courses pour
+que rien ne se perde. L'inventaire tolère l'imprécision ; l'IA, locale par
 défaut, ne fait que percevoir et créer.
 
 Où est quoi :
 
-- `docs/specification.md` : ce que fait l'app, phase par phase, et ses
-  mesures ; `docs/architecture.md` : ses briques et ses choix ;
-  `docs/specs/` : une spécification par fonction, approuvée avant son code.
-- `memory/archives/` : le cadrage d'origine et ses schémas.
-- `src/` : les outils Python du dépôt (ADR-0013), sans dépendance hors de
-  la bibliothèque standard ; `src/cas_essai` vérifie la forme des cas
-  d'essai du domaine (`docs/specs/cas-d-essai.md`), `src/banc_ia` est le
-  banc d'essai de l'IA (`docs/specs/banc-d-essai.md`). Tests sous
-  `tests/`, réglages dans `pyproject.toml`.
-- `ia/taches/` : les schémas JSON des tâches d'IA ; `banc/corpus/` : le
-  corpus annoté du banc.
+- `docs/specification.md` : ce que fait l'app ; `docs/architecture.md` : ses
+  briques, ses choix, le dépôt ; `docs/specs/` : une spécification par
+  fonction, approuvée avant son code.
+- `app/` : l'app, en Kotlin (ADR-0018) : `domaine`, les règles, en code pur ;
+  `ecrans`, l'interface et son catalogue de textes ; `android`, l'APK.
+- `src/` et `tests/` : les outils Python (ADR-0013), `cas_essai` (forme des
+  cas d'essai) et `banc_ia` (banc de l'IA) ; `ia/taches/` : les schémas de
+  l'IA ; `banc/corpus/` : son corpus.
+- `memory/archives/` : le cadrage d'origine.
 
 Commandes :
 
-- `python3 -m pytest -q --ignore=mutants` : tous les tests, dont la forme
-  des cas d'essai, des schémas et du corpus.
-- `PYTHONPATH=src python3 -m cas_essai docs/specs` : la forme des cas
-  seule.
-- `PYTHONPATH=src python3 -m banc_ia verifier` : la forme des schémas et
-  du corpus ; `... noter --fournisseur rejeu --sorties <dossier>` note un
-  fournisseur.
-
-L'app, en Kotlin avec Compose Multiplatform (ADR-0017), n'a pas encore de
-code ; ses commandes viendront ici avec son squelette (B-0021).
+- `app/preparer-machine.sh` : le kit Android, sur une machine neuve.
+- `./gradlew test` : les tests de l'app et la pureté du domaine ;
+  `./gradlew :app:android:assembleDebug` : l'APK, que construit aussi
+  `.github/workflows/app.yml`.
+- `python3 -m pytest -q --ignore=mutants` : les tests Python, dont la forme
+  des cas, des schémas et du corpus.
 
 <!-- socle:debut — section posée par l'installeur, régénérée à chaque mise à jour -->
 

@@ -1,0 +1,38 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.api.tasks.testing.logging.TestLogEvent
+
+// Les greffons se déclarent ici, à une seule version chacun, et s'appliquent
+// dans les modules.
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.bibliotheque.multiplateforme) apply false
+    alias(libs.plugins.kotlin.multiplateforme) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.compose) apply false
+}
+
+subprojects {
+    tasks.withType<Test>().configureEach {
+        // Même sous `-q`, un échec nomme son test et dit pourquoi.
+        testLogging.quiet {
+            events(TestLogEvent.FAILED)
+            exceptionFormat = TestExceptionFormat.FULL
+        }
+        // Un test se rejoue seul par `--tests` dans tous les modules à la fois :
+        // celui qui ne l'a pas n'échoue pas.
+        filter.isFailOnNoMatchingTests = false
+    }
+}
+
+// Un module multiplateforme n'a ni `testClasses` ni `test` : ces deux noms
+// d'usage, que lancent `socle verify` et la CI, couvrent ici tous les modules.
+tasks.register("testClasses") {
+    group = "verification"
+    description = "Compile tout le code de l'app et ses tests."
+    dependsOn(":app:domaine:jvmTestClasses", ":app:ecrans:assemble", ":app:android:assembleDebugUnitTest")
+}
+tasks.register("test") {
+    group = "verification"
+    description = "Lance les tests de tous les modules, et le contrôle de pureté du domaine."
+    dependsOn(":app:domaine:check", ":app:ecrans:testAndroidHostTest", ":app:android:testDebugUnitTest")
+}
