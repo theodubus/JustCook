@@ -160,8 +160,11 @@ Les fichiers protégés, chacun à son empreinte nouvelle :
 ## Où regarder
 
 - [Les changements de la branche](https://github.com/theodubus/JustCook/compare/main...claude/gifted-goodall-gquy1n) :
-  tous les fichiers, protégés ou non ; ceux du moteur sont la copie du
-  dépôt du socle.
+  tous les fichiers, protégés ou non, sauf quatre skills (mener un lot,
+  passer la main, poser une demande, reprendre après une limite) et la
+  clé. Au-dessus du plafond actuel, ils ne peuvent être poussés qu'avec ta
+  réponse ; [leur texte est dans le dépôt du
+  socle](https://github.com/theodubus/socle/tree/92820409d5638293f23b332cc40cfc4849ac267b/socle/templates/skills).
 - [Les notes de version du socle](https://github.com/theodubus/socle/blob/92820409d5638293f23b332cc40cfc4849ac267b/socle/CHANGES.md) :
   ce que chaque changement fait, la plus récente d'abord.
 - [Le skill qui enchaîne les sessions](https://github.com/theodubus/socle/blob/92820409d5638293f23b332cc40cfc4849ac267b/socle/templates/skills/socle-handoff/SKILL.md) :
