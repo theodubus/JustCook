@@ -16,5 +16,5 @@ neuve : le kit Android s'y installe d'abord (J-2026-11-08-C).
 ## Fait quand
 
 - [ ] l'app se construit par le wrapper de Gradle, versions figées, ici et en CI
-- [ ] un test lance l'écran d'accueil et y trouve un texte du catalogue français (ADR-0011)
-- [ ] AGENTS.md donne la structure de l'app et ses commandes
+- [x] un test lance l'écran d'accueil et y trouve un texte du catalogue français (ADR-0011)
+- [x] AGENTS.md donne la structure de l'app et ses commandes

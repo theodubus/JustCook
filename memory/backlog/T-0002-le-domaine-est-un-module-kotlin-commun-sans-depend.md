@@ -8,7 +8,7 @@ l'interface, ni le stockage, ni le réseau, ni l'IA (ADR-0002).
 
 ## Fait quand
 
-- [ ] le module se compile et se teste seul, sans Android ni Compose
+- [x] le module se compile et se teste seul, sans Android ni Compose
 - [ ] un contrôle, qui tourne en CI, échoue si une dépendance interdite y entre
 
 ## Modèle de menace

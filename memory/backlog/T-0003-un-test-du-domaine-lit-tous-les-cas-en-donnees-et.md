@@ -9,5 +9,5 @@ règles s'écrivent en phase 1 (B-0024, B-0025, B-0027, B-0028).
 
 ## Fait quand
 
-- [ ] le test lit les 111 cas, et échoue si un fichier ou un cas ne se lit pas
-- [ ] un cas dont la règle n'est pas encore écrite est compté et nommé comme tel, jamais donné pour juste
+- [x] le test lit les 111 cas, et échoue si un fichier ou un cas ne se lit pas
+- [x] un cas dont la règle n'est pas encore écrite est compté et nommé comme tel, jamais donné pour juste
