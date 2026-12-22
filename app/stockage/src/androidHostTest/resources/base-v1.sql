@@ -112,6 +112,8 @@ INSERT INTO appareil VALUES ('01a29f03-7a4c-7196-b14c-4aed30b94298', '01a29f03-7
 
 INSERT INTO aliment VALUES ('00000000-0000-7000-8000-000000000001', '2026-12-21T18:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL, 'creme-fraiche', '{"fr":"crème fraîche","en":"crème fraîche"}', '{"fr":["crème épaisse","CR FR EP"]}', 'cremerie', 'frais', 'volume', 1.01, 202.0, '[{"mesure":"cuillere-a-soupe","quantite":{"valeur":15.5,"unite":"ml"}}]', '{"valeur":200.0,"unite":"ml"}', '{"frigo":{"ferme_jours_min":20,"ferme_jours_max":30,"ouvert_jours":3},"congelateur":{"ferme_jours_min":60,"ferme_jours_max":90}}', '["vegetarien","sans-gluten"]', '["lait"]', 'referentiel')
 
+INSERT INTO produit VALUES ('00000000-0000-7000-8000-000000000004', '2026-12-21T18:00:00Z', '2026-12-21T18:00:00Z', NULL, '00000000-0000-7000-8000-000000000001', '3017620422003', 'Une marque', 'Crème 30 %', '{"valeur":200.0,"unite":"ml"}', 2, '3017620422003', '2026-12-22T07:30:00.123456789Z')
+
 INSERT INTO lot VALUES ('00000000-0000-7000-8000-000000000002', '2026-12-21T18:00:00Z', '2026-12-21T18:00:00Z', NULL, '00000000-0000-7000-8000-000000000001', NULL, 'frigo', 'precis', '2026-12-21', '2027-01-10', 'reelle', '2026-12-22', '2026-12-21T18:00:00Z', 'ticket')
 
 INSERT INTO lot VALUES ('00000000-0000-7000-8000-000000000003', '2026-12-21T18:00:00Z', '2026-12-21T18:00:00Z', NULL, '00000000-0000-7000-8000-000000000001', NULL, 'placard', 'niveau', NULL, NULL, NULL, NULL, '2026-12-21T18:00:00Z', 'voix')

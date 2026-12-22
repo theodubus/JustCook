@@ -5,7 +5,6 @@ import android.database.sqlite.SQLiteDatabaseCorruptException
 import org.junit.runner.RunWith
 import org.justcook.domaine.Allergene
 import org.justcook.domaine.Emplacement
-import org.justcook.domaine.FicheOpenFoodFacts
 import org.justcook.domaine.Foyer
 import org.justcook.domaine.Membre
 import org.justcook.domaine.MesuresDeLAliment
@@ -98,17 +97,6 @@ class StockageTest {
 
     @Test
     fun chaque_entite_se_relit_telle_qu_elle_s_est_ecrite() {
-        val pot = Produit(
-            id = uuid(4),
-            versions = Versions(lundi, lundi),
-            alimentId = creme.id,
-            codeBarres = "3017620422003",
-            marque = "Une marque",
-            libelle = "Crème 30 %",
-            conditionnement = Precise(200.0, ml),
-            unitesParPaquet = 2,
-            off = FicheOpenFoodFacts("3017620422003", mardi),
-        )
         val potNu = Produit(uuid(5), Versions(lundi, lundi), creme.id)
         val nu = creme.copy(
             id = uuid(6),
@@ -147,6 +135,7 @@ class StockageTest {
             assertEquals(setOf(creme, nu), aliments().toSet())
             assertEquals(setOf(pot, potNu), produits().toSet())
             assertEquals(setOf(lot, lotEnNiveau), lots().toSet())
+            assertEquals(pot, produit(pot.id))
             assertEquals(foyer, foyer(foyer.id))
             assertEquals(membre, membre(membre.id))
             assertEquals(listOf(cuisine), journal(lot.id))
@@ -170,6 +159,15 @@ class StockageTest {
             assertEquals(listOf(renomme), aliments())
             assertEquals(mouvementsDuLotPrecis.size, journal(lotPrecis.id).size)
         }
+    }
+
+    @Test
+    fun l_app_rouvre_sa_propre_base() {
+        val auteur = ouvrirStockage(contexte).remplir()
+        val rouvert = ouvrirStockage(contexte)
+
+        assertEquals(auteur, rouvert.auteur(mardi))
+        assertEquals(setOf(lotPrecis, lotEnNiveau), rouvert.lots().toSet())
     }
 
     @Test

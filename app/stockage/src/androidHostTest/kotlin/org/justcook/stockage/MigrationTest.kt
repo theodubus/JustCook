@@ -57,6 +57,8 @@ class MigrationTest {
         assertEquals(mouvementsDuLotPrecis.toSet(), journal(lotPrecis.id).map { it.mouvement }.toSet())
         assertEquals(setOf(lotPrecis, lotEnNiveau), lots().toSet())
         assertEquals(listOf(creme), aliments())
+        assertEquals(listOf(pot), produits())
+        assertEquals(1, membre(auteur(mardi).membreId)?.let { foyer(it.foyerId) }?.couvertsDefaut)
     }
 
     @Test

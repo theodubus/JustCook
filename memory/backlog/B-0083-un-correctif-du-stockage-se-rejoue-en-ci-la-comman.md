@@ -4,7 +4,7 @@
 > statut : ouvert · origine : J-2026-12-22-AB · lu : backlog@ae849a21
 
 La CI rejoue le test d'un correctif sur le commit d'avant, où il doit
-échouer. Sa commande, dans `.socle/adapter.toml`, nomme chaque module de
+échouer. Sa commande, dans `.socle/adapters/kotlin.toml`, nomme chaque module de
 test ; `app/stockage`, neuf (ADR-0023), n'y est pas. Le test d'un correctif du
 stockage n'y tournerait donc pas, et la CI le croirait passé : elle refuserait
 le correctif. Rien n'est bloqué tant qu'aucun correctif du stockage n'existe.

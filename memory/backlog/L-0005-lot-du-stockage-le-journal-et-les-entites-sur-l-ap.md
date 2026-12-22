@@ -5,3 +5,11 @@
 
 Le premier pas vers l'essai de Théo (JA-0006) : tout écran écrit et relit le
 stock enregistré. Un module neuf sous `app/`, entre le domaine et les écrans.
+
+## Revues
+
+### Passe 1 — 2026-12-22
+
+Commits : b0d4f72..765949a
+- Bloquant : le contrôle de pureté du domaine, élargi à kotlinx-datetime, laissait lire le fuseau du téléphone, sans modèle de menace écrit
+- Ouvre : rien

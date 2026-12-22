@@ -72,9 +72,14 @@ abstract class VerifierPurete : DefaultTask() {
     }
 
     companion object {
-        // La plateforme (fichiers, réseau, horloge de Java, Android) et
-        // l'horloge du système : l'heure se reçoit en paramètre.
-        private val INTERDIT = Regex("""\b(?:java|javax|jdk|sun|android|androidx)\.\w|\bClock\.System\b""")
+        // La plateforme (fichiers, réseau, horloge de Java, Android), et ce
+        // qui se lit du système sans elle : l'horloge, le fuseau, un
+        // identifiant tiré. L'heure, le fuseau et l'identifiant se reçoivent
+        // en paramètre.
+        private val INTERDIT = Regex(
+            """\b(?:java|javax|jdk|sun|android|androidx)\.\w|\bClock\.System\b""" +
+                """|\bcurrentSystemDefault\b|\bgenerateV\d|\bUuid\.random\b""",
+        )
     }
 }
 

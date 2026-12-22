@@ -12,6 +12,7 @@ import org.justcook.domaine.Conservation
 import org.justcook.domaine.Dimension
 import org.justcook.domaine.Dlc
 import org.justcook.domaine.Emplacement
+import org.justcook.domaine.FicheOpenFoodFacts
 import org.justcook.domaine.FormeDuLot
 import org.justcook.domaine.Lot
 import org.justcook.domaine.MesuresDeLAliment
@@ -20,6 +21,7 @@ import org.justcook.domaine.MouvementDuJournal
 import org.justcook.domaine.NatureDlc
 import org.justcook.domaine.Niveau
 import org.justcook.domaine.Origine
+import org.justcook.domaine.Produit
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Regime
@@ -104,6 +106,19 @@ val lotEnNiveau = Lot(
     confirmePar = Source.VOIX,
 )
 
+/** Un produit que ces lots ne nomment pas : ils se comptent par leur aliment. */
+val pot = Produit(
+    id = uuid(4),
+    versions = Versions(lundi, lundi),
+    alimentId = creme.id,
+    codeBarres = "3017620422003",
+    marque = "Une marque",
+    libelle = "Crème 30 %",
+    conditionnement = Precise(200.0, ml),
+    unitesParPaquet = 2,
+    off = FicheOpenFoodFacts("3017620422003", mardi),
+)
+
 /** Il en reste 170 ml mardi soir : 400 constatés, moins 80 et 150 ; l'autre perte est annulée. */
 val mouvementsDuLotPrecis = listOf(
     Mouvement.Ajout(uuid(10).toString(), lundi, Precise(600.0, ml)),
@@ -134,9 +149,10 @@ fun Mouvement.duLot(lot: Lot, auteur: Auteur) = MouvementDuJournal(
     enregistreLe = mardi,
 )
 
-/** Écrit la crème, ses deux lots et leurs journaux ; rend l'auteur des saisies. */
+/** Écrit la crème, son produit, ses deux lots et leurs journaux ; rend l'auteur des saisies. */
 fun Stockage.remplir(): Auteur {
     enregistrer(creme)
+    enregistrer(pot)
     val auteur = auteur(lundi)
     for ((lot, mouvements) in listOf(lotPrecis to mouvementsDuLotPrecis, lotEnNiveau to mouvementsDuLotEnNiveau)) {
         enregistrer(lot)

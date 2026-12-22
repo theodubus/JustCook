@@ -63,7 +63,7 @@ private inline fun <reified E : Enum<E>> enCles(crossinline cle: (E) -> String) 
 private data class QuantiteEnBase(val valeur: Double? = null, val unite: String? = null, val niveau: String? = null) {
     constructor(precise: Quantite.Precise) : this(valeur = precise.valeur, unite = precise.unite.cle)
 
-    fun precise() = Quantite.Precise(
+    internal fun precise() = Quantite.Precise(
         checkNotNull(valeur) { "quantité sans valeur" },
         parCle<UniteDeBase>(checkNotNull(unite) { "quantité sans unité" }) { it.cle },
     )

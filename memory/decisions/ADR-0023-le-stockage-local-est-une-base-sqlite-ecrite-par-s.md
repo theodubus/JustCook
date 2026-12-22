@@ -38,7 +38,21 @@ pas (ADR-0004) : une écriture fausse y reste pour toujours.
   l'ouverture échoue, et le fichier reste.
 - **kotlinx-datetime entre dans le domaine**, seule bibliothèque admise en plus
   de celle de Kotlin, comme ADR-0018 le prévoit : une péremption est une date
-  civile, et sa règle lit un fuseau (B-0027).
+  civile, et sa règle reçoit un fuseau (B-0027).
+
+## Modèle de menace
+
+Deux gardes changent ; toutes deux visent l'oubli, pas un code écrit exprès.
+
+- **La pureté du domaine**, élargie à kotlinx-datetime. Elle arrête toute
+  autre dépendance, et la lecture du système par son nom : la plateforme,
+  l'horloge, et désormais le fuseau du téléphone et un identifiant tiré. Elle
+  laisse passer une lecture sous un autre nom, comme un hasard ou un
+  chronomètre de la bibliothèque standard : la relecture en juge.
+- **Le journal en ajout seul**. La base arrête une modification, un retrait et
+  un remplacement par le même identifiant. Elle laisse passer un remplacement
+  par le numéro de ligne interne de SQLite, et l'effacement du fichier ou de la
+  table.
 
 ## Alternatives écartées
 
