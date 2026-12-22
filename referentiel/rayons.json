@@ -1,0 +1,12 @@
+[
+{"cle": "fruits-et-legumes", "noms": {"fr": "fruits et légumes"}},
+{"cle": "boucherie", "noms": {"fr": "boucherie"}},
+{"cle": "poissonnerie", "noms": {"fr": "poissonnerie"}},
+{"cle": "charcuterie", "noms": {"fr": "charcuterie et traiteur"}},
+{"cle": "cremerie", "noms": {"fr": "crémerie"}},
+{"cle": "boulangerie", "noms": {"fr": "boulangerie"}},
+{"cle": "epicerie-salee", "noms": {"fr": "épicerie salée"}},
+{"cle": "epicerie-sucree", "noms": {"fr": "épicerie sucrée"}},
+{"cle": "boissons", "noms": {"fr": "boissons"}},
+{"cle": "surgeles", "noms": {"fr": "surgelés"}}
+]

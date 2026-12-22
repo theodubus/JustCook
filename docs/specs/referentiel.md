@@ -1,0 +1,100 @@
+# Spécification : le référentiel d'aliments
+
+Les aliments que l'app connaît dès l'installation, avec leurs noms, leur
+conservation et ce qui convertit leurs quantités. Ils remplissent l'entité
+Aliment du [modèle de données](modele-de-donnees.md), à partir de deux
+sources libres de droits
+([ADR-0024](../../memory/decisions/ADR-0024-le-referentiel-d-aliments-part-de-donnees-libres-d.md)).
+L'utilisateur ne fait aucun geste : le référentiel sert les règles de la
+[péremption](dlc.md), des [conversions](conversions.md) et de la
+[confiance](confiance.md), et la reconnaissance d'un nom dit ou lu.
+
+## Les fichiers
+
+Sous `referentiel/`, un élément par ligne :
+
+| Fichier | Ce qu'il porte |
+| --- | --- |
+| `aliments.json` | les aliments |
+| `categories.json` | les catégories : nom, demi-vie de la confiance, marque « chère », aliment type |
+| `rayons.json` | les rayons de la liste de courses |
+| `sources/foodkeeper.csv` | les durées de FoodKeeper, version 128 de septembre 2018, recopiées sans changement |
+| `sources/fooddata.csv` | les portions de FoodData Central utilisées, jeu « SR Legacy » d'avril 2018 |
+
+Un aliment porte les champs du modèle de données, sauf son identifiant, tiré de
+sa clé, ses dates et son origine. Chaque chiffre y dit d'où il vient :
+
+| Champ | Forme |
+| --- | --- |
+| `conservation` | par emplacement : `ferme_jours_min`, `ferme_jours_max`, `ouvert_jours` ?, et sa `source` |
+| `mesures` | `densite_g_par_ml` ?, `poids_piece_g` ? : une `valeur` et sa `source` |
+
+Une `source` est `foodkeeper:<ligne>`, `fooddata:<portion>` ou `projet`. Deux
+lignes de FoodKeeper se joignent par un `+` : la seconde complète ce que la
+première ne dit pas. Un chiffre tiré d'une ligne voisine (les oignons, pour
+l'échalote) le dit dans sa `raison`.
+
+## Les règles des durées
+
+1. Une semaine vaut 7 jours, un mois 30, un an 365. « Indéfiniment » vaut
+   dix ans.
+2. Quand FoodKeeper donne deux durées, celle qui part de l'achat passe avant
+   celle qui part de la fabrication.
+3. Ouvert, l'aliment prend la plus courte des durées données.
+4. Un aliment du placard dont la source ne chiffre l'ouverture qu'au frigo y va
+   une fois ouvert : les deux emplacements portent cette durée ouverte, et le
+   frigo garde l'aliment fermé aussi longtemps que le placard.
+5. Un fruit qui « se garde jusqu'à maturité » prend au placard sa durée du
+   frigo : presque toujours plus court que la réalité, jamais plus long.
+6. Un emplacement que la source déconseille ou ne chiffre pas n'a pas de
+   durée. L'aliment prend alors, à cet emplacement, celle de l'aliment type de
+   sa catégorie, s'il en a une.
+7. Le projet n'écrit une durée que là où la source renvoie à l'emballage, ou
+   vise un autre produit que le français. Il dit alors sa raison, et la
+   `borne` : la ligne la plus proche de FoodKeeper, qu'il ne dépasse jamais.
+   Sans ligne proche, la raison suffit.
+
+## Les règles des autres champs
+
+8. Un nom ou un synonyme ne désigne qu'un aliment. Un synonyme dit la même
+   chose ou une variété : le roquefort est un fromage bleu, la sardine n'est
+   pas un maquereau.
+9. Un aliment compté en pièces a le poids d'une pièce, sans ce qui se jette (la
+   peau de la banane, la coquille de l'œuf), comme la source le donne. Un liquide a sa densité,
+   comme une farine, un sucre, une épice, un condiment et une aide à la
+   pâtisserie, qu'une recette mesure à la cuillère.
+10. Les allergènes sont ceux de la recette usuelle. L'emballage fait foi : l'app
+    n'affirme jamais qu'un produit est sans allergène.
+11. Une étiquette de régime ne se pose que si elle vaut pour tout produit de cet
+    aliment. Végétarien se prend au sens courant, sans chair animale ; la
+    présure d'un fromage n'y compte pas. Halal et casher ne se posent que sur un
+    végétal brut ou un œuf.
+12. La demi-vie d'une catégorie suit la table de la confiance. Deux catégories
+    s'y ajoutent : la charcuterie, 7 jours, et les légumes de garde, 30 jours,
+    pour que l'app ne demande pas chaque semaine s'il reste des oignons.
+13. Sont chers les viandes, les volailles, la charcuterie, les poissons et les
+    fromages.
+
+## Le contrôle
+
+`python3 -m referentiel`, lancé par les tests, refuse un chiffre qui ne se
+recalcule pas depuis sa source, un chiffre du projet sans raison ou moins
+prudent que sa borne, un champ absent ou inconnu, un nom partagé, une catégorie
+sans demi-vie, sans marque ou sans aliment type. Ajouter un aliment est une
+ligne : le contrôle dit ce qui lui manque.
+
+## Critères d'acceptation
+
+- Chaque aliment des photos du corpus du banc est au référentiel, par son nom
+  ou un synonyme.
+- Le contrôle passe, et chaque règle ci-dessus qu'il porte a un test qui la
+  casse.
+- Théo a vu les durées que le projet écrit lui-même, et les catégories.
+
+## Ce que cette spécification laisse de côté
+
+- Le chargement dans la base de l'appareil (T-0017).
+- Les aliments des tickets du corpus (B-0078).
+- L'emplacement où l'app range d'elle-même un aliment qu'on vient de scanner.
+- Le lait cru, les conserves maison et les restes, dont la durée dépend de la
+  préparation.

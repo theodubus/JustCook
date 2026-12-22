@@ -77,6 +77,10 @@ docs = ["docs/specs/cas-d-essai.md"]
 code = ["src/banc_ia/**", "ia/taches/**"]
 docs = ["docs/specs/banc-d-essai.md"]
 
+[[docmap]]
+code = ["src/referentiel/**"]
+docs = ["docs/specs/referentiel.md"]
+
 # Valeurs citées dans la doc, liées à leur source. Dans la doc :
 # <!-- valeur:nom -->42<!-- /valeur -->
 # [[values]]
@@ -131,3 +135,5 @@ paths = ["docs/specs/*.md"]
 "src/banc_ia/lanceur.py" = { max = 0 }
 "src/banc_ia/schema.py" = { max = 0 }
 "src/banc_ia/taches.py" = { max = 0 }
+"src/referentiel/controle.py" = { max = 0 }
+"src/referentiel/sources.py" = { max = 0 }

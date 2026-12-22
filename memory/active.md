@@ -18,5 +18,5 @@ publie le dépôt, une fois la licence choisie (D-0053).
 - Le premier écran qui ouvre la base (B-0031) l'éprouvera sur un téléphone.
 - B-0017 et B-0074 : Théo envoie tickets et photos, par petits lots s'il
   veut ; les masquer, les annoter, les lui faire relire avant le commit.
-- L'environnement de la session n'a ni kit Android (`app/preparer-machine.sh`
-  demande dl.google.com) ni accès à fdc.nal.usda.gov.
+- L'environnement « Default » laisse passer dl.google.com et fdc.nal.usda.gov ;
+  une session neuve lance `app/preparer-machine.sh` avant son premier push.

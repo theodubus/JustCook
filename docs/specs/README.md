@@ -35,4 +35,6 @@ Les spécifications écrites :
 - les quatre règles du domaine de la phase 0 (B-0015), chacune avec ses
   cas, approuvées par D-0029 : [le stock depuis le journal](stock-journal.md),
   [les conversions](conversions.md), [la date de péremption](dlc.md),
-  [la confiance et les questions du jour](confiance.md).
+  [la confiance et les questions du jour](confiance.md) ;
+- [le référentiel d'aliments](referentiel.md), en phase 1 (B-0026) : la forme
+  des données livrées avec l'app, leurs sources et leur contrôle.
