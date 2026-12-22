@@ -11,9 +11,8 @@ fusionne ses pull requests (D-0041). La phase 1 n'attend plus les tickets
 
 ## Prochaines étapes
 
-- B-0021, le squelette de l'app, n'attend plus rien : à découper en tâches.
-  Avec lui, le reste de B-0020 : les commandes Gradle de la copie Kotlin
-  pour Compose Multiplatform, par une demande.
+- L-0001, le squelette de l'app : T-0001 d'abord, puis T-0002 à T-0004.
+  T-0004 change l'adaptateur Kotlin, par une demande à Théo.
 - B-0017 et B-0074 : Théo envoie tickets et photos, par petits lots s'il
   veut ; les masquer, les annoter, les lui faire relire avant le commit.
 - B-0012 : presque fait ; ce qui reste, le grain du contrôle, revient à
