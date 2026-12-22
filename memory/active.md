@@ -5,13 +5,12 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Aucun lot. La mise à jour du socle 0.3.0, seule (D-0050), attend la réponse de
-Théo à D-0051, puis la CI et la fusion. L'app d'essai l'attend aussi
+Aucun lot. Le socle 0.3.0 est validé par Théo (D-0051) ; la pull request 20 le
+porte, et l'agent la fusionne à CI verte. L'app d'essai attend Théo
 (J-2026-12-22-Z), absent jusqu'après le 29 décembre.
 
 ## Prochaines étapes
 
-- Le travail reprend après la mise à jour, dans cet ordre.
 - Le référentiel (B-0026) : le découper en tâches, puis choisir sa source et
   sa licence. Les péremptions (B-0027) en dépendent.
 - T-0013 : la commande qui rejoue un correctif de n'importe quel module, et sa

@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0051-approuver-la-mise-a-jour-du-socle-0-3-0-et-ses-24.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "Je valide D-0051\n\nTu as oublié le rapport demandé par le skill de mise à jour"
+empreinte = "sha256:d09c8cde3dca64963c06a1029e59178b98023851bc9b8c571fa9670d8b50414f"
