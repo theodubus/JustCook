@@ -13,9 +13,15 @@ plugins {
     alias(libs.plugins.sqldelight) apply false
 }
 
-/** Les classes de test nommées par `-Prejeu.<Classe>`, une propriété chacune ; aucune : toutes les classes tournent. */
-val classesRejouees = providers.gradlePropertiesPrefixedBy("rejeu.").map { proprietes ->
-    proprietes.keys.map { it.removePrefix("rejeu.") }.sorted()
+/**
+ * Les classes de test nommées par `-Prejeu.<Classe>`, une propriété chacune ; aucune : toutes les classes tournent.
+ * Seule la ligne de commande compte : écrite dans un fichier, la propriété couperait en silence les autres tests.
+ */
+val classesRejouees = providers.gradlePropertiesPrefixedBy("rejeu.").get().keys.map { propriete ->
+    require(propriete in gradle.startParameter.projectProperties) {
+        "$propriete : une classe se rejoue par -P$propriete, jamais par gradle.properties ni par l'environnement"
+    }
+    propriete.removePrefix("rejeu.")
 }
 
 subprojects {
@@ -29,7 +35,7 @@ subprojects {
         // `./gradlew test -Prejeu.StockageTest`. La tâche `test` de la racine
         // n'accepte pas `--tests`. Un module qui n'a pas la classe n'échoue pas.
         filter.isFailOnNoMatchingTests = false
-        for (classe in classesRejouees.get()) filter.includeTestsMatching("*.$classe")
+        for (classe in classesRejouees) filter.includeTestsMatching("*.$classe")
     }
 }
 

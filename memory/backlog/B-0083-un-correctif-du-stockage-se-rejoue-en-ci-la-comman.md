@@ -10,6 +10,23 @@ stockage n'y tournerait donc pas, et la CI le croirait passé : elle refuserait
 le correctif. Rien n'est bloqué tant qu'aucun correctif du stockage n'existe.
 Seul Théo approuve un changement de ce fichier, comme pour D-0043.
 
+## Modèle de menace
+
+Le rejeu garde la règle « un correctif livre un test qui échoue sur le code
+d'avant ». Ce que la commande nouvelle ne doit pas permettre :
+
+- **Un correctif sans preuve passe.** Une classe mal nommée, ou absente de
+  tout module, ne lance aucun test : le rejeu réussit sur le code d'avant, et
+  le contrôle refuse le correctif. L'erreur va dans le bon sens.
+- **Le filtre coupe les tests ordinaires.** `socle verify` et la CI lancent
+  `./gradlew -q test` sans filtre ; une propriété `rejeu.…` oubliée dans un
+  `gradle.properties` n'y laisserait tourner qu'une classe, sans rien dire. La
+  construction échoue donc si la propriété ne vient pas de la ligne de
+  commande.
+
+Hors du modèle : un filtre écrit exprès dans un fichier de build, que la
+relecture de la pull request voit, comme aujourd'hui.
+
 ## Satisfait quand
 
 - [ ] le test d'un correctif de n'importe quel module de l'app se rejoue sur le commit d'avant

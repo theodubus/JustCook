@@ -9,5 +9,5 @@ La tâche `test` de la racine couvre déjà chaque module, mais n'accepte pas
 
 ## Fait quand
 
-- [ ] la commande proposée rejoue une classe de test de chacun des modules, et elle seule
-- [ ] la demande est posée à Théo, avec le fichier à son empreinte neuve
+- [x] la commande proposée rejoue une classe de test de chacun des modules, et elle seule
+- [x] la demande est posée à Théo, avec le fichier à son empreinte neuve
