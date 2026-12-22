@@ -39,5 +39,5 @@ ligne rend la fusion à Théo.
 
 ## Satisfait quand
 
-- [ ] la politique permet la fusion, à l'empreinte que Théo a validée
+- [x] la politique permet la fusion, à l'empreinte que Théo a validée (D-0041)
 - [ ] l'agent a fusionné une de ses pull requests
