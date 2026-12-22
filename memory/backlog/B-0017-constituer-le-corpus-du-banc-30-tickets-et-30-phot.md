@@ -14,6 +14,10 @@ habitudes de Théo ; d'autres pays plus tard, sans priorité. D'où viennent
 les tickets des enseignes où Théo ne va pas reste à trouver quand le sujet
 démarre.
 
+Le corpus est en phase 1, et n'en retient que la saisie par photo de ticket
+(B-0034) et la fin du référentiel d'aliments (B-0078) : la phase 1 commence
+sans les tickets (D-0042). Théo peut les envoyer par petits lots.
+
 ## Satisfait quand
 
 - [ ] 30 tickets des enseignes choisies (question 3 de B-0010) et 30 photos de produits sont annotés

@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0042-la-phase-1-peut-commencer-sans-les-30-tickets-du-c.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "Oui, la phase 1 peut commencer sans les tickets"
+empreinte = "sha256:a20f497bac2c825576080e248b6a89befe0bcf31393540b5c2afa5aaa299825d"

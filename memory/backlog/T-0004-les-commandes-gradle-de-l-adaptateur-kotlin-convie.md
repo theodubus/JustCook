@@ -1,0 +1,13 @@
+<!-- socle: couche=backlog zone=publique -->
+# T-0004 — Les commandes Gradle de l'adaptateur Kotlin conviennent à l'organisation de l'app
+
+> statut : ouvert · origine : J-2026-12-22-M · après : T-0001 · besoin : B-0020 · lu : backlog@2ad474d9
+
+Ce qui reste de B-0020 : la copie Kotlin de l'adaptateur porte les commandes
+d'un projet Gradle simple, et celles d'un projet Compose Multiplatform ont
+d'autres noms (J-2026-11-10-B). Son changement passe par une demande.
+
+## Fait quand
+
+- [ ] la demande qui change l'adaptateur Kotlin est posée, et la réponse de Théo consignée
+- [ ] `verify` lance les tests de l'app et ceux du domaine, et les tests Python restent lancés
