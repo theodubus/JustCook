@@ -1,0 +1,16 @@
+<!-- socle: couche=backlog zone=publique -->
+# B-0084 — Rétablir les contrôles de GitHub Actions, arrêtés par la facturation du compte
+
+> statut : ouvert · origine : J-2026-12-22-AL · pour : humain · lu : backlog@dcd76ded
+
+Le 22 décembre à 20 h 54 UTC, GitHub n'a pas lancé les contrôles de `main`,
+après la fusion de la pull request 21. Son message : « The job was not started
+because recent account payments have failed or your spending limit needs to be
+increased. » Le réglage est au compte de Théo, sur
+<https://github.com/settings/billing>. Tant qu'il dure, aucune pull request n'a
+de CI, et l'agent n'en fusionne aucune ; le travail et ses contrôles locaux
+continuent.
+
+## Satisfait quand
+
+- [ ] les contrôles de la dernière tête de `main` se lancent et sont verts
