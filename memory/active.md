@@ -5,19 +5,18 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Aucun lot. La pull request 21 est fusionnée. Deux gestes de Théo ouvrent la
-suite : le fichier de FoodKeeper (T-0015), et la facturation de GitHub, qui
-arrête toute CI (B-0084) ; sans CI, rien ne se fusionne.
+L-0007, le référentiel d'aliments : le fichier de FoodKeeper est là, T-0016 est
+en cours. Sans CI (B-0084), rien ne se fusionne : Théo règle la facturation, ou
+publie le dépôt, une fois la licence choisie (D-0053).
 
 ## Prochaines étapes
 
-- Le référentiel (L-0007) : Théo joint le fichier de FoodKeeper (T-0015), puis
-  la spécification et les données, avec leur demande (T-0016).
+- T-0016 : la spécification et les données, avec leur demande à Théo.
 - T-0010 : à son retour, après le 29 décembre, Théo lance l'app d'essai et colle
   son relevé ; le consigner au journal, puis B-0081 dit la suite. Une correction
   de l'app se fait sur `proto/essai-lecture`, qui ne se fusionne pas.
 - Le premier écran qui ouvre la base (B-0031) l'éprouvera sur un téléphone.
 - B-0017 et B-0074 : Théo envoie tickets et photos, par petits lots s'il
   veut ; les masquer, les annoter, les lui faire relire avant le commit.
-- Une session cloud part sur l'environnement « JustCook », qui installe le kit
-  Android ; s'il manque, `app/preparer-machine.sh`.
+- L'environnement de la session n'a ni kit Android (`app/preparer-machine.sh`
+  demande dl.google.com) ni accès à fdc.nal.usda.gov.

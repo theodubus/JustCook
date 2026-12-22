@@ -11,6 +11,10 @@ increased. » Le réglage est au compte de Théo, sur
 de CI, et l'agent n'en fusionne aucune ; le travail et ses contrôles locaux
 continuent.
 
+Deux voies, au choix de Théo : régler la facturation, ou rendre le dépôt public
+(B-0065), où ces machines sont gratuites. La seconde suffit si le forfait est
+épuisé ; si c'est un paiement refusé, rien ne l'établit.
+
 ## Satisfait quand
 
 - [ ] les contrôles de la dernière tête de `main` se lancent et sont verts

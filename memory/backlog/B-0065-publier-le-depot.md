@@ -11,5 +11,10 @@ Rendre le dépôt public est une action externe : Théo seul la fait.
 - [ ] aucune donnée personnelle ni clé dans l'historique
 - [ ] Théo a rendu le dépôt public
 
+L'historique est examiné le 22 décembre (J-2026-12-22-AM) : aucune clé. Restent
+lisibles, sans être secrets, les réponses de Théo mot pour mot, ses deux modèles
+de téléphone et la date de son retour : D-0053 le lui dit. L'examen se refait sur
+les commits ajoutés depuis, avant la publication.
+
 Revient à Théo : l'agent le lui demande quand le sujet est prêt, et le
 marque alors « pour l'humain » (consigne, J-2026-10-31-M@1a8f1082).
