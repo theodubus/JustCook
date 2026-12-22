@@ -5,8 +5,8 @@
 
 DLC estimée par catégorie, corrigée par une photo de la date, raccourcie à l'ouverture.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- tous les cas des DLC passent
-- un produit périmé devient douteux, il n'est pas supprimé
-- la CI est verte et la PR relue
+- [ ] tous les cas des DLC passent
+- [ ] un produit périmé devient douteux, il n'est pas supprimé
+- [ ] la CI est verte et la PR relue

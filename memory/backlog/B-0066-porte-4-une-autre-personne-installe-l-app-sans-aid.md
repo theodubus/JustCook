@@ -5,10 +5,10 @@
 
 La porte d'usage réel de la phase 4.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- une personne autre que Théo a installé l'app avec la seule documentation
-- ses difficultés sont au backlog
+- [ ] une personne autre que Théo a installé l'app avec la seule documentation
+- [ ] ses difficultés sont au backlog
 
 Revient à Théo : l'agent le lui demande quand le sujet est prêt, et le
 marque alors « pour l'humain » (consigne, J-2026-10-31-M@1a8f1082).

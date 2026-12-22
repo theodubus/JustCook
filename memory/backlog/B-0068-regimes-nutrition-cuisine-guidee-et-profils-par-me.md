@@ -5,6 +5,6 @@
 
 Le « plus tard » de la roadmap : hors des phases actives, le modèle les prévoit déjà (F-0015).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- une spécification de cette étape est écrite et approuvée par Théo avant tout code
+- [ ] une spécification de cette étape est écrite et approuvée par Théo avant tout code

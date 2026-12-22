@@ -5,10 +5,10 @@
 
 La porte d'usage réel de la phase 2.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- Théo a utilisé la requête du soir au moins trois soirs par semaine, deux semaines de suite
-- ses retours d'usage sont au backlog
+- [ ] Théo a utilisé la requête du soir au moins trois soirs par semaine, deux semaines de suite
+- [ ] ses retours d'usage sont au backlog
 
 Revient à Théo : l'agent le lui demande quand le sujet est prêt, et le
 marque alors « pour l'humain » (consigne, J-2026-10-31-M@1a8f1082).

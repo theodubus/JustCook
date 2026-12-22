@@ -5,11 +5,11 @@
 
 La porte d'usage réel de la phase 1 : l'humain seul la franchit.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- Théo a tenu l'inventaire deux semaines en usage réel
-- le contrôle O3 est fait, et Théo juge l'écart acceptable
-- ses retours d'usage sont au backlog
+- [ ] Théo a tenu l'inventaire deux semaines en usage réel
+- [ ] le contrôle O3 est fait, et Théo juge l'écart acceptable
+- [ ] ses retours d'usage sont au backlog
 
 Revient à Théo : l'agent le lui demande quand le sujet est prêt, et le
 marque alors « pour l'humain » (consigne, J-2026-10-31-M@1a8f1082).

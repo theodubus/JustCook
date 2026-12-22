@@ -5,8 +5,8 @@
 
 La planification de la semaine et la bibliothèque, depuis un ordinateur.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- ses textes passent par le catalogue (ADR-0011)
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] ses textes passent par le catalogue (ADR-0011)
+- [ ] la CI est verte et la PR relue

@@ -5,9 +5,9 @@
 
 « J'ai fait cette recette » décrémente ses ingrédients, ajustable.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- le décrément est un mouvement par ingrédient
-- le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] le décrément est un mouvement par ingrédient
+- [ ] le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
+- [ ] la CI est verte et la PR relue

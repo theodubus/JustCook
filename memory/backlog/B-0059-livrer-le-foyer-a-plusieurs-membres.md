@@ -5,8 +5,8 @@
 
 Un inventaire partagé, chaque mouvement signé de son auteur.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- deux téléphones convergent après une coupure réseau
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] deux téléphones convergent après une coupure réseau
+- [ ] la CI est verte et la PR relue

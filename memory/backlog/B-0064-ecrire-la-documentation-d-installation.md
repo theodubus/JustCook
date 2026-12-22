@@ -5,7 +5,7 @@
 
 Pour installer l'app, avec ou sans serveur.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- une personne qui ne connaît pas le projet peut suivre la documentation de bout en bout
-- les attributions exigées, dont celle d'Open Food Facts (F-0016), sont en place
+- [ ] une personne qui ne connaît pas le projet peut suivre la documentation de bout en bout
+- [ ] les attributions exigées, dont celle d'Open Food Facts (F-0016), sont en place

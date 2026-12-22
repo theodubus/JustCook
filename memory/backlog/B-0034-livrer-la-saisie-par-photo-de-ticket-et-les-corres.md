@@ -5,11 +5,11 @@
 
 Le canal le plus rentable du cadrage, mesuré sur le banc d'essai.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- le score de chaque fournisseur sur le corpus est publié dans la spécification
-- un deuxième ticket de la même enseigne résout sans IA les libellés déjà appris
-- les lignes qui ne sont pas des aliments (hygiène, entretien) sont écartées, avec une mesure sur le banc ; une ligne écartée à tort se rattrape à l'écran de validation (J-2026-11-08-H)
-- le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] le score de chaque fournisseur sur le corpus est publié dans la spécification
+- [ ] un deuxième ticket de la même enseigne résout sans IA les libellés déjà appris
+- [ ] les lignes qui ne sont pas des aliments (hygiène, entretien) sont écartées, avec une mesure sur le banc ; une ligne écartée à tort se rattrape à l'écran de validation (J-2026-11-08-H)
+- [ ] le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
+- [ ] la CI est verte et la PR relue

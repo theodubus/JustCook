@@ -5,8 +5,8 @@
 
 Le même code, sur iPhone (F-0012).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- l'app tourne sur iOS
-- les tests du domaine passent sur les deux plateformes
-- la CI est verte et la PR relue
+- [ ] l'app tourne sur iOS
+- [ ] les tests du domaine passent sur les deux plateformes
+- [ ] la CI est verte et la PR relue

@@ -5,8 +5,8 @@
 
 Unités de base et conversions par aliment, niveaux compris (ADR-0005).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- tous les cas des conversions passent
-- une conversion impossible est refusée, jamais devinée
-- la CI est verte et la PR relue
+- [ ] tous les cas des conversions passent
+- [ ] une conversion impossible est refusée, jamais devinée
+- [ ] la CI est verte et la PR relue

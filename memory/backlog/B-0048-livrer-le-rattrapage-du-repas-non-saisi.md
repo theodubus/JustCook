@@ -5,8 +5,8 @@
 
 Le lendemain, une question courte ; une réponse vocale suffit.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- au plus une question par repas manqué
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] au plus une question par repas manqué
+- [ ] la CI est verte et la PR relue

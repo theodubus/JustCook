@@ -14,11 +14,11 @@ habitudes de Théo ; d'autres pays plus tard, sans priorité. D'où viennent
 les tickets des enseignes où Théo ne va pas reste à trouver quand le sujet
 démarre.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- 30 tickets des enseignes choisies (question 3 de B-0010) et 30 photos de produits sont annotés
-- les données personnelles sont masquées (carte de fidélité, adresse)
-- Théo a relu les annotations et choisi ce qui entre dans le dépôt
+- [ ] 30 tickets des enseignes choisies (question 3 de B-0010) et 30 photos de produits sont annotés
+- [ ] les données personnelles sont masquées (carte de fidélité, adresse)
+- [ ] Théo a relu les annotations et choisi ce qui entre dans le dépôt
 
 Revient à Théo : l'agent le lui demande quand le sujet est prêt, et le
 marque alors « pour l'humain » (consigne, J-2026-10-31-M@1a8f1082).

@@ -5,8 +5,8 @@
 
 Le tour de cuisine : une photo par étagère, puis un complément à la voix.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- Théo saisit sa cuisine en 20 minutes au plus, chronométrées
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] Théo saisit sa cuisine en 20 minutes au plus, chronométrées
+- [ ] la CI est verte et la PR relue

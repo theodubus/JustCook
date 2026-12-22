@@ -11,8 +11,8 @@ source secondaire, pour le compromis entre quantité et qualité. Quand
 aucune recette existante ne convient aux ingrédients, la recette générée
 prend le relais (B-0046).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- une recette trouvée dit sa source et s'importe comme les autres
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] une recette trouvée dit sa source et s'importe comme les autres
+- [ ] la CI est verte et la PR relue

@@ -5,11 +5,11 @@
 
 Rendre le dépôt public est une action externe : Théo seul la fait.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la licence choisie (B-0009) est dans le dépôt
-- aucune donnée personnelle ni clé dans l'historique
-- Théo a rendu le dépôt public
+- [ ] la licence choisie (B-0009) est dans le dépôt
+- [ ] aucune donnée personnelle ni clé dans l'historique
+- [ ] Théo a rendu le dépôt public
 
 Revient à Théo : l'agent le lui demande quand le sujet est prêt, et le
 marque alors « pour l'humain » (consigne, J-2026-10-31-M@1a8f1082).

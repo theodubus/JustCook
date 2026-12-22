@@ -9,8 +9,8 @@ pour l'instant, l'IA passe par le téléphone ou par l'API. Il reprend
 B-0060, abandonné sur une lecture trop large de D-0019, et vient après les
 phases actives.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- l'utilisateur désigne son serveur dans les réglages ; sans lui, l'app reste entière
-- le score de ce niveau sur le banc est publié, à côté de ceux du téléphone et du cloud
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] l'utilisateur désigne son serveur dans les réglages ; sans lui, l'app reste entière
+- [ ] le score de ce niveau sur le banc est publié, à côté de ceux du téléphone et du cloud

@@ -5,8 +5,8 @@
 
 La règle spécifiée en phase 0, dans le paquet du domaine (ADR-0004).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- tous les cas du stock passent
-- une correction est un mouvement nouveau, jamais une réécriture
-- la CI est verte et la PR relue
+- [ ] tous les cas du stock passent
+- [ ] une correction est un mouvement nouveau, jamais une réécriture
+- [ ] la CI est verte et la PR relue

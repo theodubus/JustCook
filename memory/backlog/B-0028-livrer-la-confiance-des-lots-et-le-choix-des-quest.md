@@ -11,8 +11,8 @@ ce qui ne périme pas ; plutôt sur ce qui périme et a pu être fini (« vous
 avez fini la salade du début de semaine ? »). Aucune notification : les
 questions viennent à l'ouverture de l'app.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- tous les cas de la confiance passent
-- le choix des questions du jour est une règle testée
-- la CI est verte et la PR relue
+- [ ] tous les cas de la confiance passent
+- [ ] le choix des questions du jour est une règle testée
+- [ ] la CI est verte et la PR relue

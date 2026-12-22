@@ -5,9 +5,9 @@
 
 L'interface par tâche d'ADR-0007, le niveau embarqué et le niveau cloud avec la clé de l'utilisateur.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- une sortie hors schéma est rejetée
-- un fournisseur qui échoue n'arrête rien
-- les clés sont dans le coffre de la plateforme et les services sortants listés dans les réglages (ADR-0010)
-- la CI est verte et la PR relue
+- [ ] une sortie hors schéma est rejetée
+- [ ] un fournisseur qui échoue n'arrête rien
+- [ ] les clés sont dans le coffre de la plateforme et les services sortants listés dans les réglages (ADR-0010)
+- [ ] la CI est verte et la PR relue

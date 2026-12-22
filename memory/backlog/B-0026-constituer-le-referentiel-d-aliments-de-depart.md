@@ -5,8 +5,8 @@
 
 Les aliments canoniques et leurs données de conservation, tirés d'une source ouverte.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la source est choisie et sa licence vérifiée compatible avec celle du projet (F-0016)
-- chaque aliment a son nom français, sa catégorie, son rayon, ses durées de conservation, sa densité ou le poids d'une pièce, ses allergènes
-- il couvre tous les produits du corpus du banc
+- [ ] la source est choisie et sa licence vérifiée compatible avec celle du projet (F-0016)
+- [ ] chaque aliment a son nom français, sa catégorie, son rayon, ses durées de conservation, sa densité ou le poids d'une pièce, ses allergènes
+- [ ] il couvre tous les produits du corpus du banc

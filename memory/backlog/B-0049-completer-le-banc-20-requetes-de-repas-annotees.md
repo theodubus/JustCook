@@ -5,10 +5,10 @@
 
 Théo écrit 20 requêtes réelles ; l'agent prépare les annotations, que Théo relit (ADR-0008).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- 20 requêtes et leurs critères attendus sont dans le corpus
-- Théo a relu les annotations
+- [ ] 20 requêtes et leurs critères attendus sont dans le corpus
+- [ ] Théo a relu les annotations
 
 Revient à Théo : l'agent le lui demande quand le sujet est prêt, et le
 marque alors « pour l'humain » (consigne, J-2026-10-31-M@1a8f1082).
