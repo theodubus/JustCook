@@ -123,3 +123,14 @@ contourné en silence.
 
 La seconde phrase, du 2026-10-31, vient de C-0003@24667511, que celle-ci remplace ; la
 politique permet la fusion une fois B-0077 fait.
+
+## C-0013 — Un besoin du produit n'attend jamais un sujet du socle ; une mise à jour du socle se fait entre deux lots
+
+> statut : en vigueur · source : D-0048 · date : 2026-12-22
+
+> « C. Ok »
+
+En réponse à la suggestion C de la revue de cap : « Ne plus laisser une mise
+à jour du socle bloquer l'app. » Une mise à jour du socle dont la CI reste
+rouge se retire de la branche du produit, au lieu de l'y retenir. Le rôle de
+pilote (C-0010@2b71dcf5) n'est pas en cause.
