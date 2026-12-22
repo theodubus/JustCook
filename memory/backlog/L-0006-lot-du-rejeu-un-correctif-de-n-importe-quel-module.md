@@ -6,3 +6,9 @@
 Une tâche seule : la commande qui rejoue un correctif de l'app se change dans
 `build.gradle.kts` et dans l'adaptateur Kotlin, un fichier protégé. Le
 référentiel (B-0026) fait son propre lot.
+
+## Revues
+
+### Passe 1 — 2026-12-22
+
+Commits : 794b48f..a75c80b
