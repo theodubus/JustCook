@@ -10,6 +10,8 @@ Théo (J-2026-12-22-Z), absent jusqu'après le 29 décembre.
 
 ## Prochaines étapes
 
+- D'abord la mise à jour du socle, seule, dans la session que Théo lance
+  lui-même (D-0050). Le travail reprend après, dans l'ordre qui suit.
 - Le référentiel (B-0026) : le découper en tâches, puis choisir sa source et
   sa licence. Les péremptions (B-0027) en dépendent.
 - T-0013 : la commande qui rejoue un correctif de n'importe quel module, et sa
