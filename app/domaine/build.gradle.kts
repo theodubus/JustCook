@@ -11,6 +11,9 @@ kotlin {
     jvmToolchain(21)
     jvm()
     sourceSets {
+        commonMain.dependencies {
+            api(libs.kotlinx.datetime)
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
@@ -32,10 +35,12 @@ tasks.named<Test>("jvmTest") {
     systemProperty("justcook.cas", cas.asFile.path)
 }
 
-/** Ce que le domaine a le droit de voir : la bibliothèque standard de Kotlin. */
+/** Ce que le domaine a le droit de voir : la bibliothèque standard de Kotlin, et les dates civiles (ADR-0023). */
 val modulesAdmis = setOf(
     "org.jetbrains.kotlin:kotlin-stdlib",
     "org.jetbrains:annotations", // les annotations de la bibliothèque standard
+    "org.jetbrains.kotlinx:kotlinx-datetime",
+    "org.jetbrains.kotlinx:kotlinx-datetime-jvm",
 )
 
 abstract class VerifierPurete : DefaultTask() {
@@ -67,15 +72,20 @@ abstract class VerifierPurete : DefaultTask() {
     }
 
     companion object {
-        // La plateforme (fichiers, réseau, horloge de Java, Android) et
-        // l'horloge du système : l'heure se reçoit en paramètre.
-        private val INTERDIT = Regex("""\b(?:java|javax|jdk|sun|android|androidx)\.\w|\bClock\.System\b""")
+        // La plateforme (fichiers, réseau, horloge de Java, Android), et ce
+        // qui se lit du système sans elle : l'horloge, le fuseau, un
+        // identifiant tiré. L'heure, le fuseau et l'identifiant se reçoivent
+        // en paramètre.
+        private val INTERDIT = Regex(
+            """\b(?:java|javax|jdk|sun|android|androidx)\.\w|\bClock\.System\b""" +
+                """|\bcurrentSystemDefault\b|\bgenerateV\d|\bUuid\.random\b""",
+        )
     }
 }
 
 val verifierPurete = tasks.register<VerifierPurete>("verifierPurete") {
     group = "verification"
-    description = "Échoue si le domaine dépend d'autre chose que de la bibliothèque standard de Kotlin."
+    description = "Échoue si le domaine dépend d'autre chose que de la bibliothèque standard de Kotlin et des dates civiles."
     // Par les artefacts, pour voir aussi un jar ajouté à la main.
     for (classpath in listOf("jvmCompileClasspath", "jvmRuntimeClasspath")) {
         modules.addAll(

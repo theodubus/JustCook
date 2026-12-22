@@ -1,0 +1,39 @@
+import kotlin.time.Instant;
+import kotlin.uuid.Uuid;
+import org.justcook.domaine.Quantite;
+import org.justcook.domaine.Source;
+
+-- Le journal, en ajout seul (ADR-0004) : la base elle-même refuse de changer
+-- ou de retirer un mouvement, d'où que vienne la demande.
+CREATE TABLE mouvement (
+    id TEXT AS Uuid NOT NULL PRIMARY KEY,
+    lot_id TEXT AS Uuid NOT NULL REFERENCES lot(id),
+    type TEXT NOT NULL,
+    quantite TEXT AS Quantite,
+    annule_id TEXT AS Uuid,
+    source TEXT AS Source NOT NULL,
+    auteur_id TEXT AS Uuid NOT NULL REFERENCES membre(id),
+    appareil_id TEXT AS Uuid NOT NULL,
+    horodatage TEXT AS Instant NOT NULL,
+    enregistre_le TEXT AS Instant NOT NULL,
+    realisation_id TEXT AS Uuid
+);
+
+CREATE INDEX mouvement_par_lot ON mouvement(lot_id);
+
+CREATE TRIGGER mouvement_jamais_modifie BEFORE UPDATE ON mouvement
+BEGIN SELECT RAISE(ABORT, 'un mouvement ne se modifie pas'); END;
+
+CREATE TRIGGER mouvement_jamais_supprime BEFORE DELETE ON mouvement
+BEGIN SELECT RAISE(ABORT, 'un mouvement ne se supprime pas'); END;
+
+-- Un INSERT OR REPLACE retirerait l'ancien sans réveiller le déclencheur des
+-- suppressions.
+CREATE TRIGGER mouvement_jamais_remplace BEFORE INSERT ON mouvement
+BEGIN SELECT RAISE(ABORT, 'un mouvement de cet identifiant existe') FROM mouvement WHERE id = new.id; END;
+
+ajouter:
+INSERT INTO mouvement VALUES ?;
+
+duLot:
+SELECT * FROM mouvement WHERE lot_id = ?;

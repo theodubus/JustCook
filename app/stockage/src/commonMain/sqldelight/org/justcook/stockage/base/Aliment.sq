@@ -1,0 +1,45 @@
+import kotlin.String;
+import kotlin.collections.Map;
+import kotlin.collections.List;
+import kotlin.collections.Set;
+import kotlin.time.Instant;
+import kotlin.uuid.Uuid;
+import org.justcook.domaine.Allergene;
+import org.justcook.domaine.Conservation;
+import org.justcook.domaine.Dimension;
+import org.justcook.domaine.Emplacement;
+import org.justcook.domaine.Origine;
+import org.justcook.domaine.Quantite;
+import org.justcook.domaine.Regime;
+
+CREATE TABLE aliment (
+    id TEXT AS Uuid NOT NULL PRIMARY KEY,
+    cree_le TEXT AS Instant NOT NULL,
+    modifie_le TEXT AS Instant NOT NULL,
+    supprime_le TEXT AS Instant,
+    cle TEXT,
+    noms TEXT AS Map<String, String> NOT NULL,
+    synonymes TEXT AS Map<String, List<String>> NOT NULL,
+    categorie TEXT NOT NULL,
+    rayon TEXT NOT NULL,
+    dimension TEXT AS Dimension NOT NULL,
+    densite_g_par_ml REAL,
+    poids_piece_g REAL,
+    equivalences TEXT AS Map<String, Quantite.Precise> NOT NULL,
+    conditionnement_type TEXT AS Quantite.Precise,
+    conservation TEXT AS Map<Emplacement, Conservation> NOT NULL,
+    etiquettes_regime TEXT AS Set<Regime> NOT NULL,
+    allergenes TEXT AS Set<Allergene> NOT NULL,
+    origine TEXT AS Origine NOT NULL
+);
+
+-- REPLACE remplace la ligne de même id : sans danger tant que la table n'a
+-- pas d'autre contrainte d'unicité.
+enregistrer:
+INSERT OR REPLACE INTO aliment VALUES ?;
+
+parId:
+SELECT * FROM aliment WHERE id = ?;
+
+presents:
+SELECT * FROM aliment WHERE supprime_le IS NULL;

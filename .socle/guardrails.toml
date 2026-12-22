@@ -121,6 +121,7 @@ paths = ["docs/specs/*.md"]
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Confiance.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Conversions.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Emplacement.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Entites.kt" = { max = 29, reason = "mesuré le 2026-12-22 : 29 survivant(s), des accesseurs que seuls les tests du stockage relisent" }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Quantite.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/QuestionsDuJour.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Resultat.kt" = { max = 0 }
