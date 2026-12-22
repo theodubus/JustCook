@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0036-choisir-comment-le-socle-teste-un-depot-a-deux-lan.md, dont l'empreinte suit.
+reponse = "socle"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "D-0036 : je choisis le socle à plusieurs adaptateurs, python-pytest et kotlin. Vérifie que c'est bien son option 2, puis consigne ma réponse."
+empreinte = "sha256:a18de9d6acd5da77ed7b92f059adadcd231fbf7494155a5920125d2dd86328b1"
