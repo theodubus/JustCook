@@ -9,7 +9,7 @@ from pathlib import Path
 
 from banc_ia.corpus import lire_json
 from cas_essai.verificateur import Defaut, est_cle, est_nombre
-from referentiel.sources import Duree, densite, durees, lire_extrait, poids_piece
+from referentiel.sources import Duree, conseils, densite, durees, lire_extrait, poids_piece
 
 EMPLACEMENTS = ("frigo", "placard", "congelateur")
 DIMENSIONS = ("masse", "volume", "piece")
@@ -19,6 +19,7 @@ ALLERGENES = (
     "fruits-a-coque", "celeri", "moutarde", "sesame", "sulfites", "lupin", "mollusques",
 )
 REGIMES = ("vegetarien", "vegan", "sans-gluten", "sans-lactose", "halal", "casher")
+CATEGORIES_BRUTES = ("fruit", "legume", "legume-de-garde", "salade-et-herbe", "oeuf")
 MESURES = {"densite_g_par_ml": densite, "poids_piece_g": poids_piece}
 CHAMPS = (
     "cle", "noms", "synonymes", "categorie", "rayon", "dimension", "conservation", "mesures",
@@ -39,11 +40,15 @@ class Extraits:
         self.foodkeeper = {f"foodkeeper:{cle}": ligne for cle, ligne in foodkeeper.items()}
         self.fooddata = {f"fooddata:{cle}": ligne for cle, ligne in fooddata.items()}
 
-    def durees(self, reference: object) -> dict[str, Duree] | None:
-        """Les durées de `foodkeeper:<id>[+<id>]` ; None si la référence ne mène nulle part."""
+    def lignes(self, reference: object) -> list[dict[str, str]]:
+        """Les lignes de `foodkeeper:<id>[+<id>]` ; aucune si l'une d'elles n'existe pas."""
         premiere, *suite = str(reference).split("+")
         lignes = [self.foodkeeper.get(cle) for cle in (premiere, *(f"foodkeeper:{cle}" for cle in suite))]
-        return None if None in lignes else durees(lignes)
+        return [] if None in lignes else lignes
+
+    def durees(self, reference: object) -> dict[str, Duree]:
+        """La conservation par emplacement que donne une référence à FoodKeeper ; vide si elle ne mène nulle part."""
+        return durees(self.lignes(reference))
 
     def mesure(self, champ: str, reference: object) -> float | None:
         """La densité ou le poids d'une pièce de `fooddata:<portion>` ; None si rien ne le donne."""
@@ -74,10 +79,13 @@ def verifier_conservation(emplacement: str, valeur: object, extraits: Extraits) 
     if duree.ouvert is not None and not _jours(duree.ouvert):
         return "les jours ouverts sont un entier positif"
     if valeur.get("source") != "projet":
-        attendue = (extraits.durees(valeur.get("source")) or {}).get(emplacement)
-        return None if duree == attendue else f"la source donne {attendue}"
+        attendue = extraits.durees(valeur.get("source")).get(emplacement)
+        if duree != attendue:
+            return f"la source donne {attendue}"
+        lus = conseils(extraits.lignes(valeur["source"]), emplacement)
+        return f"la source ajoute {lus} : dire dans `raison` ce qui s'applique" if lus and "raison" not in valeur else None
     if "borne" in valeur:
-        borne = (extraits.durees(valeur["borne"]) or {}).get(emplacement)
+        borne = extraits.durees(valeur["borne"]).get(emplacement)
         if borne is None:
             return "la borne ne donne rien à cet emplacement"
         if duree.ferme_min > borne.ferme_min or duree.ferme_max > borne.ferme_max:
@@ -125,6 +133,8 @@ def verifier_aliment(aliment: dict, categories: dict[str, dict], rayons: dict[st
         defauts.append("un nom français, et des synonymes français, sans blanc autour")
     if not _parmi(aliment["allergenes"], ALLERGENES) or not _parmi(aliment["etiquettes_regime"], REGIMES):
         defauts.append("allergène ou régime inconnu, ou répété")
+    elif aliment["categorie"] not in CATEGORIES_BRUTES and {"halal", "casher"} & set(aliment["etiquettes_regime"]):
+        defauts.append("halal et casher ne se posent que sur un végétal brut ou un œuf")
     if not aliment["conservation"]:
         defauts.append("aucune conservation")
     for emplacement, valeur in aliment["conservation"].items():

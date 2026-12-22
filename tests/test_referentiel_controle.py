@@ -10,10 +10,11 @@ from referentiel.controle import (
 )
 from referentiel.sources import Duree
 
-FOODKEEPER = """ID,Name,Refrigerate_Min,Refrigerate_Max,Refrigerate_Metric,Refrigerate_After_Opening_Min,Refrigerate_After_Opening_Max,Refrigerate_After_Opening_Metric,Pantry_Min,Pantry_Max,Pantry_Metric
-1,Beurre,1,2,Months,,,,,,
-2,Ricotta,2,2,Weeks,1,1,Weeks,,,
-3,Farine,,,,,,,6,12,Months
+FOODKEEPER = """ID,Name,Refrigerate_Min,Refrigerate_Max,Refrigerate_Metric,Refrigerate_After_Opening_Min,Refrigerate_After_Opening_Max,Refrigerate_After_Opening_Metric,Pantry_Min,Pantry_Max,Pantry_Metric,Pantry_tips,Refrigerate_tips
+1,Beurre,1,2,Months,,,,,,,,
+2,Ricotta,2,2,Weeks,1,1,Weeks,,,,,
+3,Farine,,,,,,,6,12,Months,,
+4,Pizza,3,4,Days,,,,6,12,Months,,After cooking.
 """
 FOODDATA = """portion,fdc,description,quantite,mesure,grammes
 10,5,Farine,1,cup,125
@@ -170,6 +171,16 @@ def test_verifier_aliment_admet_ses_allergenes_et_ses_regimes(extraits):
     assert controler(aliment("beurre", allergenes=["lait", "soja"], etiquettes_regime=["vegetarien"]), extraits) == []
 
 
+@pytest.mark.parametrize("regime", ["halal", "casher"])
+def test_verifier_aliment_halal_et_casher_sur_un_aliment_brut_seulement(extraits, regime):
+    pomme = aliment("pomme", "fruit", etiquettes_regime=["vegan", regime])
+    categories = {"fruit": CATEGORIES[0], "laitage": CATEGORIES[0]}
+    assert verifier_aliment(pomme, categories, {"cremerie": RAYONS[0]}, extraits) == []
+    assert controler(aliment("beurre", etiquettes_regime=["vegan", regime]), extraits) == [
+        "halal et casher ne se posent que sur un végétal brut ou un œuf"
+    ]
+
+
 @pytest.mark.parametrize(
     "achat", [{"valeur": 250, "unite": "ml"}, {"valeur": 0, "unite": "g"}, {"valeur": "250", "unite": "g"}, {}]
 )
@@ -249,9 +260,24 @@ def test_extraits_durees_de_deux_lignes_jointes(extraits):
     }
 
 
+def test_extraits_lignes_toutes_ou_aucune(extraits):
+    assert [ligne["Name"] for ligne in extraits.lignes("foodkeeper:3+2")] == ["Farine", "Ricotta"]
+    assert extraits.lignes("foodkeeper:3+9") == []
+
+
 def test_extraits_mesure_selon_le_champ(extraits):
     assert extraits.mesure("densite_g_par_ml", "fooddata:10") == 0.53
     assert extraits.mesure("poids_piece_g", "fooddata:11") == 50
+
+
+def test_verifier_conservation_un_conseil_de_la_source_se_lit(extraits):
+    pizza = {"ferme_jours_min": 3, "ferme_jours_max": 4, "source": "foodkeeper:4"}
+    assert verifier_conservation("frigo", pizza, extraits) == (
+        "la source ajoute ['After cooking.'] : dire dans `raison` ce qui s'applique"
+    )
+    assert verifier_conservation("frigo", {**pizza, "raison": "Une fois cuite."}, extraits) is None
+    placard = {"ferme_jours_min": 180, "ferme_jours_max": 360, "source": "foodkeeper:4"}
+    assert verifier_conservation("placard", placard, extraits) is None
 
 
 def projet(**champs):

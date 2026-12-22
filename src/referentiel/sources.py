@@ -12,6 +12,11 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+CONSEILS = {
+    "placard": ("Pantry_tips", "DOP_Pantry_tips"),
+    "frigo": ("Refrigerate_tips", "DOP_Refrigerate_tips"),
+    "congelateur": ("Freeze_Tips", "DOP_Freeze_Tips"),
+}
 JOURS = {"Days": 1, "Weeks": 7, "Months": 30, "Year": 365, "Years": 365}
 SANS_LIMITE = 3650
 MILLILITRES = {
@@ -58,8 +63,6 @@ def durees(lignes: list[dict[str, str]]) -> dict[str, Duree]:
         for champ in ("Pantry", "Pantry_After_Opening", "Refrigerate", "Refrigerate_After_Opening", "Freeze")
     }
     placard, frigo = lues["Pantry"], lues["Refrigerate"]
-    if placard == "When Ripe":
-        placard = frigo
     bornes = {champ: valeur for champ, valeur in lues.items() if isinstance(valeur, tuple)}
     ouvert_frigo = bornes.get("Refrigerate_After_Opening", (None,))[0]
     ouvert_placard = bornes.get("Pantry_After_Opening", (ouvert_frigo,))[0]
@@ -71,6 +74,11 @@ def durees(lignes: list[dict[str, str]]) -> dict[str, Duree]:
         for emplacement, (ferme, ouvert) in trouvees.items()
         if isinstance(ferme, tuple)
     }
+
+
+def conseils(lignes: list[dict[str, str]], emplacement: str) -> list[str]:
+    """Ce que les lignes de FoodKeeper disent de cet emplacement, hors des durées."""
+    return [ligne[colonne] for ligne in lignes for colonne in CONSEILS[emplacement] if ligne.get(colonne)]
 
 
 def _volume(portion: dict[str, str]) -> float | None:

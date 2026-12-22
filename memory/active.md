@@ -5,13 +5,14 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-L-0007, le référentiel d'aliments : le fichier de FoodKeeper est là, T-0016 est
-en cours. Sans CI (B-0084), rien ne se fusionne : Théo règle la facturation, ou
-publie le dépôt, une fois la licence choisie (D-0053).
+L-0007, le référentiel d'aliments : écrit, contrôlé et relu, sur la pull request
+22 ; Théo l'approuve par D-0054. Sans CI (B-0084), rien ne se fusionne : il règle
+la facturation, ou publie le dépôt, une fois la licence choisie (D-0053).
 
 ## Prochaines étapes
 
-- T-0016 : la spécification et les données, avec leur demande à Théo.
+- D-0054 validée : clore T-0016, puis T-0017 (le chargement) et T-0018.
+- D-0053 répondue : ajouter le fichier de licence ; Théo publie ensuite.
 - T-0010 : à son retour, après le 29 décembre, Théo lance l'app d'essai et colle
   son relevé ; le consigner au journal, puis B-0081 dit la suite. Une correction
   de l'app se fait sur `proto/essai-lecture`, qui ne se fusionne pas.

@@ -18,7 +18,7 @@ Sous `referentiel/`, un élément par ligne :
 | `aliments.json` | les aliments |
 | `categories.json` | les catégories : nom, demi-vie de la confiance, marque « chère », aliment type |
 | `rayons.json` | les rayons de la liste de courses |
-| `sources/foodkeeper.csv` | les durées de FoodKeeper, version 128 de septembre 2018, recopiées sans changement |
+| `sources/foodkeeper.csv` | les durées de FoodKeeper et leurs conseils, version 128 de septembre 2018, recopiés sans changement |
 | `sources/fooddata.csv` | les portions de FoodData Central utilisées, jeu « SR Legacy » d'avril 2018 |
 
 Un aliment porte les champs du modèle de données, sauf son identifiant, tiré de
@@ -28,6 +28,10 @@ sa clé, ses dates et son origine. Chaque chiffre y dit d'où il vient :
 | --- | --- |
 | `conservation` | par emplacement : `ferme_jours_min`, `ferme_jours_max`, `ouvert_jours` ?, et sa `source` |
 | `mesures` | `densite_g_par_ml` ?, `poids_piece_g` ? : une `valeur` et sa `source` |
+
+Le `conditionnement_type`, l'achat le plus courant en France, fait exception :
+c'est un ordre de grandeur que le projet écrit, sans source, et qui ne sert qu'à
+estimer un niveau (« entamé »).
 
 Une `source` est `foodkeeper:<ligne>`, `fooddata:<portion>` ou `projet`. Deux
 lignes de FoodKeeper se joignent par un `+` : la seconde complète ce que la
@@ -44,42 +48,52 @@ l'échalote) le dit dans sa `raison`.
 4. Un aliment du placard dont la source ne chiffre l'ouverture qu'au frigo y va
    une fois ouvert : les deux emplacements portent cette durée ouverte, et le
    frigo garde l'aliment fermé aussi longtemps que le placard.
-5. Un fruit qui « se garde jusqu'à maturité » prend au placard sa durée du
-   frigo : presque toujours plus court que la réalité, jamais plus long.
+5. Un fruit qui « se garde jusqu'à maturité » n'a pas de chiffre au placard, et
+   la source compte ensuite depuis la maturité. Le projet écrit alors une durée
+   depuis l'achat, deux ou trois jours pour mûrir compris ; acheté mûr, le fruit
+   se garde moins.
 6. Un emplacement que la source déconseille ou ne chiffre pas n'a pas de
-   durée. L'aliment prend alors, à cet emplacement, celle de l'aliment type de
-   sa catégorie, s'il en a une.
+   durée, et rien ne la remplace : la règle de la péremption y refuse
+   d'estimer. Des anchois au placard ne prennent pas les cinq ans d'une
+   conserve. L'aliment type d'une catégorie ne sert qu'aux aliments que
+   l'utilisateur crée.
 7. Le projet n'écrit une durée que là où la source renvoie à l'emballage, ou
    vise un autre produit que le français. Il dit alors sa raison, et la
    `borne` : la ligne la plus proche de FoodKeeper, qu'il ne dépasse jamais.
    Sans ligne proche, la raison suffit.
+8. FoodKeeper joint parfois un conseil à une durée (« après cuisson »,
+   « congélation déconseillée »). Un chiffre tiré d'une telle ligne dit dans sa
+   `raison` ce qui s'applique, et l'emplacement disparaît si le conseil
+   contredit la durée : ni pizza surgelée au frigo, ni jambon au congélateur.
 
 ## Les règles des autres champs
 
-8. Un nom ou un synonyme ne désigne qu'un aliment. Un synonyme dit la même
+9. Un nom ou un synonyme ne désigne qu'un aliment. Un synonyme dit la même
    chose ou une variété : le roquefort est un fromage bleu, la sardine n'est
-   pas un maquereau.
-9. Un aliment compté en pièces a le poids d'une pièce, sans ce qui se jette (la
+   pas un maquereau. Il garde les allergènes et les régimes de l'aliment : des
+   raviolis ne sont pas un synonyme de pâtes fraîches.
+10. Un aliment compté en pièces a le poids d'une pièce, sans ce qui se jette (la
    peau de la banane, la coquille de l'œuf), comme la source le donne. Un liquide a sa densité,
    comme une farine, un sucre, une épice, un condiment et une aide à la
    pâtisserie, qu'une recette mesure à la cuillère.
-10. Les allergènes sont ceux de la recette usuelle. L'emballage fait foi : l'app
+11. Les allergènes sont ceux de la recette usuelle. L'emballage fait foi : l'app
     n'affirme jamais qu'un produit est sans allergène.
-11. Une étiquette de régime ne se pose que si elle vaut pour tout produit de cet
+12. Une étiquette de régime ne se pose que si elle vaut pour tout produit de cet
     aliment. Végétarien se prend au sens courant, sans chair animale ; la
     présure d'un fromage n'y compte pas. Halal et casher ne se posent que sur un
-    végétal brut ou un œuf.
-12. La demi-vie d'une catégorie suit la table de la confiance. Deux catégories
+    œuf, un fruit, un légume ou une herbe, bruts.
+13. La demi-vie d'une catégorie suit la table de la confiance. Deux catégories
     s'y ajoutent : la charcuterie, 7 jours, et les légumes de garde, 30 jours,
     pour que l'app ne demande pas chaque semaine s'il reste des oignons.
-13. Sont chers les viandes, les volailles, la charcuterie, les poissons et les
+14. Sont chers les viandes, les volailles, la charcuterie, les poissons et les
     fromages.
 
 ## Le contrôle
 
-`python3 -m referentiel`, lancé par les tests, refuse un chiffre qui ne se
+`PYTHONPATH=src python3 -m referentiel`, que les tests lancent aussi, refuse un chiffre qui ne se
 recalcule pas depuis sa source, un chiffre du projet sans raison ou moins
-prudent que sa borne, un champ absent ou inconnu, un nom partagé, une catégorie
+prudent que sa borne, un conseil de la source laissé sans réponse, une étiquette
+halal ou casher sur un aliment transformé, un champ absent ou inconnu, un nom partagé, une catégorie
 sans demi-vie, sans marque ou sans aliment type. Ajouter un aliment est une
 ligne : le contrôle dit ce qui lui manque.
 

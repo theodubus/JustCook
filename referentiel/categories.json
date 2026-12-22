@@ -3,7 +3,7 @@
 {"cle": "viande", "noms": {"fr": "viande"}, "demi_vie_jours": 3, "chere": true, "aliment_type": "steak", "densite_utile": false},
 {"cle": "volaille", "noms": {"fr": "volaille"}, "demi_vie_jours": 3, "chere": true, "aliment_type": "blanc-de-poulet", "densite_utile": false},
 {"cle": "charcuterie", "noms": {"fr": "charcuterie"}, "demi_vie_jours": 7, "chere": true, "aliment_type": "jambon-blanc", "densite_utile": false},
-{"cle": "poisson", "noms": {"fr": "poisson et fruits de mer"}, "demi_vie_jours": 3, "chere": true, "aliment_type": "cabillaud", "densite_utile": false},
+{"cle": "poisson", "noms": {"fr": "poisson et fruits de mer"}, "demi_vie_jours": 3, "chere": true, "aliment_type": "poisson-blanc", "densite_utile": false},
 {"cle": "oeuf", "noms": {"fr": "œufs"}, "demi_vie_jours": 7, "chere": false, "aliment_type": "oeuf", "densite_utile": false},
 {"cle": "laitage", "noms": {"fr": "laitages et beurre"}, "demi_vie_jours": 7, "chere": false, "aliment_type": "yaourt-nature", "densite_utile": false},
 {"cle": "fromage", "noms": {"fr": "fromages"}, "demi_vie_jours": 7, "chere": true, "aliment_type": "camembert", "densite_utile": false},

@@ -2,7 +2,7 @@
 
 import pytest
 
-from referentiel.sources import Duree, densite, durees, lire_extrait, poids_piece
+from referentiel.sources import Duree, conseils, densite, durees, lire_extrait, poids_piece
 
 
 def ligne(**champs):
@@ -61,10 +61,18 @@ def test_durees_ce_qui_se_garde_toujours_a_une_borne():
     assert durees([ligne(Pantry="Indefinitely")]) == {"placard": Duree(3650, 3650)}
 
 
-def test_durees_un_fruit_a_murir_prend_au_placard_sa_duree_du_frigo():
-    lue = ligne(Pantry="When Ripe", Refrigerate="3-5 Days")
-    assert durees([lue]) == {"placard": Duree(3, 5), "frigo": Duree(3, 5)}
-    assert durees([ligne(Pantry="When Ripe")]) == {}
+def test_durees_un_fruit_a_murir_n_a_pas_de_duree_au_placard():
+    assert durees([ligne(Pantry="When Ripe", Refrigerate="3-5 Days")]) == {"frigo": Duree(3, 5)}
+
+
+def test_conseils_de_chaque_emplacement():
+    lignes = [
+        {"Pantry_tips": "p", "DOP_Pantry_tips": "dp", "Refrigerate_tips": "r", "Freeze_Tips": ""},
+        {"DOP_Refrigerate_tips": "dr", "Freeze_Tips": "f", "DOP_Freeze_Tips": "df"},
+    ]
+    assert conseils(lignes, "placard") == ["p", "dp"]
+    assert conseils(lignes, "frigo") == ["r", "dr"]
+    assert conseils(lignes, "congelateur") == ["f", "df"]
 
 
 def test_durees_la_premiere_ligne_prime_et_les_suivantes_completent():
