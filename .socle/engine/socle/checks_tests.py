@@ -67,18 +67,27 @@ def capacites(ctx, r):
         r.erreur("adaptateur.capacites", trad("aucun adaptateur (`{adaptateur}`)",
                                               adaptateur=ctx.projet.chemins.adaptateur))
         return
-    caps = ctx.projet.adaptateur.get("capabilities", {})
+    for message in ecarts_au_contrat(ctx.projet.adaptateur):
+        r.erreur("adaptateur.capacites", message, ctx.projet.chemins.adaptateur)
+
+
+def ecarts_au_contrat(adaptateur: dict) -> list[str]:
+    """Ce qu'un adaptateur, lu, omet du contrat des adaptateurs : chaque
+    capacité déclarée, ou absente avec sa raison et son remplacement, et la
+    lecture des tests. Le contrôle et l'installeur, qui juge un adaptateur
+    propre au projet avant de le poser (B-0168), le lisent."""
+    res = []
+    caps = adaptateur.get("capabilities", {})
     for nom in CAPACITES:
         c = caps.get(nom)
-        if c is None:
-            r.erreur("adaptateur.capacites", trad("capacité « {nom} » non déclarée : une commande, ou `absent` "
-                                                  "+ `replacement`", nom=nom), ctx.projet.chemins.adaptateur)
+        if not isinstance(c, dict):
+            res.append(trad("capacité « {nom} » non déclarée : une commande, ou `absent` + `replacement`", nom=nom))
         elif "command" not in c and not ("absent" in c and "replacement" in c):
-            r.erreur("adaptateur.capacites", trad("capacité « {nom} » : ni `command`, ni `absent` avec "
-                                                  "`replacement`", nom=nom), ctx.projet.chemins.adaptateur)
-    if cfg_tests(ctx.projet) is None:
-        r.erreur("adaptateur.capacites", trad("section `[tests]` sans `function` : les tests creux ne peuvent "
-                                              "pas être détectés"), ctx.projet.chemins.adaptateur)
+            res.append(trad("capacité « {nom} » : ni `command`, ni `absent` avec `replacement`", nom=nom))
+    t = adaptateur.get("tests")
+    if not isinstance(t, dict) or "function" not in t:
+        res.append(trad("section `[tests]` sans `function` : les tests creux ne peuvent pas être détectés"))
+    return res
 
 
 @controle("tests.creux", par_adaptateur=True)
@@ -125,9 +134,11 @@ def creux(ctx, r):
         marques = [*f.attributs, f.entete, *f.lignes_corps]
         desactive = ignore and any(ignore.search(a) for a in [*f.attributs, f.entete, *corps_nu])
         if desactive and not (raison and any(raison.search(a) for a in marques)):
-            r.erreur("tests.creux", trad("test `{nom}` désactivé sans raison écrite", nom=f.nom), f.fichier, f.ligne)
+            r.erreur("tests.creux", trad("test `{nom}` désactivé sans raison écrite", nom=f.nom), f.fichier, f.ligne,
+                     f"désactivé {f.nom}")
         if not tests_lecture.affirme(f, assertion, aides, cfg):
-            r.erreur("tests.creux", trad("test `{nom}` sans assertion : il passe sans rien mesurer", nom=f.nom), f.fichier, f.ligne)
+            r.erreur("tests.creux", trad("test `{nom}` sans assertion : il passe sans rien mesurer", nom=f.nom), f.fichier, f.ligne,
+                     f"sans assertion {f.nom}")
         for k, ligne in enumerate(f.lignes_corps):
             precedente = f.lignes_corps[k - 1] if k else ""
             if VOULU.search(ligne) or VOULU.search(precedente):
@@ -137,7 +148,7 @@ def creux(ctx, r):
                     r.erreur("tests.creux", trad("assertion tautologique dans `{nom}` : « {ligne} » — si elle "
                                                  "est voulue (déterminisme), l'écrire : commentaire `socle: "
                                                  "voulu — <raison>`", nom=f.nom, ligne=ligne.strip()),
-                             f.fichier, f.ligne + k + 1)
+                             f.fichier, f.ligne + k + 1, f"tautologie {f.nom} : {ligne.strip()}")
     # Un groupe entier se désactive hors de tout test : une classe sous
     # `@unittest.skip`, un `describe.skip`, un `@Disabled` de classe, un
     # `skip` dans un `before`.
@@ -155,7 +166,7 @@ def creux(ctx, r):
             if not (raison and raison.search(ligne)):
                 r.erreur("tests.creux", trad("groupe de tests désactivé sans raison écrite : « {ligne} »",
                                              ligne=ligne.strip()[:80]),
-                         chemin, i + 1)
+                         chemin, i + 1, f"groupe désactivé : {ligne.strip()[:80]}")
 
 
 def _nomme(texte: str, nom: str) -> bool:
@@ -168,30 +179,88 @@ def _nomme(texte: str, nom: str) -> bool:
 def _justifie(ctx, nom: str) -> str | None:
     """Une validation humaine, ou une spécification que l'humain a changée et
     qui nomme le test (politique, point 2) : une spécification que l'agent écrit dans le même travail ne
-    l'autorise pas à changer le test."""
+    l'autorise pas à changer le test. La validation est de la plage, ou
+    d'avant elle sous la règle de `Contexte.hors_plage` (D-0189)."""
     for d in ctx.validations:
         if _nomme(d.texte, nom):
             return trad("validé par {id}", id=d.id)
+    d = _hors_plage(ctx, nom)[0]
+    if d:
+        return trad("validé par {id}", id=d.id)
     for c in _specs_nommant(ctx, nom):
         if _ecrite_par_l_humain(ctx, c, nom):
             return trad("spécification changée par l'humain : {chemin}", chemin=c)
     return None
 
 
-def _en_attente(ctx, nom: str) -> str | None:
-    """À la fin du tour seulement (étage agent), une demande en attente,
-    poussée telle quelle, qui nomme le test : le travail qui attend
-    la réponse de l'humain peut rester dans l'arbre, au lieu d'être remisé
-    hors de la mémoire. Le commit et la CI le refusent toujours."""
-    from socle import requests as demandes
+def _hors_plage(ctx, nom: str):
+    """La validation d'avant la plage qui couvre le test ou le fichier de
+    cas `nom`, et sinon ce qu'un refus en dit (`Contexte.hors_plage`)."""
+    return ctx.hors_plage(lambda texte: _nomme(texte, nom), lambda parent: _intact(ctx, parent, nom))
 
-    if ctx.etage != "agent":
+
+def _intact(ctx, parent: str, nom: str) -> bool:
+    """Le test ou le fichier de cas `nom` est, au point de départ, tel
+    qu'au commit `parent` : un fichier de cas en entier ; un test par son
+    corps, son en-tête et ses attributs, dans les mêmes fichiers. Un test
+    déplacé dans un autre fichier a bougé. Seuls les fichiers de tests
+    changés entre les deux se relisent : les autres portent les mêmes
+    tests."""
+    motifs = ctx.projet.gf("tests", "case_paths", defaut=[]) or []
+    if motifs and outils.filtrer([nom], motifs):
+        return outils.lire_a(ctx.racine, parent, nom) == outils.lire_a(ctx.racine, ctx.depart, nom)
+    cfg = cfg_tests(ctx.projet)
+    if cfg is None:
+        return False
+
+    def formes(rev: str, chemins: list[str]) -> list[tuple[str, str]]:
+        res = []
+        for c in chemins:
+            for f in tests_lecture.extraire(outils.lire_a(ctx.racine, rev, c) or "", c, cfg):
+                if f.est_test and f.nom == nom:
+                    res.append((c, re.sub(r"\s+", " ", "\n".join([*f.attributs, f.entete, f.corps]))))
+        return sorted(res)
+
+    changes = fichiers_tests(ctx, ctx.projet.hors_tiers(outils.fichiers_changes(ctx.racine, parent, ctx.depart)))
+    return formes(parent, changes) == formes(ctx.depart, changes)
+
+
+def _en_attente(ctx, nom: str) -> str | None:
+    """Une demande en attente, poussée telle quelle, qui nomme le test (ou
+    cite le fichier de cas) : à la fin du tour (étage agent), le travail qui
+    attend la réponse de l'humain peut rester dans l'arbre ; si la branche
+    par défaut exige la CI du socle, il se commite (étage git) et se pousse
+    aussi (le hook avant push, qui juge la plage comme la CI), la CI le
+    refusant jusqu'à la réponse : la tolérance des fichiers protégés de
+    D-0071, sous la même condition (D-0147). La CI le refuse toujours."""
+    from socle import requests as demandes
+    from socle.checks_ratchet import fusion_gardee
+
+    if ctx.etage != "agent" and not (ctx.etage == "git" or ctx.avant_push):
         return None
     for d in ctx.demandes:
         if (d.id and d.reponse is None and d.entree is not None and "retiree" not in d.entree.meta
                 and _nomme(d.texte, nom) and demandes.illisible(ctx.projet, d) is None):
+            if ctx.etage != "agent" and not fusion_gardee(ctx.projet):
+                return None
             return d.id
     return None
+
+
+def _dire_en_attente(ctx, r, quoi: str, attente: str, fichier: str, ligne: int | None = None):
+    """Le changement qu'une demande en attente couvre : un avertissement,
+    qui dit s'il se commite et se pousse (la branche par défaut exige la CI
+    du socle) ou s'il attend la réponse dans l'arbre."""
+    from socle.checks_ratchet import fusion_gardee
+
+    if fusion_gardee(ctx.projet):
+        r.avertir("tests.attendus", trad("{quoi}, en attente de {attente} : il se commite et se pousse, la CI le "
+                                         "refuse jusqu'à la réponse de l'humain, qui le lit dans la pull request",
+                                         quoi=quoi, attente=attente), fichier, ligne)
+    else:
+        r.avertir("tests.attendus", trad("{quoi}, en attente de {attente} : le tour peut finir, le commit "
+                                         "et la CI attendent la réponse de l'humain",
+                                         quoi=quoi, attente=attente), fichier, ligne)
 
 
 def _specs_nommant(ctx, nom: str) -> list[str]:
@@ -256,13 +325,12 @@ def _fichiers_de_cas(ctx, r):
         if pourquoi:
             r.avertir("tests.attendus", f"{quoi} ({pourquoi})", c)
         elif attente:
-            r.avertir("tests.attendus", trad("{quoi}, en attente de {attente} : le tour peut finir, le commit "
-                                             "et la CI attendent la réponse de l'humain",
-                                             quoi=quoi, attente=attente), c)
+            _dire_en_attente(ctx, r, quoi, attente, c)
         else:
-            r.erreur("tests.attendus", trad("{quoi} — {n} ligne(s) d'un fichier de cas changée(s) ou retirée(s) : "
-                                            "un cas existant ne change qu'avec une demande validée qui cite ce "
-                                            "fichier (politique, point 2)", quoi=quoi, n=len(retires)), c)
+            r.erreur("tests.attendus", trad("{faute}{note}", faute=trad(
+                "{quoi} — {n} ligne(s) d'un fichier de cas changée(s) ou retirée(s) : un cas existant ne change "
+                "qu'avec une demande validée qui cite ce fichier (politique, point 2)", quoi=quoi, n=len(retires)),
+                note=_hors_plage(ctx, c)[1]), c)
 
 
 @controle("tests.attendus", base=True, par_adaptateur=True)
@@ -305,22 +373,48 @@ def attendus(ctx, r):
         else:
             paires += [(a, min(nouveaux, key=lambda b: sum((valeurs(a) - valeurs(b)).values()), default=None))
                        for a in anciens]
-    def signaler(nom, fichier, ligne, quoi, faute):
+    juge = juge_des_skills(ctx)
+
+    def suit(f, enonces_perdus, reste=None) -> str | None:
+        """Le gabarit de skill que suit ce que le test `f`, lu à la base,
+        perd (ADR-0110, ADR-0111) : il lit un skill, chaque assertion perdue
+        a ses phrases, que le juge accepte une à une, et le reste du test
+        supprimé les siennes, ensemble ; `None` sinon."""
+        if ctx.projet.mode != config.MODE_AMONT:
+            return None
+        if not lit_un_skill(ctx.lire_base(f.fichier) or "", f.fichier, f, cfg):
+            return None
+        gabarit = None
+        for e in enonces_perdus:
+            g = juge(phrases([e], cfg))
+            if g is None:
+                return None
+            gabarit = gabarit or g
+        if reste is not None:
+            g = juge(phrases(reste, cfg))
+            if g is None:
+                return None
+            gabarit = gabarit or g
+        return gabarit
+
+    def signaler(nom, fichier, ligne, quoi, faute, suivi=None):
         pourquoi = _justifie(ctx, nom)
+        if not pourquoi and suivi:
+            pourquoi = trad("il suit le gabarit `{gabarit}`, en mode amont", gabarit=suivi)
         attente = None if pourquoi else _en_attente(ctx, nom)
         if pourquoi:
             r.avertir("tests.attendus", f"{quoi} ({pourquoi})", fichier, ligne)
         elif attente:
-            r.avertir("tests.attendus", trad("{quoi}, en attente de {attente} : le tour peut finir, le commit "
-                                             "et la CI attendent la réponse de l'humain",
-                                             quoi=quoi, attente=attente), fichier, ligne)
+            _dire_en_attente(ctx, r, quoi, attente, fichier, ligne)
         else:
-            r.erreur("tests.attendus", faute + _note_agent(ctx, nom), fichier, ligne)
+            r.erreur("tests.attendus", trad("{faute}{note}", faute=faute,
+                                            note=_note_agent(ctx, nom) + _hors_plage(ctx, nom)[1]), fichier, ligne)
 
     hors: dict[str, list[tuple[str, str]]] = {}
 
     def lits(f) -> Counter:
-        return tests_lecture.litteraux("\n".join([*f.attributs, f.entete, f.corps]), cfg)
+        # La documentation qui ouvre le corps n'affirme rien (B-0430).
+        return tests_lecture.litteraux("\n".join([*f.attributs, f.entete, sans_documentation(f.corps)]), cfg)
 
     for a, b in paires:
         if b is None:
@@ -328,22 +422,26 @@ def attendus(ctx, r):
                 continue  # déplacé tel quel
             signaler(a.nom, a.fichier, a.ligne, trad("test `{nom}` supprimé", nom=a.nom),
                      trad("test `{nom}` supprimé sans validation humaine ni changement de spécification qui le "
-                          "nomme", nom=a.nom))
+                          "nomme", nom=a.nom),
+                     suit(a, list(tests_lecture.enonces(sans_documentation(a.corps).splitlines(), assertion, cfg)),
+                          [*a.attributs, sans_documentation(a.corps)]))
             continue
         disparues = valeurs(a) - valeurs(b)
         if disparues:
             exemple = tests_lecture.enonces(a.lignes_corps, assertion, cfg)[next(iter(disparues))][0]
             signaler(a.nom, b.fichier, b.ligne, trad("assertion changée dans `{nom}`", nom=a.nom),
                      trad("assertion changée ou retirée dans `{nom}` : « {exemple} » — valeur attendue "
-                          "modifiée sans spécification ni validation humaine", nom=a.nom, exemple=exemple))
+                          "modifiée sans spécification ni validation humaine", nom=a.nom, exemple=exemple),
+                     suit(a, list(disparues)))
             continue
         # Une valeur attendue vit aussi hors de la ligne d'assertion : une
         # variable, une table, un paramètre. Rien ne la distingue d'une
         # donnée de test : elle est dite, pas refusée.
         valeurs_parties = lits(a) - lits(b)
-        if valeurs_parties and not _justifie(ctx, a.nom):
+        if valeurs_parties and not _justifie(ctx, a.nom) and not (
+                valeurs_de_phrase(valeurs_parties) and suit(a, [], list(valeurs_parties))):
             hors.setdefault(b.fichier, []).append((b.nom, next(iter(valeurs_parties))))
-    _attendus_hors_tests(ctx, cfg, avant_fichiers, [b for _, b in paires if b is not None], hors)
+    _attendus_hors_tests(ctx, cfg, avant_fichiers, [b for _, b in paires if b is not None], hors, suit)
     for fichier, liste in sorted(hors.items()):
         noms = sorted({n for n, _ in liste})
         r.avertir("tests.attendus", trad(
@@ -354,12 +452,13 @@ def attendus(ctx, r):
             fichier)
 
 
-def _attendus_hors_tests(ctx, cfg, chemins, apres, hors):
+def _attendus_hors_tests(ctx, cfg, chemins, apres, hors, suit=None):
     """Une valeur des fichiers de test hors de tout test (une constante, une
     aide qui affirme) : retirée ou changée, elle compte pour chaque test qui
     nomme sa constante ou son aide. Dans un fichier de code, seules ses
     lignes de test comptent : le module de tests de Rust, jamais le code de
-    production."""
+    production. Une phrase qui suit le gabarit d'un skill, en mode amont,
+    ne compte pas (`juge_des_skills`)."""
     chemins_code, exclus_code, _ = config_code(ctx.projet)
 
     def reste(texte, chemin) -> list[str]:
@@ -392,8 +491,185 @@ def _attendus_hors_tests(ctx, cfg, chemins, apres, hors):
             if not touches:
                 continue  # une valeur qu'aucun test ne nomme n'en est pas une valeur attendue
             for b in touches:
+                if suit is not None and valeurs_de_phrase([valeur]) and suit(b, [], [valeur]):
+                    continue
                 if not _justifie(ctx, b.nom):
                     hors.setdefault(b.fichier, []).append((b.nom, valeur))
+
+
+# Une phrase d'un test : une chaîne littérale d'au moins ce nombre de
+# caractères, préfixe et guillemets ôtés, blancs réduits (ADR-0110).
+PHRASE_MIN = 12
+_GUILLEMETS = re.compile(r'[A-Za-z]*("""|\'\'\'|"|\'|`)([\s\S]*)\1')
+_DOCUMENTATION = re.compile(r'\A\s*[A-Za-z]*("""|\'\'\'|"|\'|`)(?:\\.|(?!\1)[\s\S])*?\1[ \t]*(?:\n|\Z)')
+
+
+def phrases(textes, cfg: dict) -> list[str]:
+    """Les phrases de textes de test : leurs chaînes littérales d'au moins
+    douze caractères, sans préfixe ni guillemets, blancs réduits. Un nombre,
+    une clé courte n'en sont pas."""
+    res = []
+    for texte in textes:
+        for lit in tests_lecture.litteraux(texte, cfg):
+            m = _GUILLEMETS.fullmatch(lit)
+            p = " ".join(m.group(2).split()) if m else ""
+            if len(p) >= PHRASE_MIN and p not in res:
+                res.append(p)
+    return res
+
+
+def sans_documentation(corps: str) -> str:
+    """Le corps d'un test sans la chaîne qui l'ouvre, seule sur sa ligne (la
+    docstring de Python) : elle documente le test, elle n'affirme rien."""
+    return _DOCUMENTATION.sub("", corps, count=1)
+
+
+# Les textes de l'agent du produit, dans le paquet du moteur : les gabarits
+# des skills (ADR-0110), le gabarit d'`AGENTS.md` et le guide (T-0275).
+TEXTES_DE_L_AGENT = ("templates/skills/*/SKILL*.md", "templates/AGENTS*.md", "HELP*.md")
+GABARIT_D_AGENTS = "templates/AGENTS*.md"
+# Les sections du gabarit d'`AGENTS.md` qui disent les règles qu'aucun
+# script n'applique : leurs phrases restent sous validation (B-0428).
+_SECTION_GARDEE = re.compile(r"(?:Politique d'autonomie|Ne jamais|Autonomy policy|Never)\b")
+_TITRE = re.compile(r"^(#{1,6})[ \t]+(.*)$", re.M)
+# Ce qui remplace une section gardée ôtée d'un texte : aucune phrase ne
+# l'enjambe.
+_COUPURE = "\n\x00\n"
+
+
+def sections_gardees(texte: str) -> tuple[list[str], str]:
+    """Les sections « Politique d'autonomie » et « Ne jamais » d'un gabarit
+    d'`AGENTS.md` (« Autonomy policy », « Never »), titre compris, chacune
+    jusqu'au titre suivant de même niveau ou plus haut ; et le texte sans
+    elles, chaque section ôtée remplacée par une coupure qu'aucune phrase
+    n'enjambe."""
+    titres = list(_TITRE.finditer(texte))
+    gardees, reste, debut = [], [], 0
+    for i, t in enumerate(titres):
+        if t.start() < debut or not _SECTION_GARDEE.match(t.group(2)):
+            continue
+        fin = next((u.start() for u in titres[i + 1:] if len(u.group(1)) <= len(t.group(1))), len(texte))
+        gardees.append(texte[t.start():fin])
+        reste.append(texte[debut:t.start()])
+        debut = fin
+    reste.append(texte[debut:])
+    return gardees, _COUPURE.join(reste)
+
+
+def juge_des_skills(ctx):
+    """En mode amont, le juge des phrases qu'un test perd (ADR-0110,
+    T-0275) : il rend le texte de l'agent du produit qu'elles suivent, sinon
+    `None`. Les textes de l'agent sont les gabarits de skills, le gabarit
+    d'`AGENTS.md` et le guide (`HELP.md`). Les phrases le suivent quand
+    chacune était, à la base, dans un texte de l'agent que la plage change,
+    que l'une au moins n'est plus dans aucun texte de l'agent, et qu'aucune
+    n'était, à la base, dans un module Python du moteur (une phrase qu'il
+    imprime est un comportement), dans un autre fichier du paquet (un
+    format que l'humain a validé : `FORMAT.md`, les gabarits des demandes,
+    les notes de version), ni dans les sections « Politique d'autonomie »
+    et « Ne jamais » du gabarit d'`AGENTS.md`. Hors du mode amont, ou sans
+    texte de l'agent changé, il rend toujours `None`."""
+    def rien(perdues):
+        return None
+
+    if ctx.projet.mode != config.MODE_AMONT:
+        return rien
+    paquet = ctx.projet.dossier_moteur.rstrip("/") + "/socle/"
+    motif = [paquet + m for m in TEXTES_DE_L_AGENT]
+    changes = sorted(outils.filtrer(ctx.changes, motif))
+    if not changes:
+        return rien
+
+    def reduit(texte: str | None) -> str:
+        return " ".join((texte or "").split())
+
+    agents = set(outils.filtrer(ctx.fichiers_base, [paquet + GABARIT_D_AGENTS]))
+    avant = {c: reduit(sections_gardees(ctx.lire_base(c) or "")[1] if c in agents else ctx.lire_base(c))
+             for c in changes}
+    maintenant = [reduit(ctx.lire(c)) for c in outils.filtrer(ctx.fichiers, motif)]
+    gardees = [reduit(s) for c in sorted(agents) for s in sections_gardees(ctx.lire_base(c) or "")[0]]
+    modules: list[str] = []
+    autres: list[str] = []
+
+    def juge(perdues: list[str]) -> str | None:
+        if not perdues:
+            return None
+        sources = {}
+        for p in perdues:
+            source = next((c for c, texte in avant.items() if p in texte), None)
+            if source is None:
+                return None
+            sources[p] = source
+        quittee = next((p for p in perdues if not any(p in texte for texte in maintenant)), None)
+        if quittee is None:
+            return None
+        if any(p in s for p in perdues for s in gardees):
+            return None
+        if not modules:
+            for c in outils.filtrer(ctx.fichiers_base, [paquet + "**/*.py"]):
+                modules.extend(chaines_du_moteur(ctx.lire_base(c) or ""))
+        if any(p in m or m in p for p in perdues for m in modules):
+            return None
+        if not autres:
+            textes = set(outils.filtrer(ctx.fichiers_base, motif))
+            autres.extend(reduit(ctx.lire_base(c)) for c in outils.filtrer(ctx.fichiers_base, [paquet + "**"])
+                          if c not in textes and not c.endswith(".py"))
+        if any(p in texte for p in perdues for texte in autres):
+            return None
+        return sources[quittee]
+
+    return juge
+
+
+def chaines_du_moteur(texte: str) -> list[str]:
+    """Ce qu'un module Python du moteur peut imprimer : ses chaînes, les
+    concaténations assemblées, coupées à leurs paramètres (`{x}`), blancs
+    réduits, d'au moins douze caractères ; le texte entier si le module ne
+    se lit pas. Le moteur est écrit en Python : le lire ainsi ne fait
+    connaître au moteur aucun langage d'un projet."""
+    import ast
+
+    try:
+        arbre = ast.parse(texte)
+    except (SyntaxError, ValueError):
+        return [" ".join(texte.split())]
+    res = []
+    for n in ast.walk(arbre):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            for morceau in re.split(r"\{[^{}]*\}", n.value):
+                m = " ".join(morceau.split())
+                if len(m) >= PHRASE_MIN:
+                    res.append(m)
+    return res
+
+
+# Un test lit un texte de l'agent quand son corps, ou une aide de son
+# fichier qu'il nomme, nomme un skill, le gabarit d'`AGENTS.md` ou le guide.
+_LIT_UN_TEXTE_DE_L_AGENT = re.compile(r"SKILL|skills|AGENTS|HELP")
+
+
+def lit_un_skill(texte: str, chemin: str, test, cfg: dict) -> bool:
+    """Le test `test` du fichier `chemin` (son texte : `texte`) lit un texte
+    de l'agent : son corps, ou le corps d'une aide de son fichier qu'il
+    nomme, nomme un skill (`SKILL`, `skills`), `AGENTS` ou `HELP`. Un test
+    de comportement qui n'en lit aucun n'est jamais jugé sur leur texte
+    (ADR-0111, T-0275)."""
+    corps = "\n".join([*test.attributs, test.corps])
+    if _LIT_UN_TEXTE_DE_L_AGENT.search(corps):
+        return True
+    return any(_nomme(corps, a.nom) and _LIT_UN_TEXTE_DE_L_AGENT.search(a.corps)
+               for a in tests_lecture.extraire(texte, chemin, cfg) if not a.est_test)
+
+
+def valeurs_de_phrase(valeurs) -> bool:
+    """Toutes les valeurs données (des littéraux) sont des phrases, hors des
+    chaînes vides : un nombre, une clé courte n'en sont pas."""
+    for v in valeurs:
+        m = _GUILLEMETS.fullmatch(v)
+        p = " ".join(m.group(2).split()) if m else v
+        if p and len(p) < PHRASE_MIN or not m:
+            return False
+    return True
 
 
 def _note_agent(ctx, nom: str) -> str:
@@ -426,7 +702,7 @@ def config_code(projet) -> tuple[list, list, str | None]:
 
 def dispenses_tests(ctx, r) -> set[str]:
     noms = set()
-    for c in ctx.commits:
+    for c in ctx.commits_du_projet:
         for v in langue.trailers(c["message"]).get("dispense-test", []):
             m = DISPENSE_TEST.match(v.strip())
             if not m:
@@ -480,6 +756,11 @@ def code_teste(ctx, r):
             nommes.append(tests_lecture.sans_commentaires(texte, cfg))
     nommes = "\n".join(nommes)
     dispenses = dispenses_tests(ctx, r)
+    # Les dispenses écrites hors du dernier paragraphe du message, qui ne
+    # valent pas : le refus nomme leur commit, pour dire où les écrire ; au
+    # hook commit-msg, c'est le commit en cours.
+    egarees = [(trad("en cours") if c["sha"] == "en-cours" else c["sha"][:7], v) for c in ctx.commits_du_projet
+               for v in langue.trailers_hors_bloc(c["message"]).get("dispense-test", [])]
     # Un fichier renommé se compare à son ancien nom : ses fonctions n'y sont
     # pas nouvelles.
     ancien_nom = {neuf: ancien for ancien, neuf in ctx.renommes.items()}
@@ -501,14 +782,26 @@ def code_teste(ctx, r):
                       if f.nom in avant else
                       trad("fonction `{nom}` ajoutée, qu'aucun test ne nomme : écrire le test qui l'appelle, ou la "
                            "dispenser par un trailer de commit `Dispense-test: {nom} — <raison>`", nom=f.nom))
+            shas = list(dict.fromkeys(sha for sha, v in egarees
+                                      if re.search(rf"(?<![\w]){re.escape(f.nom)}(?![\w])", v)))
+            if shas:
+                texte_ += trad(" ; le commit {sha} porte une ligne `Dispense-test:` qui la nomme, hors du dernier "
+                               "paragraphe de son message, où les trailers ne se lisent pas : la mettre dans ce "
+                               "dernier paragraphe, avec les autres trailers (les lignes d'attribution comprises)",
+                               sha=", ".join(shas))
             r.erreur("tests.code-teste", texte_, chemin, f.ligne)
 
 
 def est_correctif(projet, message: str) -> bool:
+    """Un correctif : son sujet suit `[regression] fix_subject`, ou il porte
+    `Corrige:` ou `Fixes:` dans le dernier paragraphe de son message, comme
+    git lit les trailers, ou hors de lui (ADR-0109) : une telle ligne, que
+    git ne lit pas, dit encore ce que l'auteur voulait dire, et son test de
+    régression se vérifie au lieu d'être sauté en silence."""
     sujet = message.strip().splitlines()[0] if message.strip() else ""
     motif = projet.gf("regression", "fix_subject", defaut=FIX_DEFAUT)
-    tr = outils.trailers(message)
-    return bool(re.search(motif, sujet)) or "corrige" in tr or "fixes" in tr
+    return (bool(re.search(motif, sujet)) or "corrige" in langue.trailers(message)
+            or "corrige" in langue.trailers_hors_bloc(message))
 
 
 @controle("tests.regression", etages=("ci",), base=True, lent=True, par_adaptateur=True)
@@ -539,7 +832,20 @@ def regression(ctx, r):
             r.avertir("tests.regression", trad("{sha} « {sujet} » : correctif qui ne touche que des fichiers "
                                                "tiers : non jugé", sha=sha[:10], sujet=sujet))
             continue
+        memoire = ctx.projet.chemins.memoire.rstrip("/") + "/"
+        if touches and all(f.startswith(memoire) for f in touches):
+            # Une entrée de la mémoire corrigée : aucun code, rien qu'un test
+            # puisse prouver (B-0359).
+            r.avertir("tests.regression", trad("{sha} « {sujet} » : correctif qui ne touche que la mémoire : "
+                                               "non jugé", sha=sha[:10], sujet=sujet))
+            continue
         hors = hors_de_tout_adaptateur(ctx.projet, touches)
+        if hors and all(f.startswith(memoire) or est_documentation(f) for f in hors):
+            # La documentation, et la mémoire qui l'accompagne : rien qu'un
+            # test prouverait (B-0373, D-0235).
+            r.avertir("tests.regression", trad("{sha} « {sujet} » : correctif qui ne touche que la documentation "
+                                               "et la mémoire : non jugé", sha=sha[:10], sujet=sujet))
+            continue
         if hors:
             # Aucun adaptateur ne juge ses fichiers : aucun test ne peut le
             # prouver ici. Une demande validée qui le nomme l'admet (D-0088).
@@ -623,6 +929,13 @@ def hors_de_tout_adaptateur(projet, touches: list[str]) -> list[str]:
         return f.startswith((config.DOSSIER + "/", memoire)) or f.endswith(".md")
 
     return sorted(touches, key=lambda f: (accompagne(f), f))
+
+
+def est_documentation(chemin: str) -> bool:
+    """Un fichier de la documentation du projet, pour `tests.regression` :
+    un texte Markdown hors du dossier du socle, que nul test ne prouve
+    (B-0373)."""
+    return chemin.endswith(".md") and not chemin.startswith(config.DOSSIER + "/")
 
 
 def corrige_son_code(ctx, parent: str, sha: str) -> bool:

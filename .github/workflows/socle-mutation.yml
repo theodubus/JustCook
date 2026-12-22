@@ -38,6 +38,7 @@ jobs:
       - name: pytest et mutmut
         run: python3 -m pip install pytest mutmut
       - uses: actions/setup-java@v5
+        if: hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') != ''
         with:
           distribution: temurin
           java-version: 21
