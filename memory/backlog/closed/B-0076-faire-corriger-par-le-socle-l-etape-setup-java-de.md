@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0076 — Faire corriger par le socle l'étape setup-java de sa CI, qui échoue sans fichier Gradle
 
-> statut : ouvert · origine : J-2026-11-10-C · pour : humain · lu : backlog@8e3ebb55
+> statut : fait · origine : J-2026-11-10-C · pour : humain · lu : backlog@8e3ebb55 · ref : J-2026-12-22-E
 
 La CI du socle 0.2.0 échoue sur JustCook avant tout contrôle : l'étape
 `actions/setup-java@v5` de l'adaptateur Kotlin maintenu demande le cache de
@@ -15,5 +15,5 @@ fichier Gradle. Puis une mise à jour du socle ici.
 
 ## Satisfait quand
 
-- [ ] le socle publie une version dont la CI passe sur un dépôt sans fichier Gradle
-- [ ] JustCook est mis à jour, et la CI de sa pull request est verte
+- [x] le socle publie une version dont la CI passe sur un dépôt sans fichier Gradle
+- [x] JustCook est mis à jour, et la CI de sa pull request est verte
