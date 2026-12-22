@@ -15,3 +15,4 @@ format = 4
 ".claude/skills/socle-direction-review/SKILL.md" = "sha256:2331440bd2566078493b8d59457abf20d8b4b51554430115ddcddfe8f7db64d4"
 ".claude/skills/socle-handoff/SKILL.md" = "sha256:d55780836cceae44875a237588b93c5b1b3f3ef990b58bf94431c6e9d43e10ba"
 ".claude/skills/socle-update/SKILL.md" = "sha256:4bcb4befbbb2ee70f3ee71e9a3f42d81c06411c66b081cf726b2f2d9701800fc"
+".socle/adapters/kotlin.toml" = "sha256:27a2e311f153cfbb0a8cde3919c212640a53591f758a870cf374b5e58e040610"
