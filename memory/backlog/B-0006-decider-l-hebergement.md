@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0006 — Décider l'hébergement
 
-> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@b93c1450 · après : B-0005
+> statut : ouvert · origine : J-2026-10-31-B · lu : backlog@b93c1450 · après : B-0005, D-0044
 
 Une des cinq décisions qui conditionnent la phase 0
 (fichier:memory/archives/806c4323-Cadrage___Assistant_cuisine_1.md#décisions-à-prendre).
@@ -18,3 +18,5 @@ Le serveur domestique et son GPU sont une question ouverte (B-0010).
 Posée à Théo le 2026-10-31 (D-0013), puis retirée à sa demande : elle se
 repose avant le prototype de synchronisation, qui l'attend
 (J-2026-10-31-M).
+
+Reposée le 2026-12-22, l'app ayant son squelette : D-0044.

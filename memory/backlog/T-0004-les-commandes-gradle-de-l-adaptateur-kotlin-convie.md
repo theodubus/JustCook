@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0004 — Les commandes Gradle de l'adaptateur Kotlin conviennent à l'organisation de l'app
 
-> statut : ouvert · origine : J-2026-12-22-M · après : T-0001 · besoin : B-0020 · lu : backlog@2ad474d9
+> statut : ouvert · origine : J-2026-12-22-M · après : T-0001, D-0043 · besoin : B-0020 · lu : backlog@2ad474d9
 
 Ce qui reste de B-0020 : la copie Kotlin de l'adaptateur porte les commandes
 d'un projet Gradle simple, et celles d'un projet Compose Multiplatform ont
