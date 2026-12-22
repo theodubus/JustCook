@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0014 — Les sources du référentiel sont choisies, et leur licence vérifiée compatible avec tout choix de licence du projet
 
-> statut : ouvert · origine : J-2026-12-22-AI · besoin : B-0026 · lu : backlog@2b6b3fb3
+> statut : fait · origine : J-2026-12-22-AI · besoin : B-0026 · lu : backlog@2b6b3fb3 · ref : ce commit
 
 Un choix réversible : la décision est écrite (ADR-0024).
 
