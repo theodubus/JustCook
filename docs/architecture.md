@@ -153,8 +153,8 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 
 | Choix | Recommandation du cadrage | Comment il se tranche | Sujet |
 | --- | --- | --- | --- |
-| Synchronisation | maison, par union des journaux | un prototype à deux appareils, puis une demande | B-0007 |
-| Langage du serveur | Python, avec FastAPI | une demande, si un serveur est retenu | B-0008 |
+| Synchronisation | maison, par union des journaux | en phase 4 : un prototype à deux appareils, puis une demande | B-0007 |
+| Langage du serveur | Python, avec FastAPI | en phase 4, par une demande | B-0008 |
 | Licence | AGPL v3 pour garder ouverts les forks hébergés, MIT pour l'adoption | une demande, avant la publication | B-0009 |
 
 ## Les décisions

@@ -17,3 +17,5 @@ Décision coûteuse à défaire : elle se conclut par une demande à l'humain.
 
 Le prototype à deux appareils est un sujet à part, que celui-ci attend ;
 la demande qui tranche part de ses mesures.
+
+En phase 4 depuis le 2026-12-22, avec le serveur (D-0045).

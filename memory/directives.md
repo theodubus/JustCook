@@ -25,16 +25,6 @@ Une demande se pose quand l'entrée qui l'attend devient prête ; D-0007 à
 D-0015, retirées ce jour-là, se reprennent alors, empreintes relues. Une
 entrée qui revient à Théo prend « pour : humain » quand elle devient prête.
 
-## C-0003 — Ne rien pousser sur main ; ouvrir les pull requests sans les fusionner
-
-> statut : levée · source : J-2026-10-31-N · date : 2026-10-31 · levée-par : D-0040
-
-> « Mets à jour le socle de ce dépôt depuis la branche main de
-> theodubus/memory, puis ouvre une pull request vers main, sans la
-> fusionner. »
->
-> « Ne pousse rien sur main. »
-
 ## C-0004 — N'ajouter aucun autre dépôt à la session
 
 > statut : en vigueur · source : J-2026-10-31-O · date : 2026-10-31
