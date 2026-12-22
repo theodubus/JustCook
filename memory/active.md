@@ -7,7 +7,7 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 Aucun lot. Le backlog converti est corrigé, à la demande de Théo, sans rien
 commencer d'autre (J-2026-12-22-G). La place des quatre objectifs, B-0001 à
-B-0004, attend sa réponse à une demande.
+B-0004, attend sa réponse à D-0039.
 
 ## Prochaines étapes
 
