@@ -14,11 +14,22 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        jvmTest.dependencies {
+            implementation(project.dependencies.platform(libs.junit.bom))
+            implementation(libs.junit.jupiter.api)
+            implementation(libs.kotlinx.serialization.json)
+            runtimeOnly(libs.junit.lanceur)
+        }
     }
 }
 
+/** Les cas d'essai en données (ADR-0003), rejoués par RejeuDesCasTest. */
+val cas = rootProject.layout.projectDirectory.dir("docs/specs")
+
 tasks.named<Test>("jvmTest") {
     useJUnitPlatform()
+    inputs.files(fileTree(cas) { include("*.cas.json") }).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("justcook.cas", cas.asFile.path)
 }
 
 /** Ce que le domaine a le droit de voir : la bibliothèque standard de Kotlin. */
