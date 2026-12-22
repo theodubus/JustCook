@@ -11,7 +11,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Les règles écrites, chacune sous le nom de son fichier de cas. */
-private val reglesEcrites: Map<String, Regle> = emptyMap()
+private val reglesEcrites: Map<String, Regle> = mapOf(
+    "conversions" to conversions,
+)
 
 /**
  * Les règles que la phase 1 écrira, avec leur besoin au backlog. Une règle
@@ -19,7 +21,6 @@ private val reglesEcrites: Map<String, Regle> = emptyMap()
  */
 private val reglesAEcrire: Map<String, String> = mapOf(
     "confiance" to "B-0028",
-    "conversions" to "B-0025",
     "dlc" to "B-0027",
     "questions-du-jour" to "B-0028",
     "stock-journal" to "B-0024",
