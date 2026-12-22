@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0075 — Proposer Gemma 4 E4B aux téléphones qui ont la mémoire de le charger
 
-> statut : ouvert · origine : J-2026-11-08-G · après : B-0034 · lu : ADR-0016@cb634f75, ADR-0017@d6f49b8a, B-0034@38fb9db7, backlog@f0821ab9
+> statut : ouvert · origine : J-2026-11-08-G · après : B-0034 · lu : ADR-0016@cb634f75, ADR-0017@d6f49b8a, B-0034@38fb9db7, backlog@f0821ab9 · réserve : ne se juge qu'une fois la consigne réglée sur de vrais tickets (B-0034, B-0017) · trié : L-0002
 
 Sur les photos de produits du banc, Gemma 4 E4B suit bien mieux la
 consigne qu'E2B (score 0,45 contre 0,10), à reconnaissance égale des

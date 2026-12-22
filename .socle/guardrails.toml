@@ -118,7 +118,13 @@ paths = ["docs/specs/*.md"]
 # hebdomadaire l'imprime, à recopier) ;
 # un plafond non nul écrit sans sa raison de mesure assouplit le cliquet.
 # "src/lib.rs" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Confiance.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Conversions.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Emplacement.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Quantite.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/QuestionsDuJour.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Resultat.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Stock.kt" = { max = 0 }
 "src/cas_essai/verificateur.py" = { max = 0 }
 "src/banc_ia/corpus.py" = { max = 0 }
 "src/banc_ia/lanceur.py" = { max = 0 }
