@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le nom de l'app dans le lanceur du téléphone, que le système lit ici.
+     Tous les autres textes sont dans le catalogue du module ecrans. -->
+<resources>
+    <string name="nom_app">JustCook</string>
+</resources>

@@ -118,6 +118,7 @@ paths = ["docs/specs/*.md"]
 # hebdomadaire l'imprime, à recopier) ;
 # un plafond non nul écrit sans sa raison de mesure assouplit le cliquet.
 # "src/lib.rs" = { max = 0 }
+"app/android/src/main/kotlin/org/justcook/android/ActivitePrincipale.kt" = { pending = true }
 "src/cas_essai/verificateur.py" = { max = 0 }
 "src/banc_ia/corpus.py" = { max = 0 }
 "src/banc_ia/lanceur.py" = { max = 0 }

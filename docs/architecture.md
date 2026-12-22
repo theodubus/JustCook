@@ -132,10 +132,16 @@ leurs tests sous tests : le vérificateur des cas et le banc d'essai
 Les schémas des tâches d'IA sont sous ia/taches, le corpus du banc sous
 banc/corpus
 ([ADR-0014](../memory/decisions/ADR-0014-le-banc-note-chaque-sortie-par-le-f1-de-ses-elemen.md)).
-Viendront l'app, en Kotlin avec Compose Multiplatform
-([ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md)), et, s'il est retenu, le serveur ; leur disposition se
-fixe avec le squelette de l'app (B-0021)
-([ADR-0001](../memory/decisions/ADR-0001-ou-vit-la-documentation-du-projet.md)).
+L'app est sous app, un projet Gradle dont la commande est à la racine
+([ADR-0018](../memory/decisions/ADR-0018-l-app-tient-dans-trois-modules-gradle-sous-app-dom.md)) :
+
+| Module | Ce qu'il porte | Ce qu'il voit |
+| --- | --- | --- |
+| `app/domaine` | les règles, en code pur ; ses tests rejouent les cas de docs/specs | la bibliothèque standard de Kotlin, rien d'autre : la CI le vérifie |
+| `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes | le domaine, Compose |
+| `app/android` | l'activité et l'APK | les écrans, Android |
+
+Viendra, s'il est retenu, le serveur.
 
 La qualité tient à quatre gardes : les cas d'essai du domaine, rejoués par
 chaque implémentation ; le banc d'essai de l'IA ; une CI verte exigée avant
@@ -173,3 +179,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0015](../memory/decisions/ADR-0015-l-ia-passe-par-une-couche-fournisseur-a-deux-nivea.md) | L'IA passe par une couche fournisseur à deux niveaux, le téléphone d'abord, sinon un fournisseur cloud avec la clé de l'utilisateur ; remplacée par ADR-0016 |
 | [ADR-0016](../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md) | L'IA passe par une couche fournisseur à trois niveaux : le téléphone, puis le cloud avec la clé de l'utilisateur, et plus tard un serveur auto-hébergé |
 | [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) | L'app s'écrit en Kotlin avec Compose Multiplatform, et le modèle du téléphone est Gemma 4 E2B par LiteRT-LM |
+| [ADR-0018](../memory/decisions/ADR-0018-l-app-tient-dans-trois-modules-gradle-sous-app-dom.md) | L'app tient dans trois modules Gradle sous app/ : domaine, ecrans et android |

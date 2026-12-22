@@ -1,0 +1,84 @@
+// Le domaine : les règles de l'app, en code pur (ADR-0002). Il ne connaît ni
+// l'interface, ni le stockage, ni le réseau, ni l'IA ; `verifierPurete`
+// échoue si une dépendance ou un appel interdit y entre.
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+plugins {
+    alias(libs.plugins.kotlin.multiplateforme)
+}
+
+kotlin {
+    jvmToolchain(21)
+    jvm()
+    sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+    }
+}
+
+tasks.named<Test>("jvmTest") {
+    useJUnitPlatform()
+}
+
+/** Ce que le domaine a le droit de voir : la bibliothèque standard de Kotlin. */
+val modulesAdmis = setOf(
+    "org.jetbrains.kotlin:kotlin-stdlib",
+    "org.jetbrains:annotations", // les annotations de la bibliothèque standard
+)
+
+abstract class VerifierPurete : DefaultTask() {
+    @get:Input
+    abstract val modules: SetProperty<String>
+
+    @get:Input
+    abstract val admis: SetProperty<String>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:OutputFile
+    abstract val temoin: RegularFileProperty
+
+    @TaskAction
+    fun verifier() {
+        val defauts = (modules.get() - admis.get()).sorted().map { "dépendance interdite : $it" } +
+            sources.files.sorted().flatMap { fichier ->
+                fichier.readLines().withIndex()
+                    .filter { (_, ligne) -> INTERDIT.containsMatchIn(ligne) }
+                    .map { (rang, ligne) -> "${fichier.name}:${rang + 1} : appel interdit : ${ligne.trim()}" }
+            }
+        if (defauts.isNotEmpty()) {
+            throw GradleException("Le domaine doit rester du code pur (ADR-0002) :\n" + defauts.joinToString("\n"))
+        }
+        temoin.get().asFile.writeText("pur\n")
+    }
+
+    companion object {
+        // La plateforme (fichiers, réseau, horloge de Java, Android) et
+        // l'horloge du système : l'heure se reçoit en paramètre.
+        private val INTERDIT = Regex("""\b(?:java|javax|jdk|sun|android|androidx)\.\w|\bClock\.System\b""")
+    }
+}
+
+val verifierPurete = tasks.register<VerifierPurete>("verifierPurete") {
+    group = "verification"
+    description = "Échoue si le domaine dépend d'autre chose que de la bibliothèque standard de Kotlin."
+    // Par les artefacts, pour voir aussi un jar ajouté à la main.
+    for (classpath in listOf("jvmCompileClasspath", "jvmRuntimeClasspath")) {
+        modules.addAll(
+            configurations.named(classpath).flatMap { it.incoming.artifacts.resolvedArtifacts }.map { artefacts ->
+                artefacts.map { artefact ->
+                    val id = artefact.id.componentIdentifier
+                    if (id is ModuleComponentIdentifier) "${id.group}:${id.module}" else id.displayName
+                }
+            },
+        )
+    }
+    admis.set(modulesAdmis)
+    sources.from(kotlin.sourceSets.matching { it.name.endsWith("Main") }.map { it.kotlin })
+    temoin.set(layout.buildDirectory.file("purete.txt"))
+}
+
+tasks.named("check") { dependsOn(verifierPurete) }

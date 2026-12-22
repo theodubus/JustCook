@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le catalogue des textes de l'app. Le français est la langue de
+     référence (ADR-0011) : une autre langue s'ajoute dans values-xx. -->
+<resources>
+    <string name="accueil_titre">JustCook</string>
+    <string name="accueil_question">Qu’est-ce qu’on mange ce soir ?</string>
+    <string name="accueil_stock_vide">Ton stock est vide pour l’instant.</string>
+    <string name="emplacement_congelateur">Congélateur</string>
+    <string name="emplacement_frigo">Frigo</string>
+    <string name="emplacement_placard">Placard</string>
+</resources>
