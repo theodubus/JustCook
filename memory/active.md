@@ -5,9 +5,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Aucun lot. Le lot du rejeu (L-0006) est clos. Deux gestes de Théo ouvrent la
-suite : le fichier de FoodKeeper (T-0015), et D-0052, avec la suppression de
-l'ancienne copie sur GitHub ; T-0019 pose alors la nouvelle.
+Aucun lot. Le rejeu d'un correctif couvre tous les modules (D-0052, B-0083
+clos) ; la pull request 21 le porte, et l'agent la fusionne à CI verte. La
+suite attend un geste de Théo : le fichier de FoodKeeper (T-0015).
 
 ## Prochaines étapes
 

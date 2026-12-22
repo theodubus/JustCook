@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0083 — Un correctif du stockage se rejoue en CI : la commande de l'adaptateur nomme un à un les modules de test, sans app/stockage
 
-> statut : ouvert · origine : J-2026-12-22-AB · lu : backlog@ae849a21
+> statut : fait · origine : J-2026-12-22-AB · lu : backlog@ae849a21 · ref : D-0052
 
 La CI rejoue le test d'un correctif sur le commit d'avant, où il doit
 échouer. Sa commande, dans `.socle/adapters/kotlin.toml`, nomme chaque module de
@@ -33,5 +33,5 @@ relecture de la pull request voit, comme aujourd'hui.
 
 ## Satisfait quand
 
-- [ ] le test d'un correctif de n'importe quel module de l'app se rejoue sur le commit d'avant
-- [ ] un module de plus ne demande pas de changer l'adaptateur
+- [x] le test d'un correctif de n'importe quel module de l'app se rejoue sur le commit d'avant
+- [x] un module de plus ne demande pas de changer l'adaptateur
