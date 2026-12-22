@@ -11,7 +11,9 @@ Rendre le dépôt public est une action externe : Théo seul la fait.
 - [ ] aucune donnée personnelle ni clé dans l'historique
 - [ ] Théo a rendu le dépôt public
 
-L'historique est examiné le 22 décembre (J-2026-12-22-AM) : aucune clé. Restent
+L'historique est examiné le 22 décembre (J-2026-12-22-AM) : aucune clé
+d'accès, et une clé de signature d'essai, sans valeur, sur `proto/essai-lecture`,
+qui ne doit jamais signer une version publiée. Restent
 lisibles, sans être secrets, les réponses de Théo mot pour mot, ses deux modèles
 de téléphone et la date de son retour : D-0053 le lui dit. L'examen se refait sur
 les commits ajoutés depuis, avant la publication.
