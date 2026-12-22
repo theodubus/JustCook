@@ -14,9 +14,9 @@
 # remplace les commandes dans sa copie (`.socle/adapter.toml`).
 #
 # Copie adaptée à JustCook (D-0043) : la mutation vise le domaine, un module
-# multiplateforme, et le rejeu d'un correctif nomme les tâches de test de
-# chaque module. `test` et `testClasses` sont définies à la racine du projet
-# (`build.gradle.kts`) et couvrent tous les modules.
+# multiplateforme. `test` et `testClasses` sont définies à la racine du projet
+# (`build.gradle.kts`) et couvrent tous les modules, comme le filtre du rejeu
+# d'un correctif : un module de plus ne change rien ici.
 
 language = "kotlin"
 name = "Kotlin (Gradle, kotlin.test ou JUnit 5, PIT)"
@@ -68,14 +68,14 @@ absent = "signal secondaire, jamais un garde-fou"
 replacement = "capacité `mutation`"
 
 [capabilities.regression]
-# Un test rejoué sur le commit parent : sa classe, par `--tests`, une fois
-# par fichier.
-# La tâche `test` de la racine n'accepte pas `--tests` : chaque module nomme la
-# sienne, et celui qui n'a pas la classe n'échoue pas.
-command = "./gradlew -q :app:domaine:jvmTest {test_args} :app:ecrans:testAndroidHostTest {test_args} :app:android:testDebugUnitTest {test_args}"
+# Un test rejoué sur le commit parent : sa classe, par `-Prejeu.<Classe>`, une
+# fois par fichier. La tâche `test` de la racine n'accepte pas `--tests` ;
+# `build.gradle.kts` lit cette propriété pour tous les modules, et celui qui
+# n'a pas la classe n'échoue pas.
+command = "./gradlew -q test {test_args}"
 # Le chemin du kit Android, propre à la machine, que git ne suit pas.
 shared = ["local.properties"]
-test_arg = "--tests '*{stem}'"
+test_arg = "-Prejeu.{stem}"
 test_paths = ["src/test/kotlin/**/*Test.kt", "src/test/kotlin/**/*Tests.kt", "**/src/test/kotlin/**/*Test.kt",
               "**/src/test/kotlin/**/*Tests.kt", "**/src/*Test/kotlin/**/*Test.kt", "**/src/test/java/**/*Test.kt"]
 # Ce qui, dans la sortie, dit que le test ne s'est pas chargé sur le parent (une
