@@ -15,7 +15,7 @@ où elles se gardent (D-0033). L'agent les annote : chaque produit visible,
 son nombre, son contenu quand il est lisible, son niveau quand il est
 entamé. Théo relit les annotations.
 
-## Fait quand
+## Satisfait quand
 
 - [ ] une dizaine de photos de plusieurs produits sont annotées : courses posées sur une table, une étagère, le frigo ouvert
 - [ ] Théo a relu les annotations

@@ -13,7 +13,7 @@ l'environnement cloud, en haut de la session, « Edit », puis Network access
 des gestionnaires de paquets laissée cochée). La marche à suivre :
 https://code.claude.com/docs/en/cloud-environments#network-access
 
-## Fait quand
+## Satisfait quand
 
 - [x] commons.wikimedia.org et upload.wikimedia.org répondent depuis la session
 - [x] world.openfoodfacts.org et images.openfoodfacts.org répondent depuis la session

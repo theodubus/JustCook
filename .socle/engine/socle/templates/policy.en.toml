@@ -48,7 +48,18 @@ paths = [
 # patterns, applied to each simple command, and removes nothing. `tools`
 # replaces the engine's list of external tools.
 # bash = ['\bterraform\s+apply\b', ...]
-# tools = ['mcp__github__merge_pull_request', ...]
+#
+# Uncommented, the line below, the engine's list minus the merge, lets the
+# agent merge its own pull request (the guide, “Merging by the agent”);
+# without it, the merge stays refused. Only the human enables it.
+# tools = ['mcp__github__(delete_file|create_repository|fork_repository|create_release|push_files|create_or_update_file|enable_pr_auto_merge)']
+#
+# The agent deletes its own remote working branches already contained in the
+# default branch or in its pushed working branch, checked on the origin at
+# that very moment (`socle prune-branches`); the others stay the human's.
+# Uncommented, the line below takes this from it: the state then gives every
+# branch to delete to the human.
+# prune_branches = false
 
 [agents]
 # Claude Code is the agent equipped with hooks; the other agents stay covered
@@ -64,7 +75,10 @@ markers = ['(?im)^co-authored-by:.*\bclaude\b', '(?im)^socle-agent:']
 # it when `origin` is a relay or a local folder.
 # repo_url = "https://github.com/organisation/project"
 # Remote branches never proposed for deletion, even when contained in the
-# default branch (another agent's, for example).
+# default branch (another agent's, for example). A kept branch that the default
+# branch contains still comes back to the human if the project declares
+# third-party paths (`[thirdparty] paths` of the guardrails) and none of its
+# commits touches them: it holds nothing of the third-party tool.
 keep_branches = []
 # The human's name, who signs the answers the agent relays (`--by` by
 # default); the installer takes it from git.
@@ -80,6 +94,14 @@ keep_branches = []
 # Categories of actions allowed in unattended runs (an open question of the
 # brief): none beyond the ordinary rules.
 allowed = []
+
+# The scheduled handoff (the `socle-handoff` skill): its departure moves back
+# to the week's reset when the week's usage plus the batch's estimated cost
+# passes this ceiling, in %; 75 without this setting. At 100, the week sets no
+# bound: for a human who switches accounts themselves when the quota runs out.
+# The handoff notes the ceiling set.
+# [handoff]
+# week_ceiling = 75
 
 # Private memory, optional (`memory/private/`, same format as the rest):
 # - "compagnon": a private repository cloned into `memory/private/`, ignored

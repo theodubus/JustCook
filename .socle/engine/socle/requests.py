@@ -14,13 +14,14 @@ réponse.
 
 from __future__ import annotations
 
+import functools
 import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from socle import config, language as langue, memory as memoire, utils as outils
-from socle.messages import a_traduire, trad
+from socle import config, fingerprint as empreinte, language as langue, memory as memoire, utils as outils
+from socle.messages import a_traduire, langue as langue_des_messages, trad
 
 # Les sections et les réponses, sous leurs clés internes ; elles s'écrivent
 # dans la langue de la mémoire du projet.
@@ -37,16 +38,69 @@ MOTIFS_INTERNES = [
     r"(?<![\w&])#\d+\b",
 ]
 MOTS_DESCRIPTION_MIN = 5
+# Une ligne d'empreinte (ADR-0058) : un fichier protégé et son empreinte
+# nouvelle, rien d'autre, dans les mises en liste que `ligne_d_empreinte`
+# énumère. C'est ce que
+# `protege.fichiers` lit dans la demande qui approuve une mise à jour ;
+# l'humain, lui, lit les fichiers dans la pull request.
+EMPREINTE_DE_FICHIER = re.compile(r"sha256:[0-9a-f]{16}")
+FICHIER_SUPPRIME = tuple(empreinte.SUPPRIME.values())
+DECOR_DE_LISTE = {"-", "+", "—", "–", "|", "·", "→", "->", "=>"}
+_PUCE_NUMEROTEE = re.compile(r"\d+[.)]")
+# Ce qu'un chemin de fichier ne porte pas : un motif, un lien Markdown.
+_PAS_UN_FICHIER = re.compile(r"[*?\[\]()<>]")
 SECTION_MIN = 15
 # Une demande lue une semaine plus tard, sans le projet en tête : le contexte
 # raconte, il ne résume pas en une ligne.
 MOTS_CONTEXTE_MIN = 60
+# Chacun des trois paragraphes qui ouvrent le contexte (ADR-0046) dit
+# quelque chose : un nom en gras suivi d'une demi-phrase ne remet personne
+# en contexte. Une demande posée avant le moteur qui apporte la règle, ou
+# datée d'avant elle, garde l'ancien contrat.
+MOTS_PARAGRAPHE_MIN = 15
+DATE_PARAGRAPHES = "2026-11-08"
 LIEN = re.compile(r"\]\([^)\s]+\)|https?://\S+")
 # Un trou du gabarit : `<texte avec des espaces>`, hors commentaire HTML ;
 # collé à ses chevrons, pour qu'une comparaison (« < 5 », « a <= b ») n'en
 # soit pas un. Le code cité, entre accents graves, est un exemple.
 TROU = re.compile(r"<(?!!--)[^\s<>=][^<>\n]*\s[^<>\n]*[^\s<>=-]>")
 CODE_CITE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+# Les squelettes dont une demande part : ceux de `socle new request`, des
+# questions de cadrage, dans les deux langues. Seul un de leurs trous en est
+# un ; un autre texte entre chevrons (« <le lot en cours> ») est de l'auteur
+# (B-0459).
+SQUELETTES = ("request.md", "questions.md")
+# Un identifiant d'exemple, ses chiffres remplacés par une lettre répétée
+# (`L-NNNN`, `JA-XXXX`) : il n'a rien à décrire (B-0459).
+EXEMPLE_D_IDENTIFIANT = re.compile(r"[A-Za-z]+-([A-Z])\1+")
+
+
+def _espaces(texte: str) -> str:
+    return " ".join(texte.split())
+
+
+@functools.cache
+def trous_du_squelette() -> frozenset[str]:
+    """Les trous des squelettes d'une demande (`SQUELETTES`), en français et
+    en anglais, lus comme le contrat lit une section : sans le code cité,
+    leurs blancs réduits."""
+    from socle.templates import gabarit
+
+    trous = set()
+    for nom in SQUELETTES:
+        for lg in ("fr", "en"):
+            trous |= {_espaces(m.group(0)) for m in TROU.finditer(CODE_CITE.sub(" ", gabarit(nom, lg)))}
+    return frozenset(trous)
+
+
+def trou_laisse(contenu: str) -> str | None:
+    """Le premier trou d'un squelette laissé tel quel dans `contenu`, hors du
+    code cité ; `None` s'il n'y en a pas."""
+    trous = trous_du_squelette()
+    for m in TROU.finditer(CODE_CITE.sub(" ", contenu)):
+        if _espaces(m.group(0)) in trous:
+            return m.group(0)
+    return None
 
 
 @dataclass
@@ -86,6 +140,13 @@ class Demande:
         """Une décision prise en séance : l'humain a lu la question
         dans la conversation et y a répondu ; elle s'écrit avec sa réponse."""
         return bool(self.entree) and langue.valeur(self.entree.meta.get("forme", "")) == "seance"
+
+    @property
+    def donnee(self) -> bool:
+        """Une décision que l'humain a donnée de lui-même, en séance, sans
+        qu'on la lui ait demandée : son texte exact tient lieu de question,
+        et le moteur l'a consignée validée (B-0185)."""
+        return self.seance and "decision-donnee" in self.sections
 
     @property
     def sujet(self) -> tuple[str, str] | None:
@@ -172,14 +233,144 @@ def motifs_internes(projet: config.Projet) -> list[re.Pattern]:
 
 
 def identifiants_cites(texte: str, motifs: list[re.Pattern]) -> set[str]:
+    """Les identifiants internes que `texte` cite hors des blocs de code,
+    sans les identifiants d'exemple (`EXEMPLE_D_IDENTIFIANT`)."""
     res = set()
     for _, ligne, code in memoire.lignes_hors_code(texte):
         if code:
             continue
         for m in motifs:
             for x in m.finditer(ligne):
-                res.add(x.group(0))
+                if not EXEMPLE_D_IDENTIFIANT.fullmatch(x.group(0)):
+                    res.add(x.group(0))
     return res
+
+
+def ligne_d_empreinte(ligne: str, proteges: list[str], racine: Path | None = None) -> bool:
+    """ADR-0058 : la ligne ne dit qu'un fichier protégé et son empreinte
+    nouvelle (`sha256:` et seize caractères, ou « supprimé » / `deleted`),
+    dans un ordre ou dans l'autre. Sont acceptés autour : une puce (`-`,
+    `*`, `+`) ou un numéro (`1.`, `1)`), une cellule de tableau (`|`), des
+    accents graves ou du gras (`**`) sur l'un ou l'autre, un deux-points
+    collé ou séparé, un tiret, un point médian, une flèche (`→`, `->`,
+    `=>`), une ponctuation finale (`.`, `,`, `;`). Ne l'est pas : un mot de
+    plus, un chemin que la politique ne protège pas, un répertoire (finissant
+    par `/`, ou qui en est un sous `racine`), un motif (`*`, `?`, `[`), un
+    lien Markdown. Ce n'est alors pas une ligne d'empreinte, mais de la
+    prose."""
+    jetons = ligne.replace("`", " ").replace("→", " → ").split()
+    if jetons and _PUCE_NUMEROTEE.fullmatch(jetons[0]):
+        jetons = jetons[1:]
+    # Le gras et la ponctuation qui collent au jeton, pas les `_` d'un nom.
+    jetons = [re.sub(r"^\*+|[*.,;:]+$", "", j) for j in jetons]
+    jetons = [j for j in jetons if j and j not in DECOR_DE_LISTE]
+    if len(jetons) != 2:
+        return False
+    empreintes = [j for j in jetons if EMPREINTE_DE_FICHIER.fullmatch(j) or j in FICHIER_SUPPRIME]
+    chemins = [j for j in jetons if j not in empreintes]
+    if len(empreintes) != 1 or len(chemins) != 1:
+        return False
+    chemin = chemins[0]
+    if chemin.endswith("/") or _PAS_UN_FICHIER.search(chemin) or (racine is not None and (racine / chemin).is_dir()):
+        return False
+    return outils.correspond(chemin, proteges)
+
+
+def hors_empreintes(texte: str, projet: config.Projet) -> str:
+    """ADR-0058 : le texte d'une demande sans ses lignes d'empreinte, ce que
+    son budget compte et ce que son lint lit comme de la prose. La liste des
+    fichiers protégés d'une mise à jour n'y pèse donc rien, et ses
+    empreintes n'ont pas à être décrites une à une."""
+    proteges = projet.chemins_proteges()
+    return "".join(ligne for ligne in texte.splitlines(keepends=True)
+                   if not ligne_d_empreinte(ligne, proteges, projet.racine))
+
+
+def contrat(projet: config.Projet, chemin: str, questions: bool = False) -> str:
+    """ADR-0058 : le contrat d'une demande, dit par la commande qui la pose,
+    avant qu'elle soit écrite, avec les seuils du lint et le budget du
+    projet. Le lint reste le juge ; ceci évite de l'apprendre à son refus.
+    Avec `questions`, celui du gabarit des questions de cadrage (D-0067),
+    qui a sa section « Questions » et une réponse libre de plus."""
+    lg = langue.du_projet(projet)
+    noms = [v.get(langue_des_messages(), v["fr"]) for v in langue.PARAGRAPHES_CONTEXTE.values()]
+    lignes = [trad("Son contrat, que le lint juge dès l'écriture (le skill `socle-request` le détaille) :"),
+              trad("- chaque section du squelette remplie, sans texte du gabarit laissé entre chevrons ;"),
+              trad("- « Contexte » commence par trois paragraphes, chacun ouvert par son nom en gras et long d'au "
+                   "moins {n} mots : {noms} ; puis le détail, {total} mots au moins en tout ;",
+                   n=MOTS_PARAGRAPHE_MIN, noms=", ".join(f"**{n}.**" for n in noms), total=MOTS_CONTEXTE_MIN),
+              trad("- « Éléments cités » décrit en clair, en au moins {n} mots, chaque identifiant interne "
+                   "(identifiant de mémoire, SHA, numéro de pull request) ; un fichier protégé à faire approuver "
+                   "s'y écrit sur sa ligne, son chemin et son empreinte nouvelle, rien d'autre (`- "
+                   ".socle/policy.toml sha256:0123456789abcdef`) : ces lignes n'ont pas à être décrites et ne "
+                   "comptent pas dans le budget ;", n=MOTS_DESCRIPTION_MIN),
+              trad("- « Où regarder » donne un lien ; « Options » dit l'effort, le risque et la réversibilité de "
+                   "chacune ; « Conséquences », ce qui se passe si l'humain valide, s'il refuse, sans réponse ; « "
+                   "Recommandation » sépare le vérifié du supposé ;"),
+              trad("- une demande qui assouplit un garde-fou ou change une valeur attendue nomme, dans son texte, "
+                   "chaque clé des garde-fous (`budgets.\"<fichier>\".max_bytes`) ou fonction de test qu'elle "
+                   "couvre : sa validation n'autorise que ce qu'elle nomme ;"),
+              trad("- « Réponses possibles » propose les réponses de base : {reponses}.",
+                   reponses=", ".join(f"`{langue.mot(langue.REPONSES, r, lg)}`" for r in langue.REPONSES))]
+    if questions:
+        lignes.insert(3, trad("- « Questions » pose chaque question ouverte, en gras et numérotée, suivie de "
+                              "l'hypothèse de l'agent (« aucune » s'il n'en a pas) ; « Réponses possibles » garde la "
+                              "réponse libre du gabarit, `reponses`, en plus des réponses de base ;"))
+    budget = projet.budget_octets(chemin)
+    if budget:
+        lignes.append(trad("Son budget : {budget} octets, les lignes d'empreinte mises à part.", budget=budget))
+    return "\n".join(lignes)
+
+
+def posee_avant_le_moteur(projet: config.Projet, chemin: str, texte: str) -> bool:
+    """ADR-0046 : la demande était déjà là, telle quelle, avant la mise à
+    jour du moteur, au dernier commit qui précède celui qui a changé son
+    verrou, ou à `HEAD` tant que la mise à jour n'est pas commitée. Elle a
+    été écrite sous l'ancien contrat. Sans historique lisible, non."""
+    racine, verrou = projet.racine, projet.chemins.lock
+    if outils.git(racine, "status", "--porcelain", "--", verrou, check=False).strip():
+        avant = "HEAD"
+    else:
+        dernier = outils.git(racine, "log", "-1", "--format=%H", "--", verrou, check=False).strip()
+        if not dernier:
+            return False
+        avant = f"{dernier}^"
+    return outils.lire_a(racine, avant, chemin) == texte
+
+
+def paragraphes_du_contexte(contexte: str) -> list[str]:
+    """ADR-0046 : le contexte commence par « Le projet », « Le chantier » et
+    « La question », ses trois premiers paragraphes, dans cet ordre, chacun
+    ouvert par son nom en gras et long d'au moins quinze mots. Les noms se
+    lisent dans les deux langues, et se disent dans celle des messages.
+    Vide : le contexte part du projet."""
+    paragraphes = [p.strip() for p in re.split(r"\n\s*\n", contexte.strip()) if p.strip()]
+
+    def cle(p: str) -> str | None:
+        for k, noms in langue.PARAGRAPHES_CONTEXTE.items():
+            if any(re.match(rf"\*\*\s*{re.escape(n)}\s*[.:]?\s*\*\*", p, re.I) for n in noms.values()):
+                return k
+        return None
+
+    trouves = [(cle(p), p) for p in paragraphes]
+    trouves = [(k, p) for k, p in trouves if k]
+    ordre = list(langue.PARAGRAPHES_CONTEXTE)
+    noms = {k: v.get(langue_des_messages(), v["fr"]) for k, v in langue.PARAGRAPHES_CONTEXTE.items()}
+    manque = [noms[k] for k in ordre if k not in {k for k, _ in trouves}]
+    if manque:
+        return [trad("« Contexte » : il commence par trois paragraphes, chacun ouvert par son nom en gras, pour "
+                     "qui revient sur le projet après des semaines : **Le projet.** (ce que fait le projet), **Le "
+                     "chantier.** (le but du travail en cours, ce qui est fait et ce qui reste), **La question.** "
+                     "(ce qui la pose maintenant) ; il manque : {manque}", manque=", ".join(manque))]
+    fautes = []
+    if [cle(p) for p in paragraphes[:3]] != ordre:
+        fautes.append(trad("« Contexte » : il commence par « Le projet », puis « Le chantier », puis « La "
+                           "question », dans cet ordre"))
+    for k, p in trouves:
+        if len(re.findall(r"[^\W\d_]{2,}", p)) - len(noms[k].split()) < MOTS_PARAGRAPHE_MIN:
+            fautes.append(trad("« Contexte » : le paragraphe « {nom} » fait moins de {n} mots", nom=noms[k],
+                               n=MOTS_PARAGRAPHE_MIN))
+    return fautes
 
 
 def linter(d: Demande, projet: config.Projet) -> list[str]:
@@ -209,14 +400,17 @@ def linter(d: Demande, projet: config.Projet) -> list[str]:
             fautes.append(trad("section « {titre} » absente", titre=titre))
         elif len(re.sub(r"\s+", " ", contenu)) < SECTION_MIN:
             fautes.append(trad("section « {titre} » vide ou trop courte", titre=titre))
-        elif TROU.search(CODE_CITE.sub(" ", contenu)):
+        elif trou_laisse(contenu):
             # Le gabarit porte les mots que le lint cherche : un trou laissé
             # tel quel passerait pour une section remplie.
-            trou = TROU.search(CODE_CITE.sub(" ", contenu)).group(0)
+            trou = trou_laisse(contenu)
             fautes.append(trad("section « {titre} » : texte du gabarit laissé tel quel ({trou}…)",
                                titre=titre, trou=trou[:40]))
 
     contexte = d.sections.get("contexte", "")
+    date_ = d.entree.meta.get("date", "")
+    if contexte and not (date_ and date_ < DATE_PARAGRAPHES) and not posee_avant_le_moteur(projet, d.chemin, d.texte):
+        fautes += paragraphes_du_contexte(contexte)
     if contexte and len(re.findall(r"[^\W\d_]{2,}", contexte)) < MOTS_CONTEXTE_MIN:
         fautes.append(trad("« Contexte » trop court : moins de {n} mots ne suffisent pas à "
                            "quelqu'un qui n'a pas ouvert le projet depuis une semaine",
@@ -283,7 +477,8 @@ def linter(d: Demande, projet: config.Projet) -> list[str]:
 
     # Aucun identifiant interne sans description, dans la même demande.
     decrits = descriptions(d.sections.get("elements-cites", ""), motifs_internes(projet))
-    cites = identifiants_cites(d.texte, motifs_internes(projet)) - {d.entree.id}
+    # Une ligne d'empreinte se suffit : son chemin dit ce qu'elle est (ADR-0058).
+    cites = identifiants_cites(hors_empreintes(d.texte, projet), motifs_internes(projet)) - {d.entree.id}
     for ident in sorted(cites):
         if ident not in decrits:
             fautes.append(
@@ -302,10 +497,12 @@ def gestes_nommes(d: Demande, projet: config.Projet) -> list[str]:
     from socle import checks_ratchet as cliquet, checks_tests, tests_reader as tests_lecture
 
     nommes = []
-    cfg = checks_tests.cfg_tests(projet)
-    if cfg is not None:
-        for chemin in outils.filtrer(outils.fichiers_courants(projet.racine), cfg.get("paths", []),
-                                     cfg.get("exclude", [])):
+    fichiers = outils.fichiers_courants(projet.racine)
+    for a in projet.adaptateurs:
+        cfg = checks_tests.cfg_tests(projet.pour(a))
+        if cfg is None:
+            continue
+        for chemin in outils.filtrer(fichiers, cfg.get("paths", []), cfg.get("exclude", [])):
             try:
                 texte = (projet.racine / chemin).read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError):
@@ -330,6 +527,18 @@ def descriptions(bloc: str, motifs: list[re.Pattern]) -> set[str]:
         mots = re.findall(r"[^\W\d_]{2,}", reste)
         if len(mots) >= MOTS_DESCRIPTION_MIN:
             res |= idents
+    return res
+
+
+def citees_par_une_autre(liste: list[Demande]) -> set[str]:
+    """Les identifiants qu'une demande de `liste` décrit dans ses « Éléments
+    cités » (« Cited elements » en anglais), sauf le sien : la demande qui
+    en remplace une renvoyée la cite là, et une demande répondue est gelée,
+    si bien qu'aucun champ ajouté après coup ne dirait le remplacement
+    (B-0344)."""
+    res = set()
+    for d in liste:
+        res |= descriptions(d.sections.get("elements-cites", ""), [memoire.ID_RE]) - {d.id}
     return res
 
 
@@ -426,9 +635,6 @@ def ecrire_seance(projet: config.Projet, question: str, texte: str, reponse: str
     lue dans la conversation, avec sa réponse, d'un seul geste, dans le
     registre des demandes. Rend les chemins de la demande et de sa
     réponse."""
-    from socle import identifiers as identifiants
-
-    racine = projet.racine
     if len(question.strip()) < 10:
         raise ValueError(trad("la question doit énoncer la décision en une phrase"))
     if not reponse_de_seance(reponse, texte or question):
@@ -444,16 +650,50 @@ def ecrire_seance(projet: config.Projet, question: str, texte: str, reponse: str
         raise ValueError(trad("le titre cite {ids}, que la question posée ne cite pas : le citer avec son "
                               "empreinte (`ID@…`, que donne `socle show`), ou le nommer dans la question",
                               ids=", ".join(seuls)))
+    return _consigner(projet, question, "question-posee", texte or question, reponse, par, jour, canal, citation,
+                      sujet)
+
+
+def ecrire_decision_donnee(projet: config.Projet, titre: str, texte: str, par: str, jour: str, canal: str,
+                           sujet: str = "") -> tuple[str, str]:
+    """Une décision que l'humain donne de lui-même, en séance, sans qu'on la
+    lui ait demandée (B-0185) : son texte exact sous « Décision donnée »,
+    sans question posée ni réponse à choisir ; le moteur la consigne sous la
+    réponse de base qui valide, son texte cité, et elle autorise ce qu'elle
+    nomme comme une demande validée. Rend les chemins de la demande et de sa
+    réponse."""
+    if len(titre.strip()) < 10:
+        raise ValueError(trad("le titre doit énoncer la décision en une phrase"))
+    if len(texte.strip()) < 2:
+        raise ValueError(trad("une décision donnée se consigne avec le texte exact de l'humain (--quote ou "
+                              "--quote-file)"))
+    seuls = titre_sans_preuve(titre, texte)
+    if seuls:
+        raise ValueError(trad("le titre cite {ids}, que le texte de l'humain ne cite pas : le citer avec son "
+                              "empreinte (`ID@…`, que donne `socle show`), ou s'en tenir à ce qu'il nomme",
+                              ids=", ".join(seuls)))
+    lg = langue.du_projet(projet)
+    return _consigner(projet, titre, "decision-donnee", texte, langue.mot(langue.REPONSES, REPONSE_POSITIVE, lg),
+                      par, jour, canal, texte if canal == "conversation" else "", sujet)
+
+
+def _consigner(projet: config.Projet, titre: str, section: str, corps: str, reponse: str, par: str, jour: str,
+               canal: str, citation: str, sujet: str) -> tuple[str, str]:
+    """Une décision de séance et sa réponse, d'un seul geste : la demande,
+    puis la réponse ; la réponse refusée, la demande se retire."""
+    from socle import identifiers as identifiants
+
+    racine = projet.racine
     mem = memoire.Memoire.charger(racine)
     ident = mem.prochain_id("D", date=jour, pris_ailleurs=identifiants.pris_ailleurs(racine, "D"))
     lg = langue.du_projet(projet)
     champs = {"date": jour, "forme": langue.mot(langue.VALEURS, "seance", lg)}
     if sujet:
         champs["sujet"] = sujet
-    chemin = f"{projet.chemins.demandes}/{ident}-{memoire.nom_de_fichier(question)}.md"
-    contenu = (f"{langue.entete_fichier('demandes', 'publique', lg)}\n# {ident} — {question.strip()}\n\n"
+    chemin = f"{projet.chemins.demandes}/{ident}-{memoire.nom_de_fichier(titre)}.md"
+    contenu = (f"{langue.entete_fichier('demandes', 'publique', lg)}\n# {ident} — {titre.strip()}\n\n"
                f"{langue.meta(lg, **champs)}\n\n"
-               f"## {langue.mot(langue.SECTIONS_SEANCE, 'question-posee', lg)}\n\n{(texte or question).strip()}\n")
+               f"## {langue.mot(langue.SECTIONS_SEANCE, section, lg)}\n\n{corps.strip()}\n")
     outils.ecrire(racine / chemin, contenu)
     d = charger(racine, None, chemin, contenu)
     try:
@@ -468,20 +708,27 @@ def _toml_str(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
+def identite(d: Demande) -> str:
+    """Ce qui reconnaît une demande d'une révision à l'autre : son
+    identifiant, qui ne change pas quand un déplacement renomme son fichier
+    et celui de sa réponse (relevé de la passe de recul, D)."""
+    return d.id or d.chemin_reponse or d.chemin
+
+
 def validations_ajoutees(racine: Path, base: str | None, tete: str | None) -> list[Demande]:
     """Les demandes validées par une réponse AJOUTÉE dans la plage : une vieille
-    validation ne couvre pas un assouplissement nouveau. Une demande se
-    reconnaît à son identifiant, qui ne change pas quand un déplacement
-    renomme son fichier et celui de sa réponse (relevé de la passe de
-    recul, D)."""
-    def cle(d: Demande) -> str:
-        return d.id or d.chemin_reponse or d.chemin
-
-    deja = {cle(d) for d in toutes(racine, base) if d.reponse is not None} if base else set()
+    validation ne couvre pas un assouplissement nouveau, sauf sous la règle
+    des validations d'avant la plage (`Contexte.hors_plage`, D-0189)."""
+    deja = {identite(d) for d in toutes(racine, base) if d.reponse is not None} if base else set()
     return [
         d for d in toutes(racine, tete)
-        if d.validee and cle(d) not in deja and not verifier_reponse(d)
+        if d.validee and identite(d) not in deja and not verifier_reponse(d)
     ]
+
+
+def validations(racine: Path, rev: str | None) -> list[Demande]:
+    """Toutes les demandes validées à une révision, leur réponse en règle."""
+    return [d for d in toutes(racine, rev) if d.validee and not verifier_reponse(d)]
 
 
 def illisible(projet: config.Projet, d: Demande) -> str | None:

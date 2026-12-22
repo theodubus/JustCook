@@ -13,6 +13,6 @@ réseau de l'environnement, comme pour B-0071 : https://code.claude.com/docs/en/
 Les mesures, elles, se font sur les téléphones que Théo branche (D-0026) :
 l'app construite ici s'installe sur ses téléphones.
 
-## Fait quand
+## Satisfait quand
 
 - [x] dl.google.com répond depuis la session

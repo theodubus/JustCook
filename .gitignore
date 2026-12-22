@@ -5,3 +5,6 @@ __pycache__/
 # Dossier de travail et résultats de mutmut (balayage de mutation)
 /mutants/
 /mutmut-results.txt
+
+# Les worktrees des sous-agents de Claude Code
+/.claude/worktrees/

@@ -10,13 +10,18 @@ import re
 import subprocess
 import time
 from functools import lru_cache
+from pathlib import Path
 from urllib.parse import unquote
 
 from socle import config, requests as demandes, language as langue, links as liens, memory as memoire, utils as outils
-from socle.messages import trad
+from socle.messages import a_traduire, trad
 from socle.context import controle
 
-TYPE_DE_COUCHE = {v: k for k, v in memoire.TYPES.items()}
+# Les types qu'une couche porte : le backlog en a quatre, un par forme
+# (ADR-0083).
+TYPES_DE_COUCHE: dict[str, set[str]] = {}
+for _type, _couche in memoire.TYPES.items():
+    TYPES_DE_COUCHE.setdefault(_couche, set()).add(_type)
 TRANSITIONS_ADR = {
     ("proposee", "acceptee"), ("proposee", "rejetee"), ("proposee", "abandonnee"),
     ("acceptee", "remplacee"), ("acceptee", "abandonnee"),
@@ -63,11 +68,25 @@ def format_memoire(ctx, r):
             r.erreur("memoire.format", trad("titre d'entrée illisible : « {titre} » — l'entrée n'est pas lue ; "
                                             "forme attendue : `## J-AAAA-MM-JJ-X — titre`", titre=titre[:60]), chemin, ligne)
 
-    for ident, defs in ctx.memoire.definitions().items():
-        if len(defs) > 1:
-            lieux = ", ".join(f"{d.fichier}:{d.ligne}" for d in defs)
-            r.erreur("memoire.format", trad("`{ident}` est défini {n} fois ({lieux})",
-                                            ident=ident, n=len(defs), lieux=lieux), defs[0].fichier, defs[0].ligne)
+    defs = ctx.memoire.definitions()
+    for ident, defs_ in defs.items():
+        if len(defs_) > 1:
+            lieux = ", ".join(f"{d.fichier}:{d.ligne}" for d in defs_)
+            # Deux branches fusionnées qui ont pris le même identifiant : la
+            # commande qui répare se dit ici, non dans `socle-batch`.
+            r.erreur("memoire.format", trad("`{ident}` est défini {n} fois ({lieux}) : `python3 .socle/socle renumber "
+                                            "{ident}` donne au second le prochain libre",
+                                            ident=ident, n=len(defs_), lieux=lieux), defs_[0].fichier, defs_[0].ligne)
+    # Un ancien numéro ne se réattribue jamais (ADR-0083) : il se résout vers
+    # l'entrée renumérotée, et une entrée nouvelle qui le prendrait
+    # détournerait chaque citation du journal.
+    for e in ctx.memoire.entrees(memoire.BACKLOG):
+        for ancien in e.anciens:
+            if ancien in defs:
+                d = defs[ancien][0]
+                r.erreur("memoire.format", trad("`{ancien}` est l'ancien numéro de `{id}` : il ne se réattribue "
+                                                "jamais, `socle renumber {ancien}` donne à l'entrée qui le prend le "
+                                                "prochain libre", ancien=ancien, id=e.id), d.fichier, d.ligne)
 
 
 def _format_entrees(r, chemin, f, couche, prive):
@@ -77,7 +96,18 @@ def _format_entrees(r, chemin, f, couche, prive):
             r.erreur("memoire.format", trad("`{id}` défini dans le chantier actif, qui est réécrit : un "
                                             "identifiant stable vit dans une couche durable", id=e.id), chemin, e.ligne)
         return
-    attendu = TYPE_DE_COUCHE[couche]
+    if couche == "passation":
+        # Un seul fichier, `memory/handoff.md`, que l'emplacement impose ; ni
+        # entrée ni identifiant ; son estampille lisible, que la session
+        # neuve compare sur toutes les branches distantes.
+        for e in f.entrees:
+            r.erreur("memoire.format", trad("`{id}` défini dans la passation, que la session neuve retire : un "
+                                            "identifiant stable vit dans une couche durable", id=e.id), chemin, e.ligne)
+        _, fautes, ligne = memoire.lire_passation(f.texte)
+        for faute in fautes:
+            r.erreur("memoire.format", faute, chemin, ligne)
+        return
+    attendus = TYPES_DE_COUCHE[couche]
     # `AAAA-MM.md`, puis `AAAA-MM-2.md`… quand le mois dépasse son budget.
     if couche == "journal" and not re.match(r"^\d{4}-\d{2}(?:-[2-9]|-[1-9]\d+)?\.md$", nom):
         r.erreur("memoire.format", trad("un fichier de journal se nomme `AAAA-MM.md`, ou `AAAA-MM-N.md` quand "
@@ -94,10 +124,10 @@ def _format_entrees(r, chemin, f, couche, prive):
             r.erreur("memoire.format", trad("`{id}` : un identifiant privé commence par P", id=e.id) if prive
                      else trad("`{id}` : un identifiant public ne commence pas par P", id=e.id), chemin, e.ligne)
         if e.parent is not None:
-            if couche != "journal" or e.type not in ("F", "B"):
+            if couche != "journal" or e.type not in ("F", "C", *memoire.BACKLOG):
                 r.erreur("memoire.format", trad("`{id}` imbriqué hors d'une archive de journal", id=e.id), chemin, e.ligne)
             continue
-        if e.type != attendu:
+        if e.type not in attendus:
             r.erreur("memoire.format", trad("`{id}` n'a pas sa place dans la couche « {couche} »",
                                             id=e.id, couche=couche), chemin, e.ligne)
             continue
@@ -125,6 +155,27 @@ def _format_entrees(r, chemin, f, couche, prive):
                                                 id=e.id, statut=e.statut, liste=', '.join(sorted(statuts))), chemin, e.ligne)
         if e.barre and e.type == "F" and e.statut != "refute":
             r.erreur("memoire.format", trad("`{id}` est barré sans être « réfuté »", id=e.id), chemin, e.ligne)
+        if e.type == "C":
+            _format_consigne(r, chemin, e)
+
+
+def _format_consigne(r, chemin: str, e: memoire.Entree):
+    """Une consigne de l'humain : sa ligne de résumé, que le démarrage
+    injecte, dans sa borne ; sa source, l'entrée du journal ou la demande où
+    sa parole est consignée ; son texte exact, cité dans le corps."""
+    octets = len(e.titre.encode("utf-8"))
+    if octets > memoire.RESUME_DE_CONSIGNE:
+        r.erreur("memoire.format", trad("`{id}` : sa ligne de résumé fait {octets} octets, {borne} au plus : le "
+                                        "démarrage la donne à chaque session ; la resserrer, le texte exact reste "
+                                        "dans le corps", id=e.id, octets=octets, borne=memoire.RESUME_DE_CONSIGNE),
+                 chemin, e.ligne)
+    if not [c for t, c in e.refs("source") if t == "id" and memoire.type_d_id(c) in ("J", "D")]:
+        r.erreur("memoire.format", trad("`{id}` sans `source` qui nomme l'entrée du journal (`J-…`) ou la demande "
+                                        "(`D-…`) où la parole de l'humain est consignée", id=e.id), chemin, e.ligne)
+    if not any(l.lstrip().startswith(">") for l in e.corps.splitlines()):
+        r.erreur("memoire.format", trad("`{id}` sans le texte exact de l'humain : le corps le cite mot pour mot, sur "
+                                        "une ligne `>` séparée de la ligne de métadonnées par une ligne vide",
+                                        id=e.id), chemin, e.ligne)
 
 
 # --------------------------------------------------------------------------
@@ -202,12 +253,17 @@ def _basculee(ctx, chemin: str) -> str | None:
     """Le fichier qui remplace celui d'une décision basculée dans la mémoire
     privée (`ADR-0003-basculee.md` pour `ADR-0003-un-titre.md`), ou
     d'un sujet du backlog."""
+    remplacant = _nom_basculee(chemin)
+    return remplacant if remplacant and _existe_tel_quel(ctx, remplacant) else None
+
+
+def _nom_basculee(chemin: str) -> str | None:
     dossier, _, nom = chemin.rpartition("/")
-    m = re.match(r"^((?:ADR|B)-\d{4})-.+\.md$", nom)
+    m = re.match(r"^((?:ADR|JA|B|T|L)-\d{4})-.+\.md$", nom)
     if not m or not memoire.est_memoire(chemin):
         return None
     remplacant = f"{dossier}/{m[1]}-{BASCULEE}.md"
-    return remplacant if remplacant != chemin and _existe_tel_quel(ctx, remplacant) else None
+    return remplacant if remplacant != chemin else None
 
 
 BASCULEE = "basculee"
@@ -232,13 +288,32 @@ def _lien_d_un_ancien_nom(ctx, chemin_doc: str, lien: str) -> bool:
     return any(_a_existe(ctx, _normaliser_chemin(c.rpartition("/")[0], lien)) for c in anciens[chemin_doc])
 
 
+def _citables(ctx) -> set[str]:
+    """Les fichiers qu'une référence peut désigner : ceux de l'arbre jugé
+    (un commit, l'index au commit) ; sur l'arbre de travail, ceux que git
+    suit, l'index compris, et le clone du dépôt privé. Un fichier présent sur
+    le disque seulement manque à un clone neuf : la CI le dirait absent
+    (B-0166). Hors d'un dépôt, ceux du disque."""
+    ens = ctx._cache.get("ensemble")
+    if ens is None:
+        ens = set(ctx.fichiers)
+        # Un dépôt sans commit, celui qu'on vient d'équiper : tout y est
+        # neuf, et le premier commit jugera son index.
+        if ctx.tete is None and outils.a_des_commits(ctx.racine):
+            suivis = outils.fichiers_suivis(ctx.racine)
+            if suivis is not None:
+                ens &= set(suivis) | set(memoire.fichiers_compagnon(ctx.racine))
+        ctx._cache["ensemble"] = ens
+    return ens
+
+
 def _existe_tel_quel(ctx, chemin: str) -> bool:
-    if chemin in ctx._cache.setdefault("ensemble", set(ctx.fichiers)) or chemin == "":
+    if chemin in _citables(ctx) or chemin == "":
         return True
     dossiers = ctx._cache.get("dossiers")
     if dossiers is None:
         dossiers = set()
-        for f in ctx.fichiers:
+        for f in _citables(ctx):
             parts = f.split("/")
             for i in range(1, len(parts)):
                 dossiers.add("/".join(parts[:i]))
@@ -247,9 +322,24 @@ def _existe_tel_quel(ctx, chemin: str) -> bool:
 
 
 @lru_cache(maxsize=4096)
-def _ignore(racine, chemin: str) -> bool:
-    r = subprocess.run(["git", "check-ignore", "-q", "--no-index", chemin], cwd=racine, capture_output=True)
-    return r.returncode == 0
+def _ignore(racine, rev: str, chemin: str) -> bool:
+    """Le chemin est ignoré par une règle d'un `.gitignore` de la version
+    jugée : un dossier produit (`/tools/arbiters/`) se cite sans exister. La
+    version jugée est l'arbre `rev` (un commit, l'index figé), ou l'index si
+    `rev` est vide : une règle écrite sur le disque sans `git add`, comme une
+    règle locale (`.git/info/exclude`, `core.excludesFile`), manque à un
+    clone neuf, celui de la CI, et ne compte pas (B-0166, ADR-0063)."""
+    r = subprocess.run(["git", "check-ignore", "-v", "--no-index", chemin], cwd=racine,
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return False
+    # `source:ligne:motif<TAB>chemin`
+    source, _, reste = r.stdout.partition("\t")[0].partition(":")
+    motif = reste.partition(":")[2]
+    if motif.startswith("!") or source.rsplit("/", 1)[-1] != ".gitignore" or source.startswith(("/", ".git/")):
+        return False
+    juge = subprocess.run(["git", "show", f"{rev}:{source}"], cwd=racine, capture_output=True, text=True)
+    return juge.returncode == 0 and motif in {l.rstrip() for l in juge.stdout.splitlines()}
 
 
 def _racines(ctx) -> set[str]:
@@ -281,22 +371,39 @@ def textes_scannes(ctx) -> dict[str, str]:
 
 @controle("memoire.references")
 def references(ctx, r):
-    """Tout identifiant, commit, fichier, lien ou chemin cité existe."""
+    """Tout identifiant, commit, fichier, lien ou chemin cité existe ; un
+    ancien numéro se résout vers l'entrée renumérotée (ADR-0083)."""
     defs = ctx.memoire.definitions()
+    anciens = ctx.memoire.anciens()
     prive_dispo = any(est_prive(c) for c in ctx.memoire.fichiers)
     autres: dict[str, list[tuple[str, int, str]]] = {}
     textes = textes_scannes(ctx)
     connus = depots_connus(ctx, textes.values())
+    essais = ajoutes_par_une_branche_jetable(ctx, textes)
+
+    def signaler(faute: str, chemin: str, ligne: int, objet: str):
+        # Sur une branche jetable, hors de la CI, un fichier qu'elle ajoute
+        # n'est qu'averti, quelle que soit la faute de référence ; sa pull
+        # request le rejuge en entier (D-0087). Un fichier qu'un `git add`
+        # livrerait n'est qu'averti sur l'arbre de travail : le commit, qui
+        # juge l'index, le refuse s'il ne l'ajoute pas (ADR-0063).
+        if isinstance(faute, AAjouter):
+            r.avertir("memoire.references", faute, chemin, ligne, objet)
+        elif chemin in essais:
+            r.avertir("memoire.references", trad("{faute} — branche jetable, fichier qu'elle ajoute : averti, sa "
+                                                 "pull request le jugera", faute=faute), chemin, ligne, objet)
+        else:
+            r.erreur("memoire.references", faute, chemin, ligne, objet)
     for chemin, texte in sorted(textes.items()):
         dossier = chemin.rsplit("/", 1)[0] if "/" in chemin else ""
         gele = memoire.couche_attendue(chemin) in COUCHES_GELEES
+        demande = memoire.couche_attendue(chemin) == "demandes"
         for ident, ligne in memoire.mentions(texte):
             if ident.startswith("P"):
                 if not est_prive(chemin) or not prive_dispo:
                     continue  # fuite : `memoire.prive` ; indisponible : signalé à part
-            if ident not in defs:
-                r.erreur("memoire.references", trad("`{ident}` ne désigne aucune entrée de la mémoire",
-                                                    ident=ident), chemin, ligne)
+            if ident not in defs and ident not in anciens:
+                signaler(trad("`{ident}` ne désigne aucune entrée de la mémoire", ident=ident), chemin, ligne, ident)
         for i, ligne, code in memoire.lignes_hors_code(texte):
             if code:
                 continue
@@ -305,17 +412,21 @@ def references(ctx, r):
                     continue
                 faute = verifier_ref(ctx, type_, cible, gele)
                 if faute:
-                    r.erreur("memoire.references", faute, chemin, i)
+                    signaler(faute, chemin, i, f"{type_}:{cible}")
             vivante = memoire.sans_barre(ligne)
             for m in LIEN_RE.finditer(vivante):
                 faute = _verifier_lien(ctx, chemin, dossier, m.group(1), gele)
                 if faute:
-                    r.erreur("memoire.references", faute, chemin, i)
+                    signaler(faute, chemin, i, m.group(1))
             sans_refs = memoire.REF_RE.sub(" ", vivante)
             for m in CODE_EN_LIGNE.finditer(sans_refs):
                 faute = _verifier_chemin_cite(ctx, m.group(1), gele)
+                if faute and demande and protege_cite(ctx, m.group(1)):
+                    faute = None
                 if faute:
-                    r.erreur("memoire.references", faute, chemin, i)
+                    # Le genre de faute dans l'objet : un lien mort vers la même
+                    # cible n'a pas la même clé d'adoption (B-0189).
+                    signaler(faute, chemin, i, f"chemin:{m.group(1)}")
                 depot = depot_non_declare(ctx, m.group(1), connus)
                 if depot:
                     autres.setdefault(depot, []).append((chemin, i, m.group(1)))
@@ -329,6 +440,19 @@ def references(ctx, r):
                                              jeton=jeton, depot=depot, n=len(ou)), chemin, i)
 
 
+def ajoutes_par_une_branche_jetable(ctx, chemins) -> set[str]:
+    """Hors de la CI, sur une branche jetable, les fichiers qu'elle ajoute :
+    absents de la base, son point de divergence avec la branche par défaut
+    (D-0087). Un ensemble vide sinon : sans base, rien ne dit ce qu'elle
+    ajoute ; avant un push, chaque branche qui part doit être jetable. La
+    mémoire privée reste jugée : aucune CI ne la relit."""
+    noms = ctx.branches if ctx.branches is not None else [outils.branche_courante(ctx.racine)]
+    if ctx.etage == "ci" or not ctx.base or not noms or not all(ctx.projet.branche_jetable(n) for n in noms):
+        return set()
+    base = set(ctx.fichiers_base)
+    return {c for c in chemins if c not in base and not memoire.est_prive(c)}
+
+
 def verifier_ref(ctx, type_: str, cible: str, historique: bool = False) -> str | None:
     if re.search(r"[<>…]", cible):
         return None  # un gabarit (`commit:<sha>`), pas une référence
@@ -336,19 +460,25 @@ def verifier_ref(ctx, type_: str, cible: str, historique: bool = False) -> str |
         if not re.fullmatch(r"[0-9a-f]{7,40}", cible):
             return trad("`commit:{cible}` n'est pas un SHA", cible=cible)
         # Absent du clone, il peut n'être plus que dans une pull request :
-        # on les récupère avant de le dire absent (B-0117).
+        # on les récupère avant de le dire absent, de GitHub ou de l'origine
+        # qui les a récupérées (B-0117, B-0175).
         if not outils.objet_existe(ctx.racine, cible) and not (
                 outils.recuperer_pull_requests(ctx.racine) and outils.objet_existe(ctx.racine, cible)):
+            # Sa branche supprimée sans pull request, un clone qui l'a encore
+            # le rend par une étiquette (B-0116).
             return trad("`commit:{cible}` n'existe pas dans ce dépôt, ni dans ses pull requests (historique "
-                        "complet ? `fetch-depth: 0`)", cible=cible)
+                        "complet ? `fetch-depth: 0` ; sa branche supprimée sans pull request ? depuis un clone qui "
+                        "l'a encore, `{commande}` le rend)", cible=cible, commande=outils.etiqueter([cible]))
     elif type_ == "fichier":
         chemin = re.split(r"[#]|:(?=\d)", cible, maxsplit=1)[0]
-        if not _existe(ctx, chemin, historique) and not _ignore(ctx.racine, chemin):
-            return trad("`fichier:{cible}` : {chemin} n'existe pas", cible=cible, chemin=chemin)
+        if not _existe(ctx, chemin, historique) and not _ignore(ctx.racine, ctx.tete or "", chemin):
+            return _faute_absent(ctx, chemin, trad("`fichier:{cible}` : {chemin} n'existe pas", cible=cible,
+                                                   chemin=chemin))
     elif type_ == "cmd":
         premier = cible.split()[0] if cible.split() else ""
         if "/" in premier and not _existe(ctx, premier.removeprefix("./"), historique):
-            return trad("`cmd:{cible}` : {premier} n'existe pas", cible=cible, premier=premier)
+            return _faute_absent(ctx, premier.removeprefix("./"),
+                                 trad("`cmd:{cible}` : {premier} n'existe pas", cible=cible, premier=premier))
     return None
 
 
@@ -356,13 +486,16 @@ def _verifier_lien(ctx, chemin_doc: str, dossier: str, cible: str, historique: b
     if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", cible) or cible.startswith("//"):
         return None  # URL : jamais suivie, aucun service externe
     # Un lien s'écrit encodé (`%20` pour une espace, `%C3%A9` pour un « é ») :
-    # il désigne le chemin et l'ancre décodés.
-    chemin, _, ancre = (unquote(x) for x in cible.partition("#"))
+    # il désigne le chemin et l'ancre décodés. Un paramètre (`?v=…`) ne fait
+    # pas partie du nom du fichier : il se retire avant le décodage, comme
+    # l'ancre ; un `?` du nom s'écrit `%3F` (B-0440).
+    brut, _, ancre = cible.partition("#")
+    chemin, ancre = unquote(brut.partition("?")[0]), unquote(ancre)
     if chemin:
         cible_n = _normaliser_chemin(dossier, chemin)
-        if not _existe(ctx, cible_n, historique) and not _ignore(ctx.racine, cible_n) \
+        if not _existe(ctx, cible_n, historique) and not _ignore(ctx.racine, ctx.tete or "", cible_n) \
                 and not (historique and _lien_d_un_ancien_nom(ctx, chemin_doc, chemin)):
-            return trad("lien mort : {cible}", cible=cible)
+            return _faute_absent(ctx, cible_n, trad("lien mort : {cible}", cible=cible))
     else:
         cible_n = chemin_doc
     # Une couche gelée ne voit vérifiés que ses fichiers : le titre qu'une
@@ -413,9 +546,21 @@ def depot_non_declare(ctx, jeton: str, connus: set[str] | None = None) -> str | 
     m = re.match(r"^([A-Za-z0-9][\w.+-]*):([^:\s]*/[^\s]*|[^:\s/]+\.\w+)$", jeton.strip())
     if not m or m.group(1).lower() in SCHEMAS or m.group(2).startswith("//") or REVISION.match(m.group(1)):
         return None
+    if m.group(1) in config.ETAGES_DE_LA_TRACE:
+        return None  # le champ d'un refus de la trace des hooks, `git-pre-commit:hooks.filtre` (B-0388)
     if connus is None:
         connus = set(ctx.projet.gf("references", "repos", defaut=[]) or [])
     return None if m.group(1) in connus else m.group(1)
+
+
+def protege_cite(ctx, jeton: str) -> bool:
+    """Un fichier protégé, cité par une demande : elle peut proposer de
+    l'ajouter ou de le retirer, et `protege.fichiers` juge le changement avec
+    son empreinte. Une mise à jour du socle qui pose un fichier protégé
+    nouveau, un skill par exemple, ne se faisait pas valider : sa demande,
+    qui citait un chemin encore absent, était refusée (B-0127)."""
+    j = jeton.strip().strip("/")
+    return bool(j) and bool(outils.filtrer([j], ctx.projet.chemins_proteges()))
 
 
 def _verifier_chemin_cite(ctx, jeton: str, historique: bool = False) -> str | None:
@@ -432,11 +577,58 @@ def _verifier_chemin_cite(ctx, jeton: str, historique: bool = False) -> str | No
     j = j.rstrip("/")
     if not j or j.split("/", 1)[0] not in _racines(ctx):
         return None
-    # Un répertoire ignoré (`/tools/arbiters/`) ne se reconnaît qu'avec sa
-    # barre finale : sans elle, git ne sait pas que c'est un répertoire.
-    if _existe(ctx, j, historique) or _ignore(ctx.racine, j + "/" if dossier else j):
+    if _existe(ctx, j, historique):
         return None
+    # Un répertoire ignoré (`/tools/arbiters/`) ne se reconnaît qu'avec sa
+    # barre finale : sans elle, git ne sait pas que c'est un répertoire,
+    # sauf s'il est sur le disque, et un clone neuf ne l'a pas. Cité sans
+    # elle, présent ici, il serait jugé autrement dans la CI (B-0166).
+    if not dossier and (Path(ctx.racine) / j).is_dir() and not (ctx.tete is None and _a_ajouter(ctx, j)):
+        return trad("dossier non suivi cité sans barre finale : `{jeton}` — sans elle, il ne se juge pas comme dans "
+                    "un clone neuf : écrire `{j}/`", jeton=jeton, j=j)
+    if _ignore(ctx.racine, ctx.tete or "", j + "/" if dossier else j):
+        return None
+    imbrique = outils.depot_imbrique(ctx.racine, j) if ctx.tete is None else None
+    if imbrique:
+        return trad("chemin cité dans le dépôt git imbriqué `{depot}/` : `{jeton}` — le dépôt ne le suit pas, et "
+                    "`git add` n'en ferait qu'un lien de sous-module : ne pas le citer", depot=imbrique, jeton=jeton)
+    if ctx.tete is None and _a_ajouter(ctx, j):
+        return AAjouter(trad("chemin cité non suivi par git : `{jeton}` — à ajouter (`git add`) : le commit qui ne "
+                             "l'ajoute pas sera refusé, et la CI le dirait inexistant", jeton=jeton))
+    if ctx.tete is None and (Path(ctx.racine) / j).exists():
+        return trad("chemin cité ignoré par git : `{jeton}` — présent sur le disque seulement (une règle locale, "
+                    "ou d'un `.gitignore` pas encore ajouté à l'index, l'ignore), il manquera à un clone neuf, celui "
+                    "de la CI : ne pas le citer, ou ajouter la règle (`git add` du `.gitignore`)", jeton=jeton)
     return trad("chemin cité inexistant : `{jeton}`", jeton=jeton)
+
+
+class AAjouter(str):
+    """La faute d'un chemin cité qu'un `git add` livrerait : avertie sur
+    l'arbre de travail ; le commit, qui juge l'index, la refuse s'il ne
+    l'ajoute pas (ADR-0063)."""
+
+
+def _faute_absent(ctx, chemin: str, faute: str) -> str:
+    """La faute d'un fichier lié ou référencé hors des fichiers suivis :
+    avertie s'il est à ajouter (`AAjouter`), refusée sinon."""
+    c = chemin.strip("/")
+    if ctx.tete is None and (_a_ajouter(ctx, c) or _a_ajouter(ctx, _nom_basculee(c) or c)):
+        return AAjouter(trad("{faute} — non suivi par git, à ajouter (`git add`)", faute=faute))
+    return faute
+
+
+def _a_ajouter(ctx, chemin: str) -> bool:
+    """Le chemin est un fichier non suivi de l'arbre de travail qu'aucune
+    règle de git n'ignore, ou un dossier qui en contient : `git add` le
+    livre."""
+    hors_index = ctx._cache.get("a-ajouter")
+    if hors_index is None:
+        hors_index = set()
+        for f in set(ctx.fichiers) - _citables(ctx):
+            parts = f.split("/")
+            hors_index.update("/".join(parts[:i]) for i in range(1, len(parts) + 1))
+        ctx._cache["a-ajouter"] = hors_index
+    return chemin in hors_index
 
 
 @controle("memoire.prive")
@@ -465,9 +657,11 @@ def prive(ctx, r):
 
 
 # Une décision prise en séance, et sa question : la conversation que
-# l'humain a lue, recopiée telle quelle.
+# l'humain a lue, recopiée telle quelle ; ou la décision qu'il a donnée de
+# lui-même, son texte exact (B-0185).
 SEANCE = re.compile(r"(?m)^> .*\b(?:forme : séance|form: session)\b")
-QUESTION_SEANCE = re.compile(r"(?ms)^## (?:Question posée|Question asked)\n.*?(?=^## |\Z)")
+QUESTION_SEANCE = re.compile(r"(?ms)^## (?:Question posée|Question asked|Décision donnée|Decision given)\n.*?"
+                             r"(?=^## |\Z)")
 
 
 def sans_question_de_seance(texte: str) -> str:
@@ -490,20 +684,24 @@ def sans_question_de_seance(texte: str) -> str:
 def lectures(ctx, r):
     """Une citation `ID@empreinte` ou `index@empreinte` ajoutée désigne une
     version que l'agent a pu lire (`socle.readings`) ; une
-    décision, une demande ou un sujet de backlog nouveaux prouvent ce qu'ils
-    ont lu avant d'être écrits."""
+    décision, une demande ou une entrée du backlog nouvelles prouvent ce
+    qu'elles ont lu avant d'être écrites. Une consigne de l'humain citée
+    dans la mémoire porte toujours son empreinte."""
     from socle import readings as lp
 
     mem, base = ctx.memoire, ctx.memoire_base
     defs = mem.definitions()
     nouveaux = set(defs) - set(base.definitions())
     plage = lp.Plage(ctx.racine, base, mem, [c["sha"] for c in ctx.commits])
+    # Un ancien numéro (ADR-0083) se résout, et son empreinte se juge contre
+    # l'entrée qui le porte désormais.
+    anciens = mem.anciens()
 
     for chemin, texte in sorted(textes_scannes(ctx).items()):
         avant = ctx.lire_base(chemin) or ""
         for ident, h, ligne in memoire.citations(texte):
             soi = lp.entree_englobante(mem, chemin, ligne)
-            if ident not in defs or lp.deja_citee(soi, f"{ident}@{h}", base, avant):
+            if (ident not in defs and ident not in anciens) or lp.deja_citee(soi, f"{ident}@{h}", base, avant):
                 continue
             if not lp.entree_lue(plage, chemin, soi, ident, h):
                 r.erreur("memoire.lectures", trad("`{ident}@{h}` ne correspond pas à la version actuelle de "
@@ -520,6 +718,8 @@ def lectures(ctx, r):
                                                   "{index}`, et citer l'empreinte affichée", index=index, h=h),
                          chemin, ligne)
 
+    _consignes_citees(ctx, r, mem, base, defs)
+
     # Ce que les entrées nouvelles doivent prouver avoir lu.
     for ident in sorted(nouveaux):
         e = defs[ident][0]
@@ -531,10 +731,13 @@ def lectures(ctx, r):
             r.erreur("memoire.lectures", trad("décision nouvelle `{ident}` sans `lu : decisions@…` : consulter "
                                               "l'index des décisions avant d'en ajouter une (`socle show "
                                               "--index decisions`)", ident=ident), e.fichier, e.ligne)
-        if e.type == "B" and not any(i == "backlog" for i, _, _ in memoire.citations_index(e.texte)):
-            r.erreur("memoire.lectures", trad("sujet nouveau `{ident}` sans `lu : backlog@…` : consulter le "
-                                              "backlog avant d'y ajouter, pour ne pas dupliquer (`socle show "
-                                              "--index backlog`)", ident=ident), e.fichier, e.ligne)
+        # Une entrée renumérotée (ADR-0083) n'est pas nouvelle : son ancien
+        # numéro était à la base.
+        if e.type in memoire.BACKLOG and not any(a in base.definitions() for a in e.anciens) \
+                and not any(i == "backlog" for i, _, _ in memoire.citations_index(e.texte)):
+            r.erreur("memoire.lectures", trad("entrée nouvelle du backlog `{ident}` sans `lu : backlog@…` : "
+                                              "consulter le backlog avant d'y ajouter, pour ne pas dupliquer "
+                                              "(`socle show --index backlog`)", ident=ident), e.fichier, e.ligne)
         if e.type in ("ADR", "D"):
             texte = sans_question_de_seance(e.texte)
             prouves = {i for i, _, _ in memoire.citations(texte)}
@@ -542,6 +745,87 @@ def lectures(ctx, r):
                 r.erreur("memoire.lectures", trad("`{ident}` s'appuie sur `{cite}` sans montrer l'avoir lu : "
                                                   "citer `{cite}@<empreinte>`, l'empreinte que donne `socle "
                                                   "show {cite}`", ident=ident, cite=cite), e.fichier, e.ligne)
+
+
+def _consignes_citees(ctx, r, mem: memoire.Memoire, base: memoire.Memoire, defs: dict):
+    """Une consigne de l'humain citée dans un fichier de la mémoire, journal
+    et chantier actif compris, porte l'empreinte de la version lue
+    (`C-0003@1a2b3c4d`), que seul `socle show` imprime avec son texte exact :
+    une mention nue ajoutée est refusée ; l'empreinte, elle, se juge comme
+    toute citation, plus haut. Ce qui était là à la base, dans la même entrée
+    (hors de toute entrée, dans le même fichier), ne se rejuge pas ; la
+    question d'une décision prise en séance, recopiée de la conversation,
+    non plus ; ni une consigne née dans la plage jugée, que l'agent vient
+    d'écrire (B-0372). Le refus donne l'empreinte de la version actuelle."""
+    from socle import private as prive, readings as lp
+
+    defs_base = base.definitions()
+    privee_base: list = []
+
+    def nee_dans_la_plage(i: str) -> bool:
+        # Une consigne renumérotée (ADR-0083), ou une copie privée d'une
+        # consigne publique (`depuis`), n'est pas neuve : son autre numéro
+        # était à la base.
+        e = defs[i][0]
+        autres = (*e.anciens, *e.depuis)
+        if not e.prive:
+            return i not in defs_base and not any(a in defs_base for a in autres)
+        # La base publique ne lit pas la zone privée à une révision : une
+        # consigne privée ne naît dans la plage que si sa base privée se lit
+        # et ne la porte pas ; illisible, jamais (revue de L-0052).
+        if not privee_base:
+            privee_base.append(prive.memoire_privee_a(ctx.projet, ctx.base) if ctx.base else None)
+        if privee_base[0] is None:
+            return False
+        defs_privees = privee_base[0].definitions()
+        return i not in defs_privees and not any(a in defs_privees or a in defs_base for a in autres)
+
+    def nues_a_la_base(i: str) -> set[str]:
+        return {x for x, _ in memoire.mentions_nues(defs_base[i][0].texte, ("C",))} if i in defs_base else set()
+
+    for chemin, f in sorted(mem.fichiers.items()):
+        nues = memoire.mentions_nues(f.texte, ("C",))
+        if not nues:
+            continue
+        exemptes = _mentions_de_seance(f)
+        avant = None
+        for ident, ligne in nues:
+            if ident not in defs or (ident, ligne) in exemptes:
+                continue  # inventée : `memoire.references` le dit
+            if nee_dans_la_plage(ident):
+                continue
+            soi = lp.entree_englobante(mem, chemin, ligne)
+            if soi is not None and soi.id == ident and soi.ligne == ligne:
+                continue  # sa définition
+            if soi is None:
+                if avant is None:
+                    avant = {i for i, _ in memoire.mentions_nues(ctx.lire_base(chemin) or "", ("C",))}
+                if ident in avant:
+                    continue
+            elif any(ident in nues_a_la_base(i) for i in (soi.id, *soi.depuis, *soi.anciens)):
+                continue
+            r.erreur("memoire.lectures", trad("`{ident}`, une consigne de l'humain, cité sans son empreinte : son "
+                                              "texte exact se lit avant de s'appuyer sur elle, `python3 "
+                                              ".socle/socle show {ident}`, et se cite `{ident}@{h}`, l'empreinte "
+                                              "de sa version actuelle", ident=ident,
+                                              h=memoire.empreinte_entree(defs[ident][0])), chemin, ligne)
+
+
+def _mentions_de_seance(f: memoire.FichierMemoire) -> set[tuple[str, int]]:
+    """Dans une décision prise en séance, les mentions que porte sa question,
+    recopiée de la conversation, et celles du titre qu'elle cite aussi
+    (comme `sans_question_de_seance`)."""
+    if memoire.couche_attendue(f.chemin) != "demandes" or not SEANCE.search(f.texte):
+        return set()
+    res: set[tuple[str, int]] = set()
+    for m in QUESTION_SEANCE.finditer(f.texte):
+        debut = f.texte.count("\n", 0, m.start())
+        res |= {(i, debut + ligne) for i, ligne in memoire.mentions(m.group(0))}
+    cites = {i for i, _ in res}
+    for e in f.entrees:
+        if e.parent is None:
+            res |= {(i, e.ligne) for i in cites}
+    return res
 
 
 # --------------------------------------------------------------------------
@@ -554,8 +838,22 @@ TYPES_PREUVE = {"commit", "fichier", "cmd", "id"}
 @controle("memoire.preuves")
 def preuves(ctx, r):
     """Un fait mesuré pointe vers sa preuve ; un fait réfuté garde sa trace ; un
-    fait validé cite la demande que l'humain a validée."""
+    fait validé cite la demande que l'humain a validée. Une consigne levée
+    cite celle qui la lève."""
     par_id = {d.id: d for d in ctx.demandes if d.id}
+    for e in ctx.memoire.entrees("C"):
+        if e.statut != "levee":
+            continue
+        cites = [c for t, c in e.refs("levee-par") if t == "id" and memoire.type_d_id(c) == "D"]
+        if not cites:
+            r.erreur("memoire.preuves", trad("`{id}` levée sans `levée-par : D-NNNN` — une consigne ne se lève que "
+                                             "par la parole de l'humain : une demande qu'il a validée, en séance "
+                                             "comme en file", id=e.id), e.fichier, e.ligne)
+        for c in cites:
+            d = par_id.get(c)
+            if d is None or not d.validee:
+                r.erreur("memoire.preuves", trad("`{id}` cite `{demande}`, qui n'a pas de réponse « valider »",
+                                                 id=e.id, demande=c), e.fichier, e.ligne)
     for e in ctx.memoire.entrees("F"):
         if e.statut == "mesure":
             if not {t for t, _ in e.refs("preuve")} & TYPES_PREUVE:
@@ -598,42 +896,61 @@ def collisions(ctx, r):
 
 @controle("memoire.backlog")
 def backlog(ctx, r):
-    """Chaque sujet a une origine ; un sujet clos a une référence, et il est rangé avec les clos ; un sujet
-    fait a coché tout ce que dit sa section « Fait quand »."""
-    for e in ctx.memoire.entrees("B"):
+    """Chaque entrée du backlog a une origine ; une entrée close a une référence, et elle est rangée avec les
+    closes ; une entrée faite a coché tout ce que dit sa section, « Satisfait quand » pour un besoin, « Fait
+    quand » pour les autres formes (ADR-0083).
+
+    Un lot relu se clôt sans recul (ADR-0100) ; à tout statut, une ligne de sa section « Revues » qui se donne pour
+    un bloquant sans la forme `- Bloquant : <sa cause>` est refusée : l'historique du lot ne la compterait pas parmi
+    les bloquants de sa passe."""
+    for e in ctx.memoire.entrees(memoire.BACKLOG):
         if e.basculee:
             continue
         if not e.refs("origine"):
             r.erreur("memoire.backlog", trad("`{id}` sans `origine` (entrée de journal, commit ou demande)",
                                              id=e.id), e.fichier, e.ligne)
         clos = e.statut in memoire.BACKLOG_CLOS
-        # Fait quand ce que dit sa section « Fait quand » est fait (D-0064).
+        # Faite quand ce que dit sa section est fait (D-0064).
         ouverts = [texte for coche, texte in memoire.criteres(e) if not coche]
         if e.statut == "fait" and ouverts:
-            r.erreur("memoire.backlog", trad("`{id}` est clos « fait » avec un critère de « Fait quand » non coché : "
-                                             "{criteres}", id=e.id, criteres=" ; ".join(ouverts[:3])),
+            r.erreur("memoire.backlog", trad("`{id}` est clos « fait » avec un critère de « {section} » non coché : "
+                                             "{criteres}", id=e.id, criteres=" ; ".join(ouverts[:3]),
+                                             section=SECTIONS[memoire.est_besoin(e)]),
                      e.fichier, e.ligne)
-        if clos and not e.refs("ref"):
+        # Une ligne de bloquant que `passes` ne lit pas, à tout statut :
+        # l'historique du lot ne la compterait pas parmi les bloquants.
+        for ligne, texte in memoire.bloquants_mal_ecrits(e) if memoire.est_lot(e) else []:
+            r.erreur("memoire.backlog", trad("`{id}` : « {ligne} », dans sa section « Revues », se donne pour un "
+                                             "bloquant sans la forme que lit l'historique du lot, une ligne `- "
+                                             "Bloquant : <sa cause>` par bloquant, ni gras, ni numéro, ni pluriel",
+                                             id=e.id, ligne=texte), e.fichier, ligne)
+        # `ce commit` désigne le commit qui la clôt (ADR-0117).
+        if clos and not e.refs("ref") and not memoire.ref_ce_commit(e):
             r.erreur("memoire.backlog", trad("`{id}` est clos (« {statut} ») sans `ref` vers ce qui l'a clos",
                                              id=e.id, statut=e.statut), e.fichier, e.ligne)
-        # Un sujet clos quitte les ouverts.
+        # Une entrée close quitte les ouvertes.
         if memoire.couche_attendue(e.fichier) == "backlog" and clos != memoire.parmi_les_clos(e.fichier):
-            r.erreur("memoire.backlog", trad("`{id}` est clos (« {statut} ») mais reste parmi les sujets ouverts : "
+            r.erreur("memoire.backlog", trad("`{id}` est clos (« {statut} ») mais reste parmi les entrées ouvertes : "
                                              "`python3 .socle/socle archive` le range dans `{dossier}/`",
                                              id=e.id, statut=e.statut, dossier=memoire.DOSSIER_CLOS) if clos else
-                     trad("`{id}` est rangé parmi les sujets clos alors qu'il est « {statut} » : `python3 "
-                          ".socle/socle archive` le remet parmi les ouverts", id=e.id, statut=e.statut),
+                     trad("`{id}` est rangé parmi les entrées closes alors qu'il est « {statut} » : `python3 "
+                          ".socle/socle archive` le remet parmi les ouvertes", id=e.id, statut=e.statut),
                      e.fichier, e.ligne)
+
+
+# Le nom de la section des critères, selon que l'entrée est un besoin.
+SECTIONS = {True: langue.SATISFAIT_QUAND["fr"], False: langue.FAIT_QUAND["fr"]}
 
 
 @controle("memoire.ordre")
 def ordre(ctx, r):
-    """Un sujet n'attend (`après`) que des sujets du backlog ou des demandes,
-    jamais lui-même de proche en proche, et ne se dit fait qu'une fois clos
-    ce qu'il attend : un jalon ne se clôt pas sur des tâches ouvertes, ni un
-    sujet sur une demande sans réponse. Sa priorité, s'il en a une, est
-    haute ou basse."""
-    sujets = {e.id: e for e in ctx.memoire.entrees("B") if not e.archivee and not e.basculee}
+    """Une entrée du backlog n'attend (`après`) que des entrées du backlog ou
+    des demandes, jamais elle-même de proche en proche, et ne se dit faite
+    qu'une fois clos ce qu'elle attend : un jalon ne se clôt pas sur des
+    besoins ouverts, ni un lot sur des tâches ouvertes, ni une entrée sur une
+    demande sans réponse. Sa priorité, si elle en a une, est haute ou
+    basse."""
+    sujets = {e.id: e for e in ctx.memoire.entrees(memoire.BACKLOG) if not e.archivee and not e.basculee}
     demandes = {e.id: e for e in ctx.memoire.entrees("D") if not e.basculee}
     for e in sujets.values():
         p = memoire.priorite(e)
@@ -643,8 +960,8 @@ def ordre(ctx, r):
         if "apres" not in e.meta:
             continue
         refs = e.refs("apres")
-        if not refs or any(t != "id" or not re.fullmatch(r"P?[BD]-\d{4}", c) for t, c in refs):
-            r.erreur("memoire.ordre", trad("`{id}` : `après` ne nomme que des sujets du backlog ou des demandes "
+        if not refs or any(t != "id" or not re.fullmatch(r"P?(?:B|T|L|JA|D)-\d{4}", c) for t, c in refs):
+            r.erreur("memoire.ordre", trad("`{id}` : `après` ne nomme que des entrées du backlog ou des demandes "
                                            "({valeur})", id=e.id, valeur=e.meta["apres"]), e.fichier, e.ligne)
         if e.statut == "fait":
             for d in memoire.dependances(e):
@@ -654,7 +971,7 @@ def ordre(ctx, r):
                 elif d in demandes and not memoire.demande_close(ctx.memoire, demandes[d]):
                     r.erreur("memoire.ordre", trad("`{id}` est fait avant `{dep}`, qu'il attend, encore sans réponse",
                                                    id=e.id, dep=d), e.fichier, e.ligne)
-    # Un cycle se dit une fois, depuis le plus petit de ses sujets.
+    # Un cycle se dit une fois, depuis la plus petite de ses entrées.
     for depart in sorted(sujets):
         pile = [[depart]]
         while pile:
@@ -666,6 +983,197 @@ def ordre(ctx, r):
                                                cycle=" → ".join(chemin + [depart])), e.fichier, e.ligne)
                 break
             pile += [chemin + [d] for d in suivants if d in sujets and d > depart and d not in chemin]
+
+
+# Le nom d'une forme, dans un message.
+NOMS_DE_FORME = {"B": a_traduire("besoin"), "T": a_traduire("tâche"), "L": a_traduire("lot"),
+                 "JA": a_traduire("jalon"), "D": a_traduire("demande")}
+# Ce que chaque forme attend, dans un message (D-0123, point 2).
+REGLES_D_ATTENTE = {
+    "B": a_traduire("un besoin attend des besoins et des demandes"),
+    "T": a_traduire("une tâche attend des tâches, des besoins et des demandes"),
+    "L": a_traduire("un lot attend ses tâches, des demandes et le lot d'avant"),
+    "JA": a_traduire("un jalon attend ses besoins, des demandes et le jalon d'avant"),
+}
+
+
+@controle("memoire.formes")
+def formes(ctx, r):
+    """Le backlog en quatre formes, chacune son préfixe (ADR-0083). Une entrée
+    ouverte n'écrit pas de `forme`, ni un champ que sa forme n'a pas ; une
+    tâche nomme son besoin et n'est que dans un lot ; chaque forme n'attend
+    que ce qu'elle attend, par son identifiant actuel ; un besoin porte
+    « Satisfait quand », une tâche « Fait quand », et l'entrée nouvelle sa
+    section ; un besoin ne se clôt qu'une fois ses tâches closes, et « fait »
+    que si l'une l'est, ou, sans tâche, sur ses cases (ADR-0119). Ce qui est
+    clos avant la migration reste tel quel :
+    la forme se juge sur les entrées ouvertes, la clôture sur une clôture
+    nouvelle."""
+    mem, base = ctx.memoire, ctx.memoire_base
+    entrees = {e.id: e for e in mem.entrees(memoire.BACKLOG) if not e.archivee and not e.basculee}
+    anciens = mem.anciens()
+    defs_base = base.definitions() if base is not None else None
+    lots_de: dict[str, list[str]] = {}
+    taches_de: dict[str, list[memoire.Entree]] = {}
+    for e in entrees.values():
+        if memoire.est_lot(e):
+            for d in dict.fromkeys(memoire.dependances(e)):
+                lots_de.setdefault(d, []).append(e.id)
+        if memoire.est_tache(e) and memoire.besoin_de(e):
+            taches_de.setdefault(memoire.besoin_de(e), []).append(e)
+
+    def nom(type_: str) -> str:
+        return trad(NOMS_DE_FORME.get(type_, type_))
+
+    def actuel(e, champ: str, d: str) -> bool:
+        """`d` n'est pas un ancien numéro ; sinon, le dire."""
+        if d in anciens and d not in entrees:
+            r.erreur("memoire.formes", trad("`{id}` : `{champ}` nomme `{ancien}`, ancien numéro de `{actuel}` : il "
+                                            "nomme l'identifiant actuel", id=e.id, champ=champ, ancien=d,
+                                            actuel=anciens[d].id), e.fichier, e.ligne)
+            return False
+        return True
+
+    for e in sorted(entrees.values(), key=lambda x: x.id):
+        clos = e.statut in memoire.BACKLOG_CLOS
+        if not clos:
+            if "forme" in e.meta:
+                r.erreur("memoire.formes", trad("`{id}` écrit `forme : {valeur}` : la forme d'une entrée du backlog "
+                                                "se lit sur son préfixe, `B-` besoin, `T-` tâche, `L-` lot, `JA-` "
+                                                "jalon", id=e.id, valeur=memoire.nettoyer(e.meta["forme"])),
+                         e.fichier, e.ligne)
+            if "besoin" in e.meta and not memoire.est_tache(e):
+                r.erreur("memoire.formes", trad("`{id}` ({forme}) écrit `besoin` : seule une tâche nomme le besoin "
+                                                "qu'elle sert", id=e.id, forme=nom(e.type)), e.fichier, e.ligne)
+            if memoire.priorite(e) and (memoire.est_lot(e) or memoire.est_jalon(e)):
+                r.erreur("memoire.formes", trad("`{id}` ({forme}) écrit une priorité : un lot ni un jalon ne sont "
+                                                "jamais prêts, elle se donne à un besoin ou à une tâche",
+                                                id=e.id, forme=nom(e.type)), e.fichier, e.ligne)
+            if memoire.est_tache(e):
+                b = memoire.besoin_de(e)
+                if b is None:
+                    r.erreur("memoire.formes", trad("`{id}` est une tâche sans besoin : elle nomme celui qu'elle sert, "
+                                                    "`besoin : B-NNNN`", id=e.id), e.fichier, e.ligne)
+                elif actuel(e, "besoin", b) and not (b in entrees and memoire.est_besoin(entrees[b])):
+                    r.erreur("memoire.formes", trad("`{id}` : `besoin : {besoin}` ne nomme pas un besoin du backlog",
+                                                    id=e.id, besoin=b), e.fichier, e.ligne)
+                lots = lots_de.get(e.id, [])
+                if len(lots) > 1:
+                    r.erreur("memoire.formes", trad("`{id}` est dans {n} lots ({lots}) : une tâche est dans un lot "
+                                                    "au plus", id=e.id, n=len(lots), lots=", ".join(lots)),
+                             e.fichier, e.ligne)
+            for d in memoire.dependances(e):
+                type_d = memoire.type_d_id(d)
+                if not actuel(e, "après", d) or type_d is None:
+                    continue
+                if type_d not in memoire.ATTENDUS[e.type]:
+                    r.erreur("memoire.formes", trad("`{id}` ({forme}) attend `{dep}` ({forme_dep}) : {regle}",
+                                                    id=e.id, forme=nom(e.type), dep=d, forme_dep=nom(type_d),
+                                                    regle=trad(REGLES_D_ATTENTE[e.type])), e.fichier, e.ligne)
+            if memoire.est_besoin(e) and memoire.SECTION_FAIT_QUAND.search(e.corps):
+                r.erreur("memoire.formes", trad("`{id}` est un besoin : sa section est « Satisfait quand », un "
+                                                "résultat ; « Fait quand » est celle d'une tâche", id=e.id),
+                         e.fichier, e.ligne)
+            if memoire.est_tache(e) and memoire.SECTION_SATISFAIT_QUAND.search(e.corps):
+                r.erreur("memoire.formes", trad("`{id}` est une tâche : sa section est « Fait quand », qu'un test "
+                                                "vérifie ; « Satisfait quand » est celle d'un besoin", id=e.id),
+                         e.fichier, e.ligne)
+        if defs_base is None:
+            continue
+        # L'entrée à la base, sous son numéro, sous l'ancien, ou celle dont une
+        # copie privée vient (une bascule n'est pas une entrée nouvelle).
+        avant = next((defs_base[i][0] for i in (e.id, *e.anciens, *e.depuis) if i in defs_base), None)
+        if avant is None and (memoire.est_besoin(e) or memoire.est_tache(e)) \
+                and not memoire.section_de(e).search(e.corps):
+            r.erreur("memoire.formes", trad("`{id}` : entrée nouvelle ({forme}) sans sa section « {section} »", id=e.id,
+                                            forme=nom(e.type), section=SECTIONS[memoire.est_besoin(e)]),
+                     e.fichier, e.ligne)
+        if memoire.est_besoin(e) and clos and (avant is None or avant.statut not in memoire.BACKLOG_CLOS):
+            siennes = taches_de.get(e.id, [])
+            ouvertes = [t.id for t in siennes if t.statut not in memoire.BACKLOG_CLOS]
+            if ouvertes:
+                r.erreur("memoire.formes", trad("`{id}` est clos (« {statut} ») avec une tâche ouverte : {taches}",
+                                                id=e.id, statut=e.statut, taches=", ".join(ouvertes)),
+                         e.fichier, e.ligne)
+            elif e.statut == "fait" and siennes and not any(t.statut == "fait" for t in siennes):
+                r.erreur("memoire.formes", trad("`{id}` est fait sans tâche faite : un besoin qui a eu des tâches "
+                                                "se ferme quand elles sont closes, l'une au moins faite ; toutes "
+                                                "abandonnées, il s'abandonne", id=e.id), e.fichier, e.ligne)
+            elif e.statut == "fait" and not siennes and not memoire.criteres(e):
+                # Sans tâche, le besoin se ferme sur ses cases (ADR-0119) ;
+                # `memoire.backlog` refuse celui dont une case reste vide.
+                r.erreur("memoire.formes", trad("`{id}` est fait sans tâche ni case : un besoin sans tâche se ferme "
+                                                "sur sa section « Satisfait quand », cochée ; sinon il s'abandonne",
+                                                id=e.id), e.fichier, e.ligne)
+
+
+# Ce qu'est un besoin que le contrôle de la réserve refuse sans place.
+SANS_PLACE = {"nouveau": a_traduire("un besoin nouveau"), "sorti": a_traduire("un besoin sorti d'un jalon ouvert")}
+
+
+@controle("memoire.reserve", base=True)
+def reserve(ctx, r):
+    """Un besoin de la réserve a sa raison quand il y entre, et la réserve
+    est triée quand un jalon se clôt. Quand un jalon est ouvert, un besoin
+    ouvert nouveau dans la plage, ou sorti d'un jalon ouvert à la base,
+    qu'aucun jalon ouvert n'attend, porte sa raison de réserve : il naît
+    rangé (ADR-0118), et le contrôle ne fait que rattraper l'oubli. Un
+    jalon ouvert à la base et clos à la tête exige chaque besoin de la
+    réserve avec sa raison et un `trié` au moins égal au plus haut lot de
+    la base, que des lots clos ensuite sur la branche ne dépassent pas. Un
+    besoin d'avant sans raison ne se refuse pas ; un besoin pour l'humain
+    ne se trie pas."""
+    from socle import private as prive
+
+    mem, base = ctx.memoire, ctx.memoire_base
+    g, gb = memoire.Graphe(mem), memoire.Graphe(base)
+    a_trier = [e for e in memoire.reserve(g) if not memoire.pour_l_humain(e)]
+    seuils = {p: memoire.plus_haut_lot(base, p) for p in (False, True)}
+    # La base publique ne lit pas la zone privée à une révision : un besoin
+    # privé se juge contre la base privée ; illisible, il n'est jamais
+    # nouveau (comme `memoire.lectures`, revue de L-0052).
+    privee_base = prive.memoire_privee_a(ctx.projet, ctx.base) \
+        if ctx.base and any(e.prive for e in a_trier) else None
+    if privee_base is not None:
+        seuils[True] = max(seuils[True], memoire.plus_haut_lot(privee_base, True))
+    non_tries = [e for e in a_trier
+                 if not memoire.raison_de_reserve(e) or (memoire.tri_de(e) or 0) < seuils[e.prive]]
+    dits: set[str] = set()
+    for i, j in sorted(g.entrees.items()):
+        if not non_tries or not memoire.est_jalon(j) or j.statut not in memoire.BACKLOG_CLOS or not gb.ouvert(i):
+            continue
+        # Un jalon public ne nomme pas un besoin privé : il le compte.
+        nommes = [e.id for e in non_tries if j.prive or not e.prive]
+        caches = len(non_tries) - len(nommes)
+        ids = ", ".join(nommes) + (trad(" et {n} de la mémoire privée", n=caches) if caches and nommes else "")
+        dits |= {e.id for e in non_tries}
+        r.erreur("memoire.reserve", trad("`{jalon}` se clôt sur une réserve non triée : {ids} ; avant de clore un "
+                                         "jalon, chaque besoin de la réserve rejoint un jalon à venir, reste en "
+                                         "réserve, sa raison et son tri récrits ({champs}), ou se propose à "
+                                         "l'humain pour abandon, par une demande que sa raison nomme",
+                                         jalon=i, ids=ids or trad("{n} de la mémoire privée", n=caches),
+                                         champs=memoire.champs_de_reserve(mem, j.prive)), j.fichier, j.ligne)
+    if not memoire.jalons_ouverts(g):
+        return
+    defs, defs_base = mem.definitions(), base.definitions()
+    sortis = memoire.attendus_des_jalons(gb)
+    defs_privees = None
+    if privee_base is not None:
+        defs_privees = {**defs_base, **privee_base.definitions()}
+        sortis |= memoire.attendus_des_jalons(memoire.Graphe(privee_base))
+    for e in a_trier:
+        if e.id in dits or memoire.raison_de_reserve(e):
+            continue
+        connus = defs_privees if e.prive else defs_base
+        # Une entrée renumérotée (ADR-0083), ou la copie privée d'une entrée
+        # basculée, n'est pas nouvelle : son autre numéro était à la base.
+        nouveau = connus is not None and e.id not in connus and not any(a in connus for a in e.anciens) \
+            and not (e.depuis and all(d in defs and defs[d][0].basculee for d in e.depuis))
+        if nouveau or e.id in sortis or any(d in sortis for d in e.depuis):
+            r.erreur("memoire.reserve", trad("`{id}`, {quoi}, n'a pas de place : {ranger} ; à sa création, `socle new "
+                                             "need \"…\" --milestone JA-NNNN` ou `--reserve \"<raison>\"`", id=e.id,
+                                             quoi=trad(SANS_PLACE["nouveau" if nouveau else "sorti"]),
+                                             ranger=memoire.comment_ranger(g, e.prive)), e.fichier, e.ligne)
 
 
 # --------------------------------------------------------------------------
@@ -690,21 +1198,64 @@ def budgets(ctx, r):
         for chemin in sorted(vises):
             couverts.add(chemin)
             texte = ctx.lire(chemin) or ""
+            # Les lignes d'empreinte d'une demande, un fichier protégé et son
+            # empreinte, ne comptent pas : l'humain lit les fichiers dans la
+            # pull request, et la liste d'une mise à jour ne doit rien
+            # coûter au contexte (ADR-0058).
+            demande = miroirs.get(chemin, chemin).startswith(ch.demandes + "/") and not memoire.est_reponse(chemin)
+            if demande:
+                texte = demandes.hors_empreintes(texte, ctx.projet)
             octets = len(texte.encode("utf-8"))
             lignes = texte.count("\n") + (0 if texte.endswith("\n") or not texte else 1)
-            if "max_bytes" in b and octets > b["max_bytes"]:
+            # Rien ne s'archive d'un fichier d'instructions, et la section du
+            # socle s'y régénère à chaque mise à jour (B-0129).
+            instructions_ = chemin in (config.INSTRUCTIONS, "CLAUDE.md")
+            if "max_bytes" in b and octets > b["max_bytes"] and instructions_:
+                r.erreur("memoire.budgets", trad("{octets} octets pour un budget de {budget} ({motif}) : resserrer "
+                                                 "la partie propre au projet, hors de la section du socle, ou "
+                                                 "relever le budget par une demande validée", octets=octets,
+                                                 budget=b['max_bytes'], motif=motif), chemin)
+            elif "max_bytes" in b and octets > b["max_bytes"] and demande:
+                r.erreur("memoire.budgets", trad("{octets} octets pour un budget de {budget} ({motif}), les lignes "
+                                                 "d'empreinte mises à part : resserrer la demande, ou y ramener à "
+                                                 "une ligne d'empreinte, le chemin et l'empreinte sans rien "
+                                                 "d'autre, chaque fichier protégé qu'elle fait approuver",
+                                                 octets=octets, budget=b['max_bytes'], motif=motif), chemin)
+            elif "max_bytes" in b and octets > b["max_bytes"]:
                 r.erreur("memoire.budgets", trad("{octets} octets pour un budget de {budget} ({motif}) : archiver "
                                                  "dans le journal", octets=octets, budget=b['max_bytes'], motif=motif), chemin)
-            if "max_lines" in b and lignes > b["max_lines"]:
+            if "max_lines" in b and lignes > b["max_lines"] and instructions_:
+                r.erreur("memoire.budgets", trad("{lignes} lignes pour un budget de {budget} ({motif}) : resserrer "
+                                                 "la partie propre au projet, hors de la section du socle, ou "
+                                                 "relever le budget par une demande validée", lignes=lignes,
+                                                 budget=b['max_lines'], motif=motif), chemin)
+            elif "max_lines" in b and lignes > b["max_lines"]:
                 r.erreur("memoire.budgets", trad("{lignes} lignes pour un budget de {budget} ({motif}) : archiver "
                                                  "dans le journal", lignes=lignes, budget=b['max_lines'], motif=motif), chemin)
+    # Le chantier actif public et privé s'injectent ensemble au démarrage,
+    # dans la même part de sa borne (ADR-0071) : le budget du chantier actif
+    # juge leur somme, qui n'y est alors jamais coupée.
+    actif, actif_prive = ch.actif, ch.dans_prive(ch.actif)
+    budget = ctx.projet.budget_octets(actif)
+    if budget is not None and actif in ctx.fichiers and actif_prive in ctx.fichiers:
+        public, prive = ctx.lire(actif) or "", ctx.lire(actif_prive) or ""
+        tailles = [len(public.encode("utf-8")), len(prive.encode("utf-8"))]
+        # Seul au-delà, chacun l'a déjà dit ; chiffré, le privé ne se mesure pas.
+        if memoire.lisible(prive) and max(tailles) <= budget < sum(tailles):
+            r.erreur("memoire.budgets", trad("{public} + {prive} octets pour le chantier actif public et privé, qui "
+                                             "partagent une part de la sortie du démarrage, pour un budget de "
+                                             "{budget} à eux deux : archiver dans le journal", public=tailles[0],
+                                             prive=tailles[1], budget=budget), actif_prive)
     # Le fichier d'instructions est AGENTS.md ; tant qu'une adoption garde
     # CLAUDE.md comme source (renommage en attente), c'est lui qui est relu.
     instructions = [config.INSTRUCTIONS]
     if (ctx.lire("CLAUDE.md") or "").strip() not in ("", "@AGENTS.md"):
         instructions.append("CLAUDE.md")
+    # La passation, que le moteur écrit d'une forme fixe et que la session
+    # neuve retire, ne s'injecte pas au démarrage : l'état n'en dit qu'une
+    # ligne. Aucun budget ne lui est exigé.
     for chemin in list(ctx.memoire.fichiers) + instructions:
-        if chemin in ctx.fichiers and chemin not in couverts:
+        if chemin in ctx.fichiers and chemin not in couverts and chemin != ch.passation:
             r.erreur("memoire.budgets", trad("aucun budget ne couvre ce fichier (`[budgets]` des garde-fous)"), chemin)
 
 
@@ -775,6 +1326,12 @@ def _norm(t: str) -> str:
     return "\n".join(l.rstrip() for l in t.strip().splitlines())
 
 
+def _titres_a_plat(t: str) -> str:
+    """Les titres d'un texte, tous au même niveau : une entrée rangée dans
+    le journal descend d'un niveau, son texte ne change pas pour autant."""
+    return re.sub(r"(?m)^#{1,6}(?=\s)", "#", t)
+
+
 @controle("memoire.ajout-seul", base=True)
 def ajout_seul(ctx, r):
     """Journal et décisions en ajout seul ; un fait ne disparaît pas, ne change
@@ -799,9 +1356,12 @@ def ajout_seul(ctx, r):
 
 
 def _comparer(ctx, r, avant: dict, apres: dict):
+    # Une entrée du backlog renumérotée (ADR-0083) se retrouve par son
+    # ancien numéro.
+    anciens = {x: d[0] for d in apres.values() for x in d[0].anciens}
     for ident, defs in avant.items():
         a = defs[0]
-        b = apres.get(ident, [None])[0]
+        b = apres.get(ident, [anciens.get(ident)])[0]
         if a.basculee:
             if b is None or not b.basculee or _norm(a.texte) != _norm(b.texte):
                 r.erreur("memoire.ajout-seul", trad("`{ident}` basculée dans la mémoire privée : elle reste "
@@ -850,17 +1410,32 @@ def _comparer(ctx, r, avant: dict, apres: dict):
                 if _norm(a.corps) and _norm(a.corps) not in _norm(b.corps):
                     r.erreur("memoire.ajout-seul", trad("fait `{ident}` réfuté : son texte se garde, barré ; "
                                                         "il ne se réécrit pas", ident=ident), b.fichier, b.ligne)
-        elif a.type == "B":
-            # Un sujet ne quitte pas le backlog : clos, il se range avec les
-            # clos.
+        elif a.type in memoire.BACKLOG:
+            # Une entrée ne quitte pas le backlog : close, elle se range avec
+            # les closes.
             if b is None or b.archivee and not a.archivee:
-                r.erreur("memoire.ajout-seul", trad("sujet `{ident}` disparu du backlog : un sujet clos se range "
-                                                    "par `socle archive`, il ne s'efface pas", ident=ident),
+                r.erreur("memoire.ajout-seul", trad("entrée `{ident}` disparue du backlog : une entrée close se "
+                                                    "range par `socle archive`, elle ne s'efface pas", ident=ident),
                          a.fichier, a.ligne)
         elif a.type == "D":
             if b is None:
                 r.erreur("memoire.ajout-seul", trad("demande `{ident}` supprimée (la retirer : `retirée : "
                                                     "<raison>` dans ses métadonnées)", ident=ident), a.fichier, a.ligne)
+        elif a.type == "C":
+            if b is None:
+                r.erreur("memoire.ajout-seul", trad("consigne `{ident}` effacée : une consigne ne disparaît pas ; "
+                                                    "levée par la parole de l'humain, elle se range dans le journal "
+                                                    "par `socle archive`", ident=ident), a.fichier, a.ligne)
+                continue
+            if b.archivee and not a.archivee and b.statut != "levee":
+                r.erreur("memoire.ajout-seul", trad("consigne `{ident}` rangée dans le journal sans être levée : "
+                                                    "seule une consigne levée quitte les consignes", ident=ident),
+                         b.fichier, b.ligne)
+            if _norm(_titres_a_plat(_corps_sans_meta(a))) != _norm(_titres_a_plat(_corps_sans_meta(b))):
+                r.erreur("memoire.ajout-seul", trad("consigne `{ident}` : son texte exact a changé ; il ne change "
+                                                    "jamais. Une consigne que l'humain modifie est une consigne "
+                                                    "nouvelle, et sa parole lève l'ancienne", ident=ident),
+                         b.fichier, b.ligne)
 
 
 def _bascule(ctx, r, a: memoire.Entree, b: memoire.Entree):

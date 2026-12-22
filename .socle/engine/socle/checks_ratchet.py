@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import re
 
-from socle import config, fingerprint as empreinte, memory as memoire, utils as outils
+from socle import config, fingerprint as empreinte, language as langue, memory as memoire, utils as outils
 from socle.messages import a_traduire, trad
 from socle.context import controle
 
@@ -26,10 +26,23 @@ ABSENT = object()
 # est plus strict ; `faux` : faux ou absent est plus strict (un module « à
 # mesurer » qui reçoit son plafond) ; `inclus` : une liste plus courte est
 # plus stricte (des exclusions) ; `couvre` : une liste plus longue est plus
-# stricte (une couverture).
+# stricte (une couverture) ; `tolere` : les constats que l'adoption tolère,
+# comptés, ne peuvent que se réduire (B-0180).
 REGLES = [
     (("budgets", "*", "max_bytes|max_lines"), "bas"),
     (("staleness", "active_days"), "bas"),
+    # Relevée au-delà de ce que Claude Code remet entier, la sortie du
+    # démarrage ne parviendrait plus à l'agent (ADR-0071).
+    (("startup", "max_bytes"), "bas"),
+    # Relevé, le seuil laisserait dériver en silence la durée des étapes
+    # rapides (B-0258) ; baissé, il avertit plus tôt.
+    (("verify", "fast_max_seconds"), "bas"),
+    # Relevé, le seuil tairait un lot qui ne se mène pas en une session
+    # (B-0233) ; baissé, il avertit plus tôt.
+    (("batches", "max_tasks"), "bas"),
+    # Relevé, le rythme espacerait la revue de cap (B-0466) ; baissé, il la
+    # dit due plus tôt.
+    (("direction_review", "every_batches"), "bas"),
     (("mutation", "caps", "*", "max"), "bas"),
     (("mutation", "caps", "*", "reason"), "libre"),
     (("mutation", "caps", "*", "pending"), "faux"),
@@ -46,8 +59,30 @@ REGLES = [
     (("tests", "case_paths"), "couvre"),
     (("specs", "paths"), "couvre"),
     (("adoption", "warn_only"), "inclus"),
+    (("adoption", "tolerated", "*"), "tolere"),
     (("thirdparty", "paths"), "inclus"),
+    (("branches", "disposable"), "inclus"),
+    # Le fuseau de l'humain, où se lit l'heure du nom des sessions (B-0442) :
+    # un affichage, qui ne garde rien.
+    (("sessions", "timezone"), "libre"),
 ]
+
+# Une clé qui a une valeur par défaut : absente, elle la vaut, et l'écrire
+# telle quelle ne change rien (D-0087).
+DEFAUTS = {("branches", "disposable"): list(config.BRANCHES_JETABLES),
+           ("startup", "max_bytes"): config.BORNE_DEMARRAGE,
+           ("verify", "fast_max_seconds"): config.SEUIL_RAPIDE,
+           ("batches", "max_tasks"): config.TACHES_PAR_SESSION,
+           ("direction_review", "every_batches"): config.RYTHME_REVUE_DE_CAP}
+
+
+def _pas_un_nombre(valeur) -> bool:
+    """`nan` : toute comparaison avec lui est fausse, et le moteur le lit à
+    sa façon ; le cliquet ne peut le dire ni plus strict ni égal à une autre
+    valeur. Qu'il remplace une valeur ou qu'une valeur le remplace, c'est un
+    assouplissement qui exige une demande ; `inf` et `-inf`, eux,
+    s'ordonnent."""
+    return isinstance(valeur, float) and valeur != valeur
 
 
 def _cle(chemin: tuple[str, ...]) -> str:
@@ -96,22 +131,40 @@ def _mesure(apres: dict, chemin: tuple[str, ...], plafond) -> bool:
 
 def assouplissements(avant: dict, apres: dict, modules_existants: set[str] | None = None,
                      renommes: dict[str, str] | None = None,
-                     fichiers_avant: list[str] | None = None) -> list[tuple[str, str]]:
+                     fichiers_avant: list[str] | None = None,
+                     renommes_toleres: dict[str, str] | None = None) -> list[tuple[str, str]]:
     """[(clé citable, explication)] des assouplissements de `avant` à `apres`.
     `modules_existants` : les fichiers de l'arbre jugé ; le seuil d'un fichier
     disparu se retire avec lui. `renommes` et `fichiers_avant` : les fichiers
     que la plage renomme, et ceux de la base ; une correspondance ou une
-    valeur liée qui suit ses fichiers sous leur nouveau nom n'assouplit rien."""
+    valeur liée qui suit ses fichiers sous leur nouveau nom n'assouplit rien.
+    `renommes_toleres` : ceux que suivent les clés de l'adoption, lus depuis
+    la branche par défaut (B-0189) ; à défaut, `renommes`."""
     renommes = renommes or {}
+    renommes_toleres = renommes if renommes_toleres is None else renommes_toleres
     res = []
     a, b = aplatir(avant), aplatir(apres)
+    for chemin, defaut in DEFAUTS.items():
+        a.setdefault(chemin, defaut)
+        b.setdefault(chemin, defaut)
     for chemin in sorted(set(a) | set(b)):
         va, vb = a.get(chemin, ABSENT), b.get(chemin, ABSENT)
-        if va == vb:
+        if va == vb or (_pas_un_nombre(va) and _pas_un_nombre(vb)):
             continue
         cle = _cle(chemin)
         sens = _regle(chemin)
         if sens == "libre":
+            continue
+        if _pas_un_nombre(vb) or (_pas_un_nombre(va) and vb is not ABSENT):
+            # Aucun ordre ne compare `nan` : écrit, ou relevé depuis lui, il
+            # passait pour un durcissement ou pour rien, et désarmait le
+            # seuil en deux temps (B-0258, relevé par la revue). Retiré
+            # d'une clé sans valeur par défaut, il suit la règle d'une clé
+            # retirée, plus bas.
+            res.append((cle, trad("clé ajoutée : {vb}", vb=repr(vb)) if va is ABSENT else f"{va} → {vb}"))
+            continue
+        if sens == "tolere":
+            res += _toleres(cle, chemin[-1], va, vb, apres, renommes_toleres)
             continue
         if va is ABSENT:
             if chemin[:2] == ("mutation", "caps") and chemin[-1] == "max" and not _mesure(b, chemin, vb):
@@ -180,6 +233,31 @@ def assouplissements(avant: dict, apres: dict, modules_existants: set[str] | Non
     return res
 
 
+def _toleres(cle: str, controle: str, va, vb, apres: dict,
+             renommes: dict[str, str] | None = None) -> list[tuple[str, str]]:
+    """La liste des constats qu'un contrôle sous adoption tolère : qui
+    apparaît, elle durcit (absente, le contrôle entier l'était) ; qui
+    disparaît alors que le contrôle reste sous l'adoption, elle le désarme ;
+    qui compte un constat de plus, elle assouplit, et chaque constat ajouté
+    se cite à part : une demande validée n'autorise que ceux qu'elle nomme.
+    Un constat dont la plage renomme le fichier, suivi sous son nouveau nom,
+    n'est pas ajouté."""
+    from collections import Counter
+
+    from socle.context import cle_renommee
+
+    if va is ABSENT:
+        return []
+    if vb is ABSENT or not isinstance(vb, list):
+        if controle in ((apres.get("adoption") or {}).get("warn_only") or []):
+            return [(cle, trad("liste des constats tolérés retirée : le contrôle entier est désarmé"))]
+        return []
+    avant = Counter(cle_renommee(str(k), renommes or {}) for k in (va if isinstance(va, list) else []))
+    ajoutes = Counter(map(str, vb)) - avant
+    return [(f"{cle} {json.dumps(k, ensure_ascii=False)}", trad("constat toléré ajouté ({n} fois)", n=n))
+            for k, n in sorted(ajoutes.items())]
+
+
 def _suivie(motif: str, docs: set[str], apres_docmap: list[tuple[set[str], set[str]]], renommes: dict[str, str],
             fichiers_avant: list[str] | None) -> bool:
     """Le motif d'une correspondance dont les fichiers, ou les docs, ont été
@@ -198,11 +276,52 @@ def _suivie(motif: str, docs: set[str], apres_docmap: list[tuple[set[str], set[s
                for f in couverts)
 
 
-def _valide_par(ctx, *citations: str):
+def _valide_par(ctx, *citations: str, intact=None):
+    """La validation de la plage qui cite tout ceci ; avec `intact`, à
+    défaut, une validation d'avant la plage sous la règle de
+    `Contexte.hors_plage` (D-0189), `intact(parent)` disant si ce qu'elle
+    nomme n'a pas bougé depuis sa demande."""
     for d in ctx.validations:
         if all(c in d.texte for c in citations):
             return d
-    return None
+    if intact is None:
+        return None
+    return ctx.hors_plage(lambda texte: all(c in texte for c in citations), intact)[0]
+
+
+def valeurs_citables(gf: dict) -> dict[str, object]:
+    """Chaque clé citable des garde-fous, telle qu'`assouplissements` la
+    nomme, et sa valeur : les clés aplaties, celles qui ont une valeur par
+    défaut comprises, chaque motif d'une correspondance code ↔ doc avec
+    les docs de ses lignes, chaque valeur liée avec sa déclaration."""
+    plats = aplatir(gf)
+    for c, defaut in DEFAUTS.items():
+        plats.setdefault(c, defaut)
+    res: dict[str, object] = {_cle(c): v for c, v in plats.items()}
+    for ligne in gf.get("docmap", []):
+        for g in ligne.get("code", []):
+            res.setdefault(f"docmap {json.dumps(g, ensure_ascii=False)}", []).append(sorted(ligne.get("docs", [])))
+    for v in gf.get("values", []):
+        res[f"values {json.dumps(v.get('name'), ensure_ascii=False)}"] = v
+    return res
+
+
+def cle_intacte(ctx, parent: str, cle: str) -> bool:
+    """La clé citable `cle` a, au point de départ, sa valeur du commit
+    `parent`. Un constat toléré ajouté (`<clé> "<constat>"`) se compare par
+    la liste de sa clé. Des garde-fous illisibles à l'un des deux ne
+    laissent rien d'intact."""
+    import tomllib
+
+    chemin = ctx.projet.chemins.garde_fous
+    try:
+        avant = valeurs_citables(config.charger_toml(ctx.racine, chemin, parent))
+        apres = valeurs_citables(config.charger_toml(ctx.racine, chemin, ctx.depart))
+    except tomllib.TOMLDecodeError:
+        return False
+    if cle not in avant and cle not in apres and " " in cle:
+        cle = max((k for k in set(avant) | set(apres) if cle.startswith(k + " ")), key=len, default=cle)
+    return avant.get(cle, ABSENT) == apres.get(cle, ABSENT)
 
 
 @controle("cliquet.garde-fous", base=True)
@@ -213,32 +332,59 @@ def cliquet(ctx, r):
     if not avant:
         return  # installation : rien à comparer
     for cle, pourquoi in assouplissements(avant, ctx.projet.garde_fous, set(ctx.fichiers), ctx.renommes,
-                                          ctx.fichiers_base):
-        d = _valide_par(ctx, cle)
+                                          ctx.fichiers_base, ctx.renommes_adoption):
+
+        def intacte(parent, cle=cle):
+            return cle_intacte(ctx, parent, cle)
+
+        d = _valide_par(ctx, cle, intact=intacte)
         if d:
             r.avertir("cliquet.garde-fous", trad("assouplissement validé par {id} : {cle} — {pourquoi}",
                                                  id=d.id, cle=cle, pourquoi=pourquoi),
                       ctx.projet.chemins.garde_fous)
         else:
-            r.erreur("cliquet.garde-fous", trad("assouplissement sans validation humaine : {cle} — {pourquoi}. "
-                                                "Émettre une demande qui cite `{cle}` ; elle couvrira ce "
-                                                "changement une fois validée", cle=cle, pourquoi=pourquoi),
+            faute = trad("assouplissement sans validation humaine : {cle} — {pourquoi}. Émettre une demande qui "
+                         "cite `{cle}` ; elle couvrira ce changement une fois validée", cle=cle, pourquoi=pourquoi)
+            note = ctx.hors_plage(lambda texte, cle=cle: cle in texte, intacte)[1]
+            r.erreur("cliquet.garde-fous", trad("{faute}{note}", faute=faute, note=note),
                      ctx.projet.chemins.garde_fous)
 
 
-def _en_attente(ctx, *citations: str):
-    """À la fin du tour seulement (étage agent), une demande en attente,
-    poussée telle quelle, qui cite le fichier protégé et son empreinte
-    nouvelle : une mise à jour du socle en session cloud, que l'humain valide
-    dans la conversation, peut rester dans l'arbre en attendant sa réponse
-    (B-0115). Le commit et la CI la refusent toujours."""
+_FUSION_GARDEE: dict[str, bool] = {}
+
+
+def fusion_gardee(projet: config.Projet) -> bool:
+    """La branche par défaut exige la CI du socle avant toute fusion : une
+    pull request rouge ne s'y fusionne pas. Demandé à GitHub une fois par
+    processus ; inconnu, c'est non."""
+    cle = str(projet.racine)
+    if cle not in _FUSION_GARDEE:
+        from socle import state as etat
+
+        _FUSION_GARDEE[cle] = etat.ci_exigee(projet)[0] is True
+    return _FUSION_GARDEE[cle]
+
+
+def _en_attente(ctx, *citations: str, au_commit: bool = False):
+    """Une demande en attente, poussée telle quelle, qui cite le changement
+    (un fichier protégé et son empreinte nouvelle, un test) : à la fin du
+    tour (étage agent), il peut rester dans l'arbre en attendant la réponse
+    de l'humain, comme une mise à jour du socle en session cloud (B-0115).
+    Avec `au_commit`, il se commite et se pousse aussi (étage git), si la
+    branche par défaut exige la CI du socle, qui le refuse jusqu'à la
+    réponse : l'humain lit les fichiers dans la pull request au lieu de
+    valider des empreintes (D-0071). Le hook avant push, qui juge la plage
+    comme la CI, le laisse partir lui aussi. La CI le refuse toujours."""
     from socle import requests as demandes
 
-    if ctx.etage != "agent":
+    pousse = au_commit and (ctx.etage == "git" or ctx.avant_push)
+    if ctx.etage != "agent" and not pousse:
         return None
     for d in ctx.demandes:
         if (d.id and d.reponse is None and d.entree is not None and "retiree" not in d.entree.meta
                 and all(c in d.texte for c in citations) and demandes.illisible(ctx.projet, d) is None):
+            if ctx.etage != "agent" and not fusion_gardee(ctx.projet):
+                return None
             return d
     return None
 
@@ -252,6 +398,72 @@ def installation_en_cours(racine) -> bool:
     if not ref or outils.branche_par_defaut_devinee(racine):
         return False
     return outils.lire_a(racine, ref, config.FORMAT_ACTUEL.lock) is None
+
+
+def poses_par_la_mise_a_jour(ctx) -> set[str]:
+    """Les fichiers protégés de l'arbre de travail qu'une mise à jour du
+    socle a posés tels qu'ils sont ; vide hors d'une mise à jour (ADR-0077).
+    Le signe : le verrou du moteur a changé depuis la base, et l'empreinte
+    qu'il porte est celle du moteur de l'arbre et celle du moteur qu'un
+    passage de l'installeur a copié (`copied`), ce que seul l'installeur
+    écrit. Un passage lancé depuis le projet recalcule l'empreinte du moteur
+    sans le copier : il n'écrit `copied` que si le moteur n'a pas changé
+    depuis la copie. Posés par elle : le verrou, le moteur et son lanceur,
+    que cette empreinte couvre, et les fichiers que le verrou nomme sous
+    `[installed]` avec l'empreinte qu'ils ont encore."""
+    projet = ctx.projet
+    verrou = projet.lock
+    chemin_verrou = projet.chemins.lock
+    if (ctx.tete is not None or projet.mode == config.MODE_AMONT or not verrou.get("fingerprint")
+            or verrou.get("copied") != verrou["fingerprint"]
+            or ctx.lire(chemin_verrou) == ctx.lire_base(chemin_verrou)):
+        return set()
+    if empreinte.calculer(ctx.racine, projet.dossier_moteur)[0] != verrou["fingerprint"]:
+        return set()
+    res = {chemin_verrou}
+    res |= {str(p.relative_to(ctx.racine)).replace("\\", "/")
+            for p in empreinte.fichiers_moteur(ctx.racine, projet.dossier_moteur)}
+    # L'installeur remplace le dossier du moteur en bloc : ce qui en
+    # disparaît, l'empreinte retrouvée, vient de lui.
+    paquet = projet.dossier_moteur + "/socle/"
+    res |= {c for c in ctx.changes if c.startswith(paquet) and not (ctx.racine / c).exists()}
+    installes = verrou.get("installed")
+    for c, attendue in (installes.items() if isinstance(installes, dict) else ()):
+        p = ctx.racine / c
+        if isinstance(attendue, str) and p.is_file() and empreinte.fichier(p) == attendue:
+            res.add(c)
+    return res
+
+
+def gabarit_de_la_copie(ctx, chemin: str) -> str | None:
+    """En mode amont, le gabarit qu'une copie d'un skill du socle
+    (`.claude/skills/socle-<nom>/SKILL.md`) reproduit, tel que l'installeur
+    le pose : dans la langue de la mémoire s'il y en a une version à la
+    révision jugée, en français sinon (ADR-0110) ; `None` hors du mode
+    amont et pour tout autre fichier."""
+    from socle import installer as installeur
+
+    if ctx.projet.mode != config.MODE_AMONT:
+        return None
+    m = re.fullmatch(re.escape(installeur.SKILLS) + r"/(socle-[^/]+)/SKILL\.md", chemin)
+    if not m:
+        return None
+    dossier = f"{ctx.projet.dossier_moteur.rstrip('/')}/socle/templates/skills/{m.group(1)}/"
+    lg = langue.du_projet(ctx.projet)
+    if lg != "fr" and ctx.lire(dossier + f"SKILL.{lg}.md") is not None:
+        return dossier + f"SKILL.{lg}.md"
+    return dossier + "SKILL.md"
+
+
+def suit_son_gabarit(ctx, chemin: str) -> str | None:
+    """Le gabarit que la copie d'un skill du socle reproduit à l'octet près
+    à la révision jugée, ou dont elle suit le retrait ; `None` sinon. En
+    mode amont, l'agent écrit les gabarits : la copie qui les suit n'attend
+    pas de demande (ADR-0110)."""
+    gabarit = gabarit_de_la_copie(ctx, chemin)
+    if gabarit is None or ctx.lire(chemin) != ctx.lire(gabarit):
+        return None
+    return gabarit
 
 
 @controle("protege.fichiers", base=True)
@@ -276,28 +488,106 @@ def proteges(ctx, r):
     def existe(chemin: str) -> bool:
         return (ctx.racine / chemin).is_file() if ctx.tete is None else ctx.lire(chemin) is not None
 
-    for c in outils.filtrer(ctx.changes, motifs):
+    changes = outils.filtrer(ctx.changes, motifs)
+    poses = poses_par_la_mise_a_jour(ctx) if changes else set()
+    de_la_mise_a_jour = []
+    en_attente: dict[str, list[str]] = {}
+    for c in changes:
         if memoire.est_reponse(c):
             continue  # les réponses sont le mécanisme de validation lui-même
         if ctx.projet.mode == config.MODE_AMONT and c.startswith(ctx.projet.dossier_moteur + "/socle/"):
             continue
+        if (gabarit := suit_son_gabarit(ctx, c)) is not None:
+            r.avertir("protege.fichiers", trad("copie identique à son gabarit `{gabarit}`, en mode amont : elle le "
+                                               "suit sans demande", gabarit=gabarit), c)
+            continue
         present = existe(c)
         if present and ctx.tete is None:
-            cite = empreinte.courte(empreinte.fichier(ctx.racine / c))
+            cites = [empreinte.courte(empreinte.fichier(ctx.racine / c))]
         elif present:
-            cite = "sha256:" + outils.sha256(ctx.lire(c))[:16]
+            cites = ["sha256:" + outils.sha256(ctx.lire(c))[:16]]
         else:
-            cite = "supprimé"
-        d = _valide_par(ctx, c, cite)
-        attente = None if d else _en_attente(ctx, c, cite)
+            # Supprimé : le mot de l'une ou l'autre langue, celui du projet
+            # d'abord, que le refus cite (B-0163).
+            premier = empreinte.supprime(langue.du_projet(ctx.projet))
+            cites = [premier, *(m for m in empreinte.SUPPRIME.values() if m != premier)]
+        cite = cites[0]
+
+        def intact(parent, c=c):
+            return outils.lire_a(ctx.racine, parent, c) == outils.lire_a(ctx.racine, ctx.depart, c)
+
+        d = validation_d_un_fichier(ctx, c, *cites)
+        attente = None if d else next((a for a in (_en_attente(ctx, c, x, au_commit=True) for x in cites) if a), None)
         if d:
             r.avertir("protege.fichiers", trad("modification validée par {id}", id=d.id), c)
         elif attente:
-            r.avertir("protege.fichiers", trad("modification en attente de {id} : le tour peut finir, le commit "
-                                               "et la CI attendent la réponse de l'humain", id=attente.id), c)
+            # Une ligne par demande, plus bas : une mise à jour en change une
+            # quarantaine, dont la liste est dans la demande (B-0455).
+            en_attente.setdefault(attente.id, []).append(c)
+        elif c in poses:
+            de_la_mise_a_jour.append((c, cite))
+        elif re.search(r"(^|/)\.claude/settings(\.local)?\.json$", c):
+            # Les réglages de Claude Code restent à l'humain, remise comprise.
+            r.erreur("protege.fichiers", trad("{faute}{note}", faute=trad(
+                "fichier protégé modifié sans validation humaine. Une demande validée doit citer `{fichier}` et "
+                "`{cite}`", fichier=c, cite=cite), note=_note_hors_plage(ctx, c, cites, intact)), c)
         else:
-            r.erreur("protege.fichiers", trad("fichier protégé modifié sans validation humaine. Une demande "
-                                              "validée doit citer `{fichier}` et `{cite}`", fichier=c, cite=cite), c)
+            r.erreur("protege.fichiers", trad("{faute}{note}", faute=trad(
+                "fichier protégé modifié sans validation humaine. Une demande validée doit citer `{fichier}` et "
+                "`{cite}`. Changé par erreur dans l'arbre de travail, l'agent le remet à son état du dernier "
+                "commit : `git restore --source=HEAD --staged --worktree -- {fichier}`, ou `rm {fichier}` s'il est "
+                "apparu sans être suivi par git (D-0098)", fichier=c, cite=cite),
+                note=_note_hors_plage(ctx, c, cites, intact)), c)
+    for ident, fichiers in en_attente.items():
+        n, premier = len(fichiers), fichiers[0]
+        if n == 1 and fusion_gardee(ctx.projet):
+            r.avertir("protege.fichiers", trad("modification en attente de {id} : elle se commite et se pousse, "
+                                               "la CI la refuse jusqu'à la réponse de l'humain, qui la lit dans "
+                                               "la pull request", id=ident), premier)
+        elif n == 1:
+            r.avertir("protege.fichiers", trad("modification en attente de {id} : le tour peut finir, le commit "
+                                               "et la CI attendent la réponse de l'humain", id=ident), premier)
+        elif fusion_gardee(ctx.projet):
+            r.avertir("protege.fichiers", trad("{n} modification(s) en attente de {id}, dont `{premier}` (la liste "
+                                               "est dans la demande) : elles se commitent et se poussent, la CI les "
+                                               "refuse jusqu'à la réponse de l'humain, qui la lit dans la pull "
+                                               "request", n=n, id=ident, premier=premier))
+        else:
+            r.avertir("protege.fichiers", trad("{n} modification(s) en attente de {id}, dont `{premier}` (la liste "
+                                               "est dans la demande) : le tour peut finir, le commit et la CI "
+                                               "attendent la réponse de l'humain", n=n, id=ident, premier=premier))
+    # Une cause pour tous : la demande de la mise à jour, pas encore posée.
+    # Chaque fichier garde son erreur, que `socle check` liste ; la fin de
+    # tour n'en imprime que la ligne commune (ADR-0077).
+    if not de_la_mise_a_jour:
+        return
+    commune = trad("une mise à jour du socle attend sa demande : la poser. {n} fichier(s) protégé(s) qu'elle a "
+                   "posé(s), sans validation ni demande en attente ; `python3 .socle/socle check --stage agent "
+                   "--only protege.fichiers` les liste avec leurs empreintes, et les étapes « Et maintenant » de "
+                   "l'installeur disent comment poser la demande", n=len(de_la_mise_a_jour))
+    for c, cite in de_la_mise_a_jour:
+        r.erreur("protege.fichiers", trad("fichier protégé posé par la mise à jour du socle, sans validation "
+                                          "humaine : une demande validée doit citer `{fichier}` et `{cite}`",
+                                          fichier=c, cite=cite), c, regroupe=commune)
+
+
+def validation_d_un_fichier(ctx, chemin: str, *empreintes: str):
+    """La demande validée qui couvre le fichier protégé `chemin` à l'une de
+    ses `empreintes` nouvelles : une validation de la plage, ou d'avant elle
+    sous la règle de `Contexte.hors_plage` (D-0189), le fichier n'ayant pas
+    bougé depuis sa demande ; `None` sinon. `protege.fichiers` la demande
+    pour un fichier changé, l'installeur avant de remplacer un adaptateur
+    (ADR-0127)."""
+    def intact(parent):
+        return outils.lire_a(ctx.racine, parent, chemin) == outils.lire_a(ctx.racine, ctx.depart, chemin)
+
+    return next((v for v in (_valide_par(ctx, chemin, x, intact=intact) for x in empreintes) if v), None)
+
+
+def _note_hors_plage(ctx, chemin: str, cites: list[str], intact) -> str:
+    """Ce que le refus d'un fichier protégé dit des validations d'avant la
+    plage qui le citent sans le couvrir."""
+    return ctx.hors_plage(lambda texte: chemin in texte and any(x in texte for x in cites), intact)[1]
 
 
 @controle("moteur.empreinte")
@@ -379,8 +669,10 @@ def trace(ctx, r):
     session (`Socle-Hooks:`, ajouté par le hook git). Absente, ou sans
     PreToolUse : les hooks n'ont jamais été chargés. Et depuis le commit
     précédent (`Socle-Hooks-Since-Commit:`) : sans PreToolUse, ils ont cessé
-    de tirer en cours de session."""
-    for c in ctx.commits:
+    de tirer en cours de session. Un commit qui ne touche que des chemins
+    déclarés tiers n'est pas un commit du projet : l'agent d'une autre
+    session, qui n'a pas les hooks du socle, l'a écrit (ADR-0031)."""
+    for c in ctx.commits_du_projet:
         if len(c["parents"]) != 1 or not est_agent(ctx.projet, c["message"]):
             continue
         if outils.lire_a(ctx.racine, c["parents"][0], ctx.projet.chemins.lock) is None:

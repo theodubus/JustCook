@@ -16,16 +16,22 @@ code = []
 [budgets]
 "AGENTS.md" = { max_bytes = 16000 }
 "memory/canonical.md" = { max_bytes = 16000 }
-"memory/active.md" = { max_bytes = 6000 }
+"memory/active.md" = { max_bytes = 1600 }
+"memory/directives.md" = { max_bytes = 24000 }
 "memory/backlog/*.md" = { max_bytes = 8000 }
 "memory/journal/*.md" = { max_bytes = 80000 }
 "memory/decisions/*.md" = { max_bytes = 10000 }
 "memory/requests/*.md" = { max_bytes = 12000 }
-".claude/skills/*/SKILL.md" = { max_bytes = 8000 }
+".claude/skills/*/SKILL.md" = { max_bytes = 10000 }
 
 [staleness]
 # Un chantier actif inchangé depuis plus longtemps est signalé (avertissement).
 active_days = 7
+
+[sessions]
+# Le fuseau de l'humain, un nom IANA : l'heure du nom des sessions cloud s'y
+# lit (`socle session-title`). Le régler est libre.
+timezone = "Europe/Paris"
 
 [references]
 # Fichiers où chaque identifiant, lien et chemin cité doit exister.
@@ -35,6 +41,16 @@ exclude = []
 # projet ne lie (un dépôt lié est connu sans réglage) ; un dépôt inconnu est
 # signalé. En ajouter un est un assouplissement : une décision humaine.
 repos = []
+
+[branches]
+# Les branches jetables, par le début de leur nom (lettres, chiffres, `.`,
+# `_`, `-` et `/` ; un préfixe qui a un autre caractère est ignoré) : des
+# prototypes qu'on ne fusionne pas. La CI du socle ne les juge pas aux
+# envois, et les références mortes d'un fichier qu'elles ajoutent n'y sont
+# qu'un avertissement ; une pull request qui en part les juge en entier. En
+# ajouter un assouplit : une décision humaine. En changer : relancer
+# l'installeur, qui régénère la CI.
+disposable = ["proto/"]
 
 [thirdparty]
 # Les fichiers d'un outil tiers installé dans le projet (ses skills, ses

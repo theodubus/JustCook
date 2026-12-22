@@ -13,7 +13,7 @@ Il s'agit de proposer E4B, au téléchargement, aux téléphones qui ont la
 mémoire de le charger, une fois la consigne réglée sur le banc (B-0034),
 et de mesurer d'abord le gain sur de vrais tickets.
 
-## Fait quand
+## Satisfait quand
 
 - [ ] le banc compare E2B et E4B sur les tickets, avec la consigne de B-0034
 - [ ] l'app propose E4B selon la mémoire du téléphone, et E2B sinon
