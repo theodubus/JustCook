@@ -5,6 +5,10 @@
 
 Le canal le plus rentable du cadrage, mesuré sur le banc d'essai.
 
+Sur des tickets fictifs, une réponse courte, et mieux encore le texte de la
+photo lu d'abord, rendent bien moins de jetons que le JSON ; le modèle ne
+reçoit que 280 jetons par image (J-2026-12-22-Z).
+
 ## Satisfait quand
 
 - [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code

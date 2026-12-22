@@ -5,6 +5,9 @@
 
 « J'ai acheté deux poireaux », « j'ai fini le lait », « j'ai jeté la salade ».
 
+Deux techniques locales se mesurent d'abord sur le téléphone de Théo : celle du
+téléphone, et le son donné à Gemma (J-2026-12-22-Z, T-0010).
+
 ## Satisfait quand
 
 - [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
