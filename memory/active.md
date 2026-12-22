@@ -5,8 +5,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Le lot du rejeu (L-0006) est écrit et relu. D-0052 attend Théo : approuver la
-commande, et supprimer l'ancienne copie sur GitHub ; puis T-0019 la pose.
+Aucun lot. Le lot du rejeu (L-0006) est clos. Deux gestes de Théo ouvrent la
+suite : le fichier de FoodKeeper (T-0015), et D-0052, avec la suppression de
+l'ancienne copie sur GitHub ; T-0019 pose alors la nouvelle.
 
 ## Prochaines étapes
 

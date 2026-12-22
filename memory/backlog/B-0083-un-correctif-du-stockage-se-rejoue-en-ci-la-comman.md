@@ -18,6 +18,10 @@ d'avant ». Ce que la commande nouvelle ne doit pas permettre :
 - **Un correctif sans preuve passe.** Une classe mal nommée, ou absente de
   tout module, ne lance aucun test : le rejeu réussit sur le code d'avant, et
   le contrôle refuse le correctif. L'erreur va dans le bon sens.
+- **Un autre échec passe pour la preuve.** La pureté du domaine ou une
+  migration, rouge sur le code d'avant, ferait échouer le rejeu à la place du
+  test. Un rejeu ne lance donc que des tests ; la suite complète garde ces deux
+  contrôles.
 - **Le filtre coupe les tests ordinaires.** `socle verify` et la CI lancent
   `./gradlew -q test` sans filtre ; une propriété `rejeu.…` oubliée dans un
   `gradle.properties` n'y laisserait tourner qu'une classe, sans rien dire. La

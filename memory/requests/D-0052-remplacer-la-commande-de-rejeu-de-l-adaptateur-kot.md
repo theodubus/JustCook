@@ -1,7 +1,7 @@
 <!-- socle: couche=demandes zone=publique -->
 # D-0052 — Remplacer la commande de rejeu de l'adaptateur Kotlin, pour qu'un correctif de n'importe quel module de l'app se prouve en CI
 
-> date : 2026-12-22 · origine : T-0013@bbf9b5c1 · lu : B-0083@77d2305b, D-0043@47f6579d, ADR-0023@545b1ea2
+> date : 2026-12-22 · origine : T-0013@620f611a · lu : B-0083@ae164bf4, D-0043@47f6579d, ADR-0023@545b1ea2
 
 ## Décision demandée
 
@@ -42,13 +42,13 @@ contrôle n'est assoupli, et le reste du fichier ne bouge pas.
 
 - `.socle/adapters/kotlin.toml` sha256:eb355f53d9e3511e
 - `.socle/engine.lock` sha256:d94077bfa63b34d1
-- T-0013@bbf9b5c1 — la tâche : une commande de rejeu qui couvre tous les modules sans les nommer, et cette demande.
-- B-0083@77d2305b — le besoin : qu'une correction du stockage puisse se prouver en CI.
+- T-0013@620f611a — la tâche : une commande de rejeu qui couvre tous les modules sans les nommer, et cette demande.
+- B-0083@ae164bf4 — le besoin : qu'une correction du stockage puisse se prouver en CI.
 - D-0043@47f6579d — ta réponse du 22 décembre : la version actuelle de ce fichier, posée par le même geste.
 - ADR-0023@545b1ea2 — la décision : le stockage de l'app, une base sur le téléphone, dans un module à part.
 
-Le second fichier est le registre du socle : l'installeur y met à jour une
-ligne, l'empreinte du premier.
+Le second fichier est le registre du socle : l'installeur en retire une
+ligne, l'empreinte de l'ancienne version du premier.
 
 ## Où regarder
 
@@ -87,7 +87,9 @@ ligne, l'empreinte du premier.
 
 Vérifié : la commande proposée lance le test demandé, et lui seul, dans
 chacun des quatre modules ; rejouée par le code même du socle, elle échoue sur
-un test du stockage cassé exprès et passe sur le code sain ; la pose, répétée
+un test du stockage cassé exprès et passe sur le code sain ; un autre contrôle
+en échec ne passe pas pour la preuve attendue, défaut trouvé par une relecture
+et corrigé dans le projet, pas dans ce fichier ; la pose, répétée
 dans une copie du dépôt après suppression du fichier, donne les deux
 empreintes citées. Supposé : que GitHub te propose bien une branche à toi,
 comme la dernière fois.
