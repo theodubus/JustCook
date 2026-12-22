@@ -6,3 +6,9 @@
 Le squelette de l'app (B-0021) et ce qui reste de l'adaptateur Kotlin
 (B-0020), qui ne s'éprouve que sur lui. Les quatre tâches touchent le même
 projet Gradle et la même CI, et servent le jalon de la phase 0.
+
+## Revues
+
+### Passe 1 — 2026-12-22
+
+Commits : 4a6664d..ec95e3e

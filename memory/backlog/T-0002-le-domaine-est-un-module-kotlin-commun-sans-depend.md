@@ -10,3 +10,18 @@ l'interface, ni le stockage, ni le réseau, ni l'IA (ADR-0002).
 
 - [ ] le module se compile et se teste seul, sans Android ni Compose
 - [ ] un contrôle, qui tourne en CI, échoue si une dépendance interdite y entre
+
+## Modèle de menace
+
+Le contrôle est la tâche `verifierPurete` (ADR-0018), que la commande des
+tests lance. Il vise une dérive par mégarde, pas un auteur qui voudrait le
+tromper.
+
+- **Il arrête** : une bibliothèque hors de la liste admise, tirée
+  directement ou par une autre ; un module du projet, un jar posé à la
+  main ; dans les sources, un nom complet de Java, d'Android ou d'AndroidX,
+  importé ou écrit sur place, et l'horloge du système.
+- **Il laisse passer** : ce que la bibliothèque standard de Kotlin permet
+  sans nommer Java (`println`, le hasard) ; une règle qui prendrait l'heure
+  ailleurs qu'en paramètre sans nommer l'horloge ; les dépendances des
+  tests, libres ; un changement de la liste admise, qui se voit à la revue.
