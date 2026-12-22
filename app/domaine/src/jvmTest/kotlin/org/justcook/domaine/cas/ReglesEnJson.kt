@@ -1,13 +1,19 @@
 package org.justcook.domaine.cas
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.justcook.domaine.Confiance
+import org.justcook.domaine.EtatDlc
+import org.justcook.domaine.LotAVerifier
 import org.justcook.domaine.MesuresDeLAliment
 import org.justcook.domaine.ModeDuLot
 import org.justcook.domaine.Mouvement
@@ -15,8 +21,11 @@ import org.justcook.domaine.Niveau
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.QuantiteSaisie
 import org.justcook.domaine.Resultat
+import org.justcook.domaine.Source
 import org.justcook.domaine.UniteDeBase
+import org.justcook.domaine.calculerConfiance
 import org.justcook.domaine.calculerStock
+import org.justcook.domaine.choisirQuestions
 import org.justcook.domaine.convertir
 import kotlin.time.Instant
 
@@ -41,6 +50,30 @@ internal val stockJournal: Regle = { entree, heure ->
         journal = entree.getValue("mouvements").jsonArray.map { it.jsonObject.mouvement() }.toSet(),
         heure = heure,
     ).enSortie { JsonObject(mapOf("epuise" to JsonPrimitive(it.epuise), "quantite" to it.quantite.enJson())) }
+}
+
+internal val confiance: Regle = { entree, heure ->
+    entree.champs("lot", "demi_vie_jours")
+    val lot = entree.objet("lot").also { it.champs("confirme_le", "confirme_par") }
+    val calculee = calculerConfiance(
+        confirmeLe = lot.instant("confirme_le"),
+        confirmePar = Source.entries.single { it.cle == lot.texte("confirme_par") },
+        demiVieJours = entree.nombre("demi_vie_jours"),
+        heure = heure,
+    )
+    Sortie.Valeur(
+        JsonObject(mapOf("confiance" to JsonPrimitive(calculee.valeur), "degre" to JsonPrimitive(calculee.degre.cle))),
+    )
+}
+
+internal val questionsDuJour: Regle = { entree, heure ->
+    entree.champs("deja_posees_aujourdhui", "lots")
+    val questions = choisirQuestions(
+        lots = entree.getValue("lots").jsonArray.map { it.jsonObject.lotAVerifier() },
+        dejaPoseesAujourdhui = entree.getValue("deja_posees_aujourdhui").jsonPrimitive.int,
+        heure = heure,
+    )
+    Sortie.Valeur(JsonObject(mapOf("questions" to JsonArray(questions.map(::JsonPrimitive)))))
 }
 
 private fun <T> Resultat<T>.enSortie(enJson: (T) -> JsonElement): Sortie = when (this) {
@@ -80,7 +113,7 @@ private fun JsonObject.modeDuLot(): ModeDuLot {
 private fun JsonObject.mouvement(): Mouvement {
     champs("id", "type", "quantite", "annule_id", "horodatage")
     val id = texte("id")
-    val horodatage = Instant.parse(texte("horodatage"))
+    val horodatage = instant("horodatage")
     val quantite = this["quantite"]?.jsonObject?.quantite()
     val type = texte("type")
     check(("annule_id" in this) == (type == "annulation")) { "annule_id ne va qu'avec une annulation" }
@@ -94,6 +127,19 @@ private fun JsonObject.mouvement(): Mouvement {
         "annulation" -> Mouvement.Annulation(id, horodatage, texte("annule_id"))
         else -> error("type inconnu : $type")
     }
+}
+
+private fun JsonObject.lotAVerifier(): LotAVerifier {
+    champs("id", "confiance", "demi_vie_jours", "entame", "cher", "etat_dlc", "derniere_question_le")
+    return LotAVerifier(
+        id = texte("id"),
+        confiance = Confiance(nombre("confiance")),
+        demiVieJours = nombre("demi_vie_jours"),
+        entame = getValue("entame").jsonPrimitive.boolean,
+        cher = getValue("cher").jsonPrimitive.boolean,
+        etatDlc = EtatDlc.entries.single { it.cle == texte("etat_dlc") },
+        derniereQuestionLe = if ("derniere_question_le" in this) instant("derniere_question_le") else null,
+    )
 }
 
 private fun JsonObject.quantite(): Quantite =
@@ -125,3 +171,5 @@ private fun JsonObject.objet(nom: String): JsonObject = getValue(nom).jsonObject
 private fun JsonObject.nombre(nom: String): Double = getValue(nom).jsonPrimitive.double
 
 private fun JsonObject.texte(nom: String): String = getValue(nom).jsonPrimitive.content
+
+private fun JsonObject.instant(nom: String): Instant = Instant.parse(texte(nom))
