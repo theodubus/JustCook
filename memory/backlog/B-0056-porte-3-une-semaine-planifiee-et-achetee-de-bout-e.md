@@ -5,10 +5,10 @@
 
 La porte d'usage réel de la phase 3.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- Théo a planifié une semaine, fait ses courses depuis la liste et cuisiné le plan
-- ses retours d'usage sont au backlog
+- [ ] Théo a planifié une semaine, fait ses courses depuis la liste et cuisiné le plan
+- [ ] ses retours d'usage sont au backlog
 
 Revient à Théo : l'agent le lui demande quand le sujet est prêt, et le
 marque alors « pour l'humain » (consigne, J-2026-10-31-M@1a8f1082).

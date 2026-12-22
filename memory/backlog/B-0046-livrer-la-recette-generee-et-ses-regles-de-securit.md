@@ -5,10 +5,10 @@
 
 Une recette inventée sous contraintes de stock, vérifiée par du code.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- une recette qui viole une règle de sécurité n'est jamais proposée
-- elle porte la mention « recette générée »
-- ses règles du domaine ont leurs cas d'essai en données, tous verts dans l'app (ADR-0002, ADR-0003)
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] une recette qui viole une règle de sécurité n'est jamais proposée
+- [ ] elle porte la mention « recette générée »
+- [ ] ses règles du domaine ont leurs cas d'essai en données, tous verts dans l'app (ADR-0002, ADR-0003)
+- [ ] la CI est verte et la PR relue

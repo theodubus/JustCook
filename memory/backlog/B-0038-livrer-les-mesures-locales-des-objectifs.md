@@ -5,8 +5,8 @@
 
 Les mesures O1 à O4 de la spécification, sur l'appareil, sans rien envoyer (ADR-0010).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- les chronomètres O1 et O2, le contrôle mensuel O3 (20 lots) et le compte des pertes O4 fonctionnent
-- Théo peut exporter ses mesures
-- la CI est verte et la PR relue
+- [ ] les chronomètres O1 et O2, le contrôle mensuel O3 (20 lots) et le compte des pertes O4 fonctionnent
+- [ ] Théo peut exporter ses mesures
+- [ ] la CI est verte et la PR relue

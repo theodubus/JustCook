@@ -5,8 +5,8 @@
 
 La base locale du schéma cible : journal en ajout seul, entités datées (ADR-0004).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- le stock se reconstruit entièrement depuis le journal enregistré
-- une migration de schéma est testée
-- la CI est verte et la PR relue
+- [ ] le stock se reconstruit entièrement depuis le journal enregistré
+- [ ] une migration de schéma est testée
+- [ ] la CI est verte et la PR relue

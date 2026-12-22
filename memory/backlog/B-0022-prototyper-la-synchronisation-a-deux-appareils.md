@@ -5,7 +5,7 @@
 
 Le prototype qui tranche B-0007, sur le journal d'ADR-0004.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- deux appareils saisissent hors ligne, se resynchronisent et convergent vers le même stock
-- les mesures et les limites sont notées, pour la demande qui tranche B-0007
+- [ ] deux appareils saisissent hors ligne, se resynchronisent et convergent vers le même stock
+- [ ] les mesures et les limites sont notées, pour la demande qui tranche B-0007

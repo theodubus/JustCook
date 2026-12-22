@@ -9,8 +9,8 @@ sera publié, il doit convenir à d'autres que lui. La liste de courses
 part donc vers une destination choisie, dont Bring! n'est qu'une parmi
 d'autres, chacune un connecteur optionnel (ADR-0009).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- la liste part vers au moins une autre destination que Bring!, par exemple un bloc-notes ou une autre appli de listes
-- l'app reste entière sans aucune de ces destinations
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] la liste part vers au moins une autre destination que Bring!, par exemple un bloc-notes ou une autre appli de listes
+- [ ] l'app reste entière sans aucune de ces destinations

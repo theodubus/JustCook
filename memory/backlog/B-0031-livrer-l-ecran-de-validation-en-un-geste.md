@@ -5,9 +5,9 @@
 
 L'écran commun à toutes les saisies, corrigeable à la voix (règle R1).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- valider écrit un mouvement par ligne, et le stock affiché suit
-- le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] valider écrit un mouvement par ligne, et le stock affiché suit
+- [ ] le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
+- [ ] la CI est verte et la PR relue

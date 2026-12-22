@@ -27,7 +27,7 @@ entrée qui revient à Théo prend « pour : humain » quand elle devient prête
 
 ## C-0003 — Ne rien pousser sur main ; ouvrir les pull requests sans les fusionner
 
-> statut : en vigueur · source : J-2026-10-31-N · date : 2026-10-31
+> statut : levée · source : J-2026-10-31-N · date : 2026-10-31 · levée-par : D-0040
 
 > « Mets à jour le socle de ce dépôt depuis la branche main de
 > theodubus/memory, puis ouvre une pull request vers main, sans la
@@ -121,3 +121,15 @@ contourné en silence.
 > « un prototype que tu ne comptes pas fusionner se fait désormais sur une
 > branche `proto/…`, que la CI du socle ne juge pas aux envois, et sa pull
 > request la juge en entier si elle doit être fusionnée. »
+
+## C-0012 — Fusionner soi-même sa pull request, dès que la politique le permet ; ne rien pousser sur main
+
+> statut : en vigueur · source : D-0040 · date : 2026-12-22
+
+> « Pourquoi a moi de fusionner ? La politique te l'interdit ? Si oui alors
+> il faut te l'autoriser donne moi la procédure »
+>
+> « Ne pousse rien sur main. »
+
+La seconde phrase, du 2026-10-31, vient de C-0003@24667511, que celle-ci remplace ; la
+politique permet la fusion une fois B-0077 fait.

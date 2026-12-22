@@ -5,10 +5,10 @@
 
 Le serveur optionnel de l'architecture, s'il est retenu (B-0006).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- il s'installe par Docker
-- les sauvegardes sont chiffrées
-- l'app sans serveur garde toutes les fonctions des phases 1 à 3
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] il s'installe par Docker
+- [ ] les sauvegardes sont chiffrées
+- [ ] l'app sans serveur garde toutes les fonctions des phases 1 à 3
+- [ ] la CI est verte et la PR relue

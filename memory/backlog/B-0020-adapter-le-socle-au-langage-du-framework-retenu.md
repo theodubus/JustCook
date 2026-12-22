@@ -5,8 +5,8 @@
 
 L'adaptateur est un fichier protégé : son changement passe par une demande (réponse 7 de D-0001).
 
-## Critères d'acceptation
+## Satisfait quand
 
-- une demande, validée par Théo, change l'adaptateur
-- `verify` lance les tests du langage retenu
-- le vérificateur des cas et le lanceur du banc, en Python, restent testés
+- [ ] une demande, validée par Théo, change l'adaptateur
+- [ ] `verify` lance les tests du langage retenu
+- [ ] le vérificateur des cas et le lanceur du banc, en Python, restent testés

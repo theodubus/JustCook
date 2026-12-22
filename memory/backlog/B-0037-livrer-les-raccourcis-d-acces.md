@@ -5,8 +5,8 @@
 
 Widget, tuile de réglages rapides, partage vers l'app.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- une saisie vocale part en un geste depuis l'écran d'accueil
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] une saisie vocale part en un geste depuis l'écran d'accueil
+- [ ] la CI est verte et la PR relue

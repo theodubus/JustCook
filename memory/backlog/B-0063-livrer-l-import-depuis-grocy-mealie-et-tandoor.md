@@ -5,8 +5,8 @@
 
 Pour qui vient d'un outil existant.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- un export de chacun s'importe sans perte d'aliment
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] un export de chacun s'importe sans perte d'aliment
+- [ ] la CI est verte et la PR relue

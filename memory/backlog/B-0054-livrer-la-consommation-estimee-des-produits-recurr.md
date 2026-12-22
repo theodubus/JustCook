@@ -5,9 +5,9 @@
 
 La baisse attendue du lait ou du café, tirée de l'historique d'achat.
 
-## Critères d'acceptation
+## Satisfait quand
 
-- la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- l'estimation baisse la confiance, jamais le stock confirmé
-- ses règles du domaine ont leurs cas d'essai en données, tous verts dans l'app (ADR-0002, ADR-0003)
-- la CI est verte et la PR relue
+- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [ ] l'estimation baisse la confiance, jamais le stock confirmé
+- [ ] ses règles du domaine ont leurs cas d'essai en données, tous verts dans l'app (ADR-0002, ADR-0003)
+- [ ] la CI est verte et la PR relue
