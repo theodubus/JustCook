@@ -5,8 +5,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-L-0002, le lot du calcul : les conversions (T-0005), puis le stock d'un lot
-(T-0006), dans `app/domaine`. La phase 0 est close.
+L-0002 est clos : les conversions et le stock calculent dans `app/domaine`.
+B-0024 et B-0025 se closent une fois la CI verte. Suit L-0003, la confiance
+des lots et les questions du jour (B-0028).
 
 ## Prochaines étapes
 
