@@ -10,3 +10,4 @@ Les aliments canoniques et leurs données de conservation, tirés d'une source o
 - [ ] la source est choisie et sa licence vérifiée compatible avec celle du projet (F-0016)
 - [ ] chaque aliment a son nom français, sa catégorie, son rayon, ses durées de conservation, sa densité ou le poids d'une pièce, ses allergènes
 - [ ] il couvre tous les produits des photos du corpus du banc ; ceux des tickets viennent avec B-0078 (D-0042)
+- [ ] le chocolat à cuisiner et le chocolat à croquer y sont deux aliments, et les annotations du corpus du banc le suivent (ADR-0022)

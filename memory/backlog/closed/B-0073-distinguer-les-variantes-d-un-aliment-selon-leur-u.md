@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0073 — Distinguer les variantes d'un aliment selon leur usage : cuisine ou dégustation, beurre de cuisine ou à tartiner
 
-> statut : ouvert · origine : J-2026-11-08-A · après : B-0006, B-0020, B-0021 · pour : humain · lu : backlog@c1e437b0, ADR-0005@bd329df0, B-0026@37a5d355, J-2026-11-08-A@a41da789
+> statut : fait · origine : J-2026-11-08-A · après : B-0006, B-0020, B-0021 · lu : backlog@c1e437b0, ADR-0005@bd329df0, B-0026@37a5d355, J-2026-11-08-A@a41da789 · ref : D-0049
 
 En relisant le corpus du banc, Théo a demandé si l'app saura distinguer
 plusieurs versions d'un même produit : le beurre tendre de la photo sert
@@ -25,8 +25,14 @@ données, soumise à son approbation. À trancher avant le référentiel
 d'aliments (B-0026), dont les clés en dépendent. Les annotations du corpus
 du banc (« chocolat noir » pour le Lindt) suivront ce choix.
 
+Théo a répondu le 22 décembre 2026 (D-0049) : que l'app les distingue
+elle-même si possible, sinon pouvoir marquer un produit ; mais très peu
+d'aliments sont concernés, il ne pense qu'au chocolat, et il doute que cela
+vaille la peine. D'où ADR-0022 : deux aliments au référentiel, aucun
+mécanisme, aucun changement du modèle de données.
+
 ## Satisfait quand
 
-- [ ] Théo a répondu aux questions de cadrage
-- [ ] la spécification du modèle de données le dit, approuvée par Théo
-- [ ] les annotations du corpus du banc suivent le choix
+- [x] Théo a répondu aux questions de cadrage
+- [x] une décision dit ce que l'app en fait (ADR-0022)
+- [x] le référentiel (B-0026) porte ce choix dans ses critères, annotations du corpus comprises

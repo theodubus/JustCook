@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0031 — Livrer l'écran de validation en un geste
 
-> statut : ouvert · origine : B-0011 · après : B-0029, B-0024 · lu : backlog@4eb72722, B-0011@1d2f2202, B-0024@558bcd03, B-0029@e3616d7e
+> statut : ouvert · origine : B-0011 · après : B-0029, B-0024, B-0081 · lu : backlog@4eb72722, B-0011@1d2f2202, B-0024@558bcd03, B-0029@e3616d7e
 
 L'écran commun à toutes les saisies, corrigeable à la voix (règle R1).
 

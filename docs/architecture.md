@@ -182,3 +182,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0019](../memory/decisions/ADR-0019-l-app-vit-seule-sur-le-telephone-un-serveur-auto-h.md) | L'app vit seule sur le téléphone ; un serveur auto-hébergé optionnel viendra en phase 4, sans priorité |
 | [ADR-0020](../memory/decisions/ADR-0020-les-quantites-du-domaine-se-calculent-en-virgule-f.md) | Les quantités du domaine se calculent en virgule flottante ; un reste sous un millionième d'unité vaut zéro |
 | [ADR-0021](../memory/decisions/ADR-0021-deux-annulations-du-meme-mouvement-comptent-pour-u.md) | Deux annulations du même mouvement comptent pour une |
+| [ADR-0022](../memory/decisions/ADR-0022-une-variante-d-usage-est-un-aliment-de-plus-au-ref.md) | Une variante d'usage est un aliment de plus au référentiel, sans mécanisme dédié |

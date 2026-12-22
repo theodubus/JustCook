@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0049-les-variantes-d-un-aliment-que-l-app-les-distingue.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "Distinguer elle meme si possible, sinon pouvoir le manquer\nÇa concerne très peu d'aliments de toute façon je sais même pas si va vaut le coup de l'implémenter tout court, j'ai assez peu d'exemples en tête a part le chocolat"
+empreinte = "sha256:7beeba773f485d5a7378712d22142080d8ca8f0ffd7aa74a4978f4e3b3d82e2a"
