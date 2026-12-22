@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0019 — L'app vit seule sur le téléphone ; un serveur auto-hébergé optionnel viendra en phase 4, sans priorité
 
-> statut : acceptée · date : 2026-12-22 · lu : decisions@794a165f, D-0044@a64458e5, B-0006@2da6a211, F-0008@f0c1a325, ADR-0004@314ec5d3, ADR-0010@7dba7a42, ADR-0016@52446b8c
+> statut : acceptée · date : 2026-12-22 · lu : decisions@4ce2e535, D-0044@a64458e5, B-0006@2da6a211, F-0008@f0c1a325, ADR-0004@314ec5d3, ADR-0010@7dba7a42, ADR-0016@52446b8c
 
 ## Contexte
 
