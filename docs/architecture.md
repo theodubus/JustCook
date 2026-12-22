@@ -162,7 +162,6 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | --- | --- | --- | --- |
 | Synchronisation | maison, par union des journaux | en phase 4 : un prototype à deux appareils, puis une demande | B-0007 |
 | Langage du serveur | Python, avec FastAPI | en phase 4, par une demande | B-0008 |
-| Licence | AGPL v3 pour garder ouverts les forks hébergés, MIT pour l'adoption | une demande, avant la publication | B-0009 |
 
 ## Les décisions
 
@@ -193,3 +192,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md) | Le stockage local est une base SQLite écrite par SQLDelight, dans un module à part, qui refuse elle-même de changer un mouvement |
 | [ADR-0024](../memory/decisions/ADR-0024-le-referentiel-d-aliments-part-de-donnees-libres-d.md) | Le référentiel d'aliments part de données libres de tout droit : FoodKeeper pour les durées, FoodData Central pour les masses, et le projet écrit le reste |
 | [ADR-0025](../memory/decisions/ADR-0025-le-referentiel-d-aliments-est-un-fichier-d-une-lig.md) | Le référentiel d'aliments est un fichier d'une ligne par aliment, dont chaque chiffre se recalcule depuis un extrait de sa source gardé au dépôt |
+| [ADR-0026](../memory/decisions/ADR-0026-le-code-de-justcook-est-sous-agpl-v3.md) | Le code de JustCook est sous AGPL v3 |

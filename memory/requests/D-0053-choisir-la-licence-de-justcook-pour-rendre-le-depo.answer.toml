@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0053-choisir-la-licence-de-justcook-pour-rendre-le-depo.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "Valider agpl v3"
+empreinte = "sha256:7869019551be613aec487579727971a1cd5ce7a86dba7a7e7e500e7b51990fb8"
