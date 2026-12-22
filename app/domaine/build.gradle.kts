@@ -92,4 +92,35 @@ val verifierPurete = tasks.register<VerifierPurete>("verifierPurete") {
     temoin.set(layout.buildDirectory.file("purete.txt"))
 }
 
+// La mutation du domaine, par PIT : son greffon Gradle ne connaît pas les
+// modules multiplateformes, on le lance donc en ligne de commande.
+val pit = configurations.create("pit")
+
+dependencies {
+    pit(libs.pit.commande)
+    pit(libs.pit.junit5)
+}
+
+tasks.register<JavaExec>("pitest") {
+    group = "verification"
+    description = "Mesure ce que les tests du domaine vérifient vraiment (build/reports/pitest)."
+    val principal = kotlin.jvm().compilations.getByName("main").output.classesDirs
+    val tests = kotlin.jvm().compilations.getByName("test")
+    val rapports = layout.buildDirectory.dir("reports/pitest").get().asFile.path
+    dependsOn("jvmTestClasses")
+    mainClass = "org.pitest.mutationtest.commandline.MutationCoverageReport"
+    classpath(pit, tests.output.allOutputs, principal, tests.runtimeDependencyFiles)
+    args(
+        "--reportDir", rapports,
+        "--targetClasses", "org.justcook.domaine.*",
+        "--targetTests", "org.justcook.domaine.*",
+        "--sourceDirs", file("src/commonMain/kotlin").path,
+        "--mutableCodePaths", principal.joinToString(","),
+        "--jvmArgs", "-Djustcook.cas=${cas.asFile.path}",
+        "--outputFormats", "XML,HTML",
+        "--timestampedReports", "false",
+        "--failWhenNoMutations", "false", // une règle au moins, à partir de la phase 1
+    )
+}
+
 tasks.named("check") { dependsOn(verifierPurete) }
