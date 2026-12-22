@@ -122,6 +122,7 @@ paths = ["docs/specs/*.md"]
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Emplacement.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Quantite.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Resultat.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Stock.kt" = { max = 0 }
 "src/cas_essai/verificateur.py" = { max = 0 }
 "src/banc_ia/corpus.py" = { max = 0 }
 "src/banc_ia/lanceur.py" = { max = 0 }

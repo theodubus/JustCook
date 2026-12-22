@@ -180,3 +180,5 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) | L'app s'écrit en Kotlin avec Compose Multiplatform, et le modèle du téléphone est Gemma 4 E2B par LiteRT-LM |
 | [ADR-0018](../memory/decisions/ADR-0018-l-app-tient-dans-trois-modules-gradle-sous-app-dom.md) | L'app tient dans trois modules Gradle sous app/ : domaine, ecrans et android |
 | [ADR-0019](../memory/decisions/ADR-0019-l-app-vit-seule-sur-le-telephone-un-serveur-auto-h.md) | L'app vit seule sur le téléphone ; un serveur auto-hébergé optionnel viendra en phase 4, sans priorité |
+| [ADR-0020](../memory/decisions/ADR-0020-les-quantites-du-domaine-se-calculent-en-virgule-f.md) | Les quantités du domaine se calculent en virgule flottante ; un reste sous un millionième d'unité vaut zéro |
+| [ADR-0021](../memory/decisions/ADR-0021-deux-annulations-du-meme-mouvement-comptent-pour-u.md) | Deux annulations du même mouvement comptent pour une |

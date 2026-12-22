@@ -9,12 +9,16 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.justcook.domaine.MesuresDeLAliment
+import org.justcook.domaine.ModeDuLot
+import org.justcook.domaine.Mouvement
 import org.justcook.domaine.Niveau
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.QuantiteSaisie
 import org.justcook.domaine.Resultat
 import org.justcook.domaine.UniteDeBase
+import org.justcook.domaine.calculerStock
 import org.justcook.domaine.convertir
+import kotlin.time.Instant
 
 // Chaque règle du domaine, vue des cas : son entrée lue du JSON, sa sortie
 // rendue en JSON. Un champ inconnu lève une erreur : un cas qu'on ne lit pas
@@ -28,6 +32,15 @@ internal val conversions: Regle = { entree, _ ->
         aliment = entree["aliment"]?.jsonObject?.mesuresDeLAliment() ?: MesuresDeLAliment(),
         conditionnement = entree["conditionnement"]?.jsonObject?.quantitePrecise(),
     ).enSortie { it.enJson() }
+}
+
+internal val stockJournal: Regle = { entree, heure ->
+    entree.champs("lot", "mouvements")
+    calculerStock(
+        lot = entree.objet("lot").modeDuLot(),
+        journal = entree.getValue("mouvements").jsonArray.map { it.jsonObject.mouvement() }.toSet(),
+        heure = heure,
+    ).enSortie { JsonObject(mapOf("epuise" to JsonPrimitive(it.epuise), "quantite" to it.quantite.enJson())) }
 }
 
 private fun <T> Resultat<T>.enSortie(enJson: (T) -> JsonElement): Sortie = when (this) {
@@ -53,6 +66,38 @@ private fun JsonObject.mesuresDeLAliment(): MesuresDeLAliment {
         conditionnementType = this["conditionnement_type"]?.jsonObject?.quantitePrecise(),
     )
 }
+
+private fun JsonObject.modeDuLot(): ModeDuLot {
+    champs("mode", "unite", "conditionnement")
+    val conditionnement = this["conditionnement"]?.jsonObject?.quantitePrecise()
+    return when (val mode = texte("mode")) {
+        "precis" -> ModeDuLot.Precis(uniteDeBase(texte("unite")), conditionnement)
+        "niveau" -> ModeDuLot.EnNiveau(conditionnement).also { check("unite" !in this) { "un lot en niveau n'a pas d'unité" } }
+        else -> error("mode inconnu : $mode")
+    }
+}
+
+private fun JsonObject.mouvement(): Mouvement {
+    champs("id", "type", "quantite", "annule_id", "horodatage")
+    val id = texte("id")
+    val horodatage = Instant.parse(texte("horodatage"))
+    val quantite = this["quantite"]?.jsonObject?.quantite()
+    val type = texte("type")
+    check(("annule_id" in this) == (type == "annulation")) { "annule_id ne va qu'avec une annulation" }
+    check(quantite == null || type !in setOf("confirmation", "annulation")) { "$type : quantité en trop" }
+    return when (type) {
+        "ajout" -> Mouvement.Ajout(id, horodatage, checkNotNull(quantite))
+        "consommation" -> Mouvement.Consommation(id, horodatage, quantite)
+        "perte" -> Mouvement.Perte(id, horodatage, quantite)
+        "ajustement" -> Mouvement.Ajustement(id, horodatage, checkNotNull(quantite))
+        "confirmation" -> Mouvement.Confirmation(id, horodatage)
+        "annulation" -> Mouvement.Annulation(id, horodatage, texte("annule_id"))
+        else -> error("type inconnu : $type")
+    }
+}
+
+private fun JsonObject.quantite(): Quantite =
+    if ("niveau" in this) Quantite.EnNiveau(niveau()) else quantitePrecise()
 
 private fun JsonObject.quantitePrecise(): Quantite.Precise {
     champs("valeur", "unite")

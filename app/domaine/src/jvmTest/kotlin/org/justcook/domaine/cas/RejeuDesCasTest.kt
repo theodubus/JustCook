@@ -13,6 +13,7 @@ import kotlin.test.assertTrue
 /** Les règles écrites, chacune sous le nom de son fichier de cas. */
 private val reglesEcrites: Map<String, Regle> = mapOf(
     "conversions" to conversions,
+    "stock-journal" to stockJournal,
 )
 
 /**
@@ -23,7 +24,6 @@ private val reglesAEcrire: Map<String, String> = mapOf(
     "confiance" to "B-0028",
     "dlc" to "B-0027",
     "questions-du-jour" to "B-0028",
-    "stock-journal" to "B-0024",
 )
 
 /** Le domaine rejoue tous les cas en données (ADR-0003). */
