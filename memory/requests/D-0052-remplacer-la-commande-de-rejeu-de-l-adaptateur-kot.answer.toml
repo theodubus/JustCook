@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0052-remplacer-la-commande-de-rejeu-de-l-adaptateur-kot.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-22"
+canal = "conversation"
+citation = "Je valide D-0052, ancien fichier supprimé"
+empreinte = "sha256:3b299710148d21f6997416d7dd04a549dac8b4771177ed1e9be1a8be454509ae"
