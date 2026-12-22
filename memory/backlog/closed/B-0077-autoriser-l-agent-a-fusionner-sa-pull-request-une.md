@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0077 — Autoriser l'agent à fusionner sa pull request : une ligne de la politique, que seul Théo change
 
-> statut : ouvert · origine : D-0040 · pour : humain · lu : backlog@ed0315f9
+> statut : fait · origine : D-0040 · pour : humain · lu : backlog@ed0315f9 · ref : ce commit
 
 Théo veut que l'agent fusionne lui-même ses pull requests (D-0040). Le hook
 le refuse aujourd'hui : la politique, `.socle/policy.toml`, ne règle pas la
@@ -40,4 +40,4 @@ ligne rend la fusion à Théo.
 ## Satisfait quand
 
 - [x] la politique permet la fusion, à l'empreinte que Théo a validée (D-0041)
-- [ ] l'agent a fusionné une de ses pull requests
+- [x] l'agent a fusionné une de ses pull requests (la 13, commit:536a72a449eb9355db5ebfd3e6aa4e84aeda1f1f)
