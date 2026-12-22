@@ -11,7 +11,8 @@ Où est quoi :
   briques, ses choix, le dépôt ; `docs/specs/` : une spécification par
   fonction, approuvée avant son code.
 - `app/` : l'app, en Kotlin (ADR-0018) : `domaine`, les règles, en code pur ;
-  `ecrans`, l'interface et son catalogue de textes ; `android`, l'APK.
+  `stockage`, la base de l'appareil ; `ecrans`, l'interface et son catalogue
+  de textes ; `android`, l'APK.
 - `src/` et `tests/` : les outils Python (ADR-0013), `cas_essai` (forme des
   cas d'essai) et `banc_ia` (banc de l'IA) ; `ia/taches/` : les schémas de
   l'IA ; `banc/corpus/` : son corpus.
@@ -20,7 +21,8 @@ Où est quoi :
 Commandes :
 
 - `app/preparer-machine.sh` : le kit Android, sur une machine neuve.
-- `./gradlew test` : les tests de l'app et la pureté du domaine ;
+- `./gradlew test` : les tests de l'app, la pureté du domaine et les
+  migrations de la base ;
   `./gradlew :app:android:assembleDebug` : l'APK, que construit aussi
   `.github/workflows/app.yml`.
 - `python3 -m pytest -q --ignore=mutants` : les tests Python, dont la forme

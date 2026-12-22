@@ -1,0 +1,35 @@
+import kotlin.time.Instant;
+import kotlin.uuid.Uuid;
+import kotlinx.datetime.LocalDate;
+import org.justcook.domaine.Emplacement;
+import org.justcook.domaine.FormeDuLot;
+import org.justcook.domaine.NatureDlc;
+import org.justcook.domaine.Source;
+
+CREATE TABLE lot (
+    id TEXT AS Uuid NOT NULL PRIMARY KEY,
+    cree_le TEXT AS Instant NOT NULL,
+    modifie_le TEXT AS Instant NOT NULL,
+    supprime_le TEXT AS Instant,
+    aliment_id TEXT AS Uuid NOT NULL REFERENCES aliment(id),
+    produit_id TEXT AS Uuid REFERENCES produit(id),
+    emplacement TEXT AS Emplacement NOT NULL,
+    mode TEXT AS FormeDuLot NOT NULL,
+    achete_le TEXT AS LocalDate,
+    dlc TEXT AS LocalDate,
+    dlc_nature TEXT AS NatureDlc,
+    ouvert_le TEXT AS LocalDate,
+    confirme_le TEXT AS Instant NOT NULL,
+    confirme_par TEXT AS Source NOT NULL,
+    CHECK ((dlc IS NULL) = (dlc_nature IS NULL))
+);
+
+-- REPLACE : voir Aliment.sq.
+enregistrer:
+INSERT OR REPLACE INTO lot VALUES ?;
+
+parId:
+SELECT * FROM lot WHERE id = ?;
+
+presents:
+SELECT * FROM lot WHERE supprime_le IS NULL;

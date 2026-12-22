@@ -10,7 +10,10 @@ Point de départ : le
 [schéma cible du cadrage](../memory/archives/806c4323-Cadrage___Assistant_cuisine_1.contenus-integres.md#architecture-cible--téléphone-serveur-optionnel-services-externes).
 Il nomme Flutter, SQLite et FastAPI : ce sont des recommandations. L'app
 s'écrit finalement en Kotlin avec Compose Multiplatform
-([ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md)) ; SQLite et FastAPI restent à décider.
+([ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md)),
+et garde ses données dans SQLite
+([ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md)) ;
+FastAPI reste à décider.
 
 ## Vue d'ensemble
 
@@ -62,7 +65,7 @@ parlent directement aux services externes.
 | --- | --- | --- |
 | Application | Écrans et parcours, en Kotlin avec Compose Multiplatform ; toute saisie finit sur l'écran de validation ; textes par catalogue | [ADR-0011](../memory/decisions/ADR-0011-aucun-texte-en-dur-interface-unites-et-noms-d-alim.md), [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) |
 | Domaine | Stock depuis le journal, conversions, péremption, confiance, score des recettes, plan et courses ; l'heure en paramètre ; un module Kotlin commun, sans dépendance vers Android | [ADR-0002](../memory/decisions/ADR-0002-le-domaine-metier-est-du-code-pur-isole-et-teste-a.md), [ADR-0003](../memory/decisions/ADR-0003-les-cas-d-essai-du-domaine-s-ecrivent-en-donnees-h.md) |
-| Stockage local | Le journal en ajout seul, les autres entités datées, tout identifié par UUID | [ADR-0004](../memory/decisions/ADR-0004-le-stock-est-la-somme-d-un-journal-de-mouvements-e.md) |
+| Stockage local | Une base SQLite : le journal en ajout seul, que la base elle-même refuse de réécrire, les autres entités datées, tout identifié par UUID | [ADR-0004](../memory/decisions/ADR-0004-le-stock-est-la-somme-d-un-journal-de-mouvements-e.md), [ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md) |
 | Fournisseur d'IA | Une interface par tâche, un schéma JSON par sortie, trois niveaux interchangeables (le téléphone, puis le cloud avec la clé de l'utilisateur, plus tard un serveur auto-hébergé), les correspondances apprises d'abord ; sur le téléphone, Gemma 4 E2B par LiteRT-LM | [ADR-0016](../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md), [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) |
 | Connecteurs | Open Food Facts, Bring!, recettes en ligne, fournisseur cloud : chacun optionnel, l'app continue sans | [ADR-0009](../memory/decisions/ADR-0009-les-services-externes-sont-des-connecteurs-optionn.md) |
 | Coffre et réglages | Les clés dans le coffre de la plateforme, la liste des services sortants | [ADR-0010](../memory/decisions/ADR-0010-les-donnees-restent-sur-l-appareil-aucune-telemetr.md) |
@@ -133,11 +136,13 @@ Les schémas des tâches d'IA sont sous ia/taches, le corpus du banc sous
 banc/corpus
 ([ADR-0014](../memory/decisions/ADR-0014-le-banc-note-chaque-sortie-par-le-f1-de-ses-elemen.md)).
 L'app est sous app, un projet Gradle dont la commande est à la racine
-([ADR-0018](../memory/decisions/ADR-0018-l-app-tient-dans-trois-modules-gradle-sous-app-dom.md)) :
+([ADR-0018](../memory/decisions/ADR-0018-l-app-tient-dans-trois-modules-gradle-sous-app-dom.md),
+[ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md)) :
 
 | Module | Ce qu'il porte | Ce qu'il voit |
 | --- | --- | --- |
-| `app/domaine` | les règles, en code pur ; ses tests rejouent les cas de docs/specs | la bibliothèque standard de Kotlin, rien d'autre : la CI le vérifie |
+| `app/domaine` | les règles et les entités, en code pur ; ses tests rejouent les cas de docs/specs | la bibliothèque standard de Kotlin et ses dates civiles, rien d'autre : la CI le vérifie |
+| `app/stockage` | la base de l'appareil : le journal, les entités, les migrations | le domaine, SQLDelight |
 | `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes | le domaine, Compose |
 | `app/android` | l'activité et l'APK | les écrans, Android |
 
@@ -183,3 +188,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0020](../memory/decisions/ADR-0020-les-quantites-du-domaine-se-calculent-en-virgule-f.md) | Les quantités du domaine se calculent en virgule flottante ; un reste sous un millionième d'unité vaut zéro |
 | [ADR-0021](../memory/decisions/ADR-0021-deux-annulations-du-meme-mouvement-comptent-pour-u.md) | Deux annulations du même mouvement comptent pour une |
 | [ADR-0022](../memory/decisions/ADR-0022-une-variante-d-usage-est-un-aliment-de-plus-au-ref.md) | Une variante d'usage est un aliment de plus au référentiel, sans mécanisme dédié |
+| [ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md) | Le stockage local est une base SQLite écrite par SQLDelight, dans un module à part, qui refuse elle-même de changer un mouvement |

@@ -1,0 +1,52 @@
+import kotlin.collections.Set;
+import kotlin.time.Instant;
+import kotlin.uuid.Uuid;
+import org.justcook.domaine.Allergene;
+import org.justcook.domaine.Regime;
+
+CREATE TABLE foyer (
+    id TEXT AS Uuid NOT NULL PRIMARY KEY,
+    cree_le TEXT AS Instant NOT NULL,
+    modifie_le TEXT AS Instant NOT NULL,
+    supprime_le TEXT AS Instant,
+    nom TEXT,
+    couverts_defaut INTEGER NOT NULL
+);
+
+CREATE TABLE membre (
+    id TEXT AS Uuid NOT NULL PRIMARY KEY,
+    cree_le TEXT AS Instant NOT NULL,
+    modifie_le TEXT AS Instant NOT NULL,
+    supprime_le TEXT AS Instant,
+    foyer_id TEXT AS Uuid NOT NULL REFERENCES foyer(id),
+    nom TEXT,
+    aversions TEXT AS Set<Uuid> NOT NULL,
+    regimes TEXT AS Set<Regime> NOT NULL,
+    allergies TEXT AS Set<Allergene> NOT NULL
+);
+
+-- Cet appareil, et le membre qui s'en sert : une seule ligne, propre à
+-- l'appareil, qui ne se synchronisera pas.
+CREATE TABLE appareil (
+    id TEXT AS Uuid NOT NULL PRIMARY KEY,
+    membre_id TEXT AS Uuid NOT NULL REFERENCES membre(id)
+);
+
+-- REPLACE : voir Aliment.sq.
+enregistrerFoyer:
+INSERT OR REPLACE INTO foyer VALUES ?;
+
+foyerParId:
+SELECT * FROM foyer WHERE id = ?;
+
+enregistrerMembre:
+INSERT OR REPLACE INTO membre VALUES ?;
+
+membreParId:
+SELECT * FROM membre WHERE id = ?;
+
+creerAppareil:
+INSERT INTO appareil VALUES ?;
+
+cetAppareil:
+SELECT * FROM appareil;

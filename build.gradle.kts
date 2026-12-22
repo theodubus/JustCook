@@ -8,7 +8,9 @@ plugins {
     alias(libs.plugins.android.bibliotheque.multiplateforme) apply false
     alias(libs.plugins.kotlin.multiplateforme) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.kotlin.serialisation) apply false
     alias(libs.plugins.compose) apply false
+    alias(libs.plugins.sqldelight) apply false
 }
 
 subprojects {
@@ -29,10 +31,20 @@ subprojects {
 tasks.register("testClasses") {
     group = "verification"
     description = "Compile tout le code de l'app et ses tests."
-    dependsOn(":app:domaine:jvmTestClasses", ":app:ecrans:assemble", ":app:android:assembleDebugUnitTest")
+    dependsOn(
+        ":app:domaine:jvmTestClasses",
+        ":app:stockage:compileAndroidHostTest",
+        ":app:ecrans:assemble",
+        ":app:android:assembleDebugUnitTest",
+    )
 }
 tasks.register("test") {
     group = "verification"
     description = "Lance les tests de tous les modules, et le contrôle de pureté du domaine."
-    dependsOn(":app:domaine:check", ":app:ecrans:testAndroidHostTest", ":app:android:testDebugUnitTest")
+    dependsOn(
+        ":app:domaine:check",
+        ":app:stockage:testAndroidHostTest",
+        ":app:ecrans:testAndroidHostTest",
+        ":app:android:testDebugUnitTest",
+    )
 }
