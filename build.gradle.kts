@@ -40,10 +40,11 @@ tasks.register("testClasses") {
 }
 tasks.register("test") {
     group = "verification"
-    description = "Lance les tests de tous les modules, et le contrôle de pureté du domaine."
+    description = "Lance les tests de tous les modules, et les contrôles du domaine (pureté) et du stockage (migrations)."
     dependsOn(
         ":app:domaine:check",
         ":app:stockage:testAndroidHostTest",
+        ":app:stockage:verifySqlDelightMigration",
         ":app:ecrans:testAndroidHostTest",
         ":app:android:testDebugUnitTest",
     )

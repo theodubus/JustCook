@@ -41,6 +41,10 @@ sqldelight {
     databases {
         create("Base") {
             packageName = "org.justcook.stockage.base"
+            // Chaque version du schéma se fige dans databases/<version>.db ; un
+            // schéma changé sans sa migration fait échouer la construction.
+            schemaOutputDirectory = file("src/commonMain/sqldelight/databases")
+            verifyMigrations = true
         }
     }
 }
