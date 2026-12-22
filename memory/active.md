@@ -5,14 +5,21 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Mise à jour du socle 0.2.0 (J-2026-11-10-A) : un adaptateur par langage,
-python-pytest (principal) et kotlin ; ses 54 fichiers protégés attendent
-D-0037, puis les branches jetables se déclarent dans les garde-fous. Elle
-répond à D-0036, à laquelle Théo répond. Ensuite B-0020 : adapter les
-commandes Gradle de la copie Kotlin au squelette Compose Multiplatform,
-par une demande, avec B-0021. Le kit Android, Flutter, les modèles E2B et
-E4B et le miroir de Maven Central (script d'initialisation de Gradle) sont
-installés dans la machine, pas dans l'environnement.
+Socle 0.2.0 installé et validé (D-0037), sur `ccr-35b701f9-ryyris`,
+pull request 11 encore ouverte : sa CI reste rouge sur l'étape setup-java,
+qui exige un fichier Gradle (B-0076). Le socle a été republié avec la
+correction (J-2026-12-22-A) : mettre JustCook à jour selon la procédure de
+J-2026-11-10-A (installeur avec les adaptateurs python-pytest et kotlin,
+puis une demande pour les fichiers protégés changés) débloque la pull
+request. D-0036 attend Théo ; `socle` lui est proposé (J-2026-11-10-B).
+Ensuite B-0020 : adapter les commandes Gradle de la copie Kotlin à
+l'organisation Compose Multiplatform de l'app, par une demande, avec
+B-0021.
+
+Rien n'est installé dans la machine (neuve au 22 décembre) : ni kit
+Android, ni Flutter, ni modèles, ni miroir de Maven Central. Le code des
+prototypes est sur `prototype-flutter` et `prototype-kotlin` ; leur
+installation se refait avec le squelette (J-2026-11-08-C).
 
 B-0017 et B-0074, le corpus du banc : vingt-neuf photos de produits
 approuvées (D-0032) ; les tickets et les photos de plusieurs produits
@@ -66,9 +73,12 @@ Consignes de Théo, valables au-delà du tour, texte exact :
   pour l'instant (les 111 sorties attendues non vérifiées) : on y
   reviendra. » (J-2026-11-02-A). Le contrôle des fichiers de cas du socle
   en couvre déjà une partie.
-- B-0020 : proposer à Théo, par une demande, l'adaptateur Kotlin et
-  Gradle du socle, les outils Python restant testés ; puis B-0021, le
-  squelette de l'app.
+- B-0076 : mettre JustCook à jour vers la republication du socle, puis
+  vérifier que la CI de la pull request 11 passe et que `socle state`
+  relit la mémoire.
+- B-0020 : à la réponse de Théo à D-0036, proposer par une demande les
+  commandes Gradle de la copie Kotlin, avec le squelette de l'app
+  (B-0021).
 - B-0017 et B-0074 : masquer et annoter les photos que Théo envoie, puis
   les lui faire relire avant le commit.
 - Citations : `ID@empreinte` vaut pour la version actuelle de l'entrée, ou
