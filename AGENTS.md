@@ -22,7 +22,8 @@ Commandes :
 
 - `app/preparer-machine.sh` : le kit Android, sur une machine neuve.
 - `./gradlew test` : les tests de l'app, la pureté du domaine et les
-  migrations de la base ;
+  migrations de la base ; une seule classe, dans tous les modules :
+  `./gradlew test -Prejeu.StockageTest` ;
   `./gradlew :app:android:assembleDebug` : l'APK, que construit aussi
   `.github/workflows/app.yml`.
 - `python3 -m pytest -q --ignore=mutants` : les tests Python, dont la forme

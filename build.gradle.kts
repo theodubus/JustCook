@@ -13,6 +13,11 @@ plugins {
     alias(libs.plugins.sqldelight) apply false
 }
 
+/** Les classes de test nommées par `-Prejeu.<Classe>`, une propriété chacune ; aucune : toutes les classes tournent. */
+val classesRejouees = providers.gradlePropertiesPrefixedBy("rejeu.").map { proprietes ->
+    proprietes.keys.map { it.removePrefix("rejeu.") }.sorted()
+}
+
 subprojects {
     tasks.withType<Test>().configureEach {
         // Même sous `-q`, un échec nomme son test et dit pourquoi.
@@ -20,9 +25,11 @@ subprojects {
             events(TestLogEvent.FAILED)
             exceptionFormat = TestExceptionFormat.FULL
         }
-        // Un test se rejoue seul par `--tests` dans tous les modules à la fois :
-        // celui qui ne l'a pas n'échoue pas.
+        // Une classe de test se rejoue seule, dans tous les modules à la fois :
+        // `./gradlew test -Prejeu.StockageTest`. La tâche `test` de la racine
+        // n'accepte pas `--tests`. Un module qui n'a pas la classe n'échoue pas.
         filter.isFailOnNoMatchingTests = false
+        for (classe in classesRejouees.get()) filter.includeTestsMatching("*.$classe")
     }
 }
 
