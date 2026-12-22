@@ -11,7 +11,8 @@ fusionne pas.
    les oubliés avec « + », puis « Valider ». Trois à cinq tickets suffisent ;
    « Relire en JSON » ne sert qu'une fois, pour comparer à novembre.
 3. **Une phrase**, comme « j'ai fini le lait » : une fois par « Dire au
-   téléphone », une fois par « Dire à Gemma » (puis « J'ai fini de parler »).
+   téléphone », une fois par « Dire à Gemma ». Dans les deux cas, touche
+   « J'ai fini de parler » dès la fin de la phrase : la durée part de là.
    Note « Juste » ou « Faux » sous chaque résultat.
 4. **Le relevé.** « Copier le relevé », puis le coller dans la conversation. Il
    ne porte que des durées et des décomptes, jamais ce qui a été lu ou dit.
