@@ -5,9 +5,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Aucun lot. Le backlog converti est corrigé, à la demande de Théo, sans rien
-commencer d'autre (J-2026-12-22-G). La place des quatre objectifs, B-0001 à
-B-0004, attend sa réponse à D-0039.
+Aucun lot. Le backlog converti est corrigé (J-2026-12-22-G), ses quatre
+objectifs en réserve (D-0039) ; la pull request 13 le porte. B-0077 : Théo
+pose la ligne de la politique qui permet à l'agent de fusionner ; ensuite, la
+demande à son empreinte, sa réponse, puis la fusion de la 13 par l'agent.
 
 ## Prochaines étapes
 
