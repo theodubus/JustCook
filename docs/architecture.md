@@ -135,6 +135,8 @@ leurs tests sous tests : le vérificateur des cas et le banc d'essai
 Les schémas des tâches d'IA sont sous ia/taches, le corpus du banc sous
 banc/corpus
 ([ADR-0014](../memory/decisions/ADR-0014-le-banc-note-chaque-sortie-par-le-f1-de-ses-elemen.md)).
+Les aliments livrés avec l'app et leurs sources sont sous referentiel, leur
+contrôle sous src/referentiel ([sa spécification](specs/referentiel.md)).
 L'app est sous app, un projet Gradle dont la commande est à la racine
 ([ADR-0018](../memory/decisions/ADR-0018-l-app-tient-dans-trois-modules-gradle-sous-app-dom.md),
 [ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md)) :
@@ -160,7 +162,6 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | --- | --- | --- | --- |
 | Synchronisation | maison, par union des journaux | en phase 4 : un prototype à deux appareils, puis une demande | B-0007 |
 | Langage du serveur | Python, avec FastAPI | en phase 4, par une demande | B-0008 |
-| Licence | AGPL v3 pour garder ouverts les forks hébergés, MIT pour l'adoption | une demande, avant la publication | B-0009 |
 
 ## Les décisions
 
@@ -189,3 +190,6 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0021](../memory/decisions/ADR-0021-deux-annulations-du-meme-mouvement-comptent-pour-u.md) | Deux annulations du même mouvement comptent pour une |
 | [ADR-0022](../memory/decisions/ADR-0022-une-variante-d-usage-est-un-aliment-de-plus-au-ref.md) | Une variante d'usage est un aliment de plus au référentiel, sans mécanisme dédié |
 | [ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md) | Le stockage local est une base SQLite écrite par SQLDelight, dans un module à part, qui refuse elle-même de changer un mouvement |
+| [ADR-0024](../memory/decisions/ADR-0024-le-referentiel-d-aliments-part-de-donnees-libres-d.md) | Le référentiel d'aliments part de données libres de tout droit : FoodKeeper pour les durées, FoodData Central pour les masses, et le projet écrit le reste |
+| [ADR-0025](../memory/decisions/ADR-0025-le-referentiel-d-aliments-est-un-fichier-d-une-lig.md) | Le référentiel d'aliments est un fichier d'une ligne par aliment, dont chaque chiffre se recalcule depuis un extrait de sa source gardé au dépôt |
+| [ADR-0026](../memory/decisions/ADR-0026-le-code-de-justcook-est-sous-agpl-v3.md) | Le code de JustCook est sous AGPL v3 |

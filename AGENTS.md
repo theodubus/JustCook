@@ -14,8 +14,9 @@ Où est quoi :
   `stockage`, la base de l'appareil ; `ecrans`, l'interface et son catalogue
   de textes ; `android`, l'APK.
 - `src/` et `tests/` : les outils Python (ADR-0013), `cas_essai` (forme des
-  cas d'essai) et `banc_ia` (banc de l'IA) ; `ia/taches/` : les schémas de
-  l'IA ; `banc/corpus/` : son corpus.
+  cas d'essai), `banc_ia` (banc de l'IA) et `referentiel` (contrôle des
+  aliments) ; `ia/taches/` : les schémas de l'IA ; `banc/corpus/` : son corpus ;
+  `referentiel/` : les aliments livrés avec l'app, et leurs sources.
 - `memory/archives/` : le cadrage d'origine.
 
 Commandes :

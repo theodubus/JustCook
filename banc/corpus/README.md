@@ -23,7 +23,7 @@ et non ce que dit la fiche : un poids absent de la face reste `null`.
 | `biscotte` | biscotte | [3256220280051](https://world.openfoodfacts.org/product/3256220280051) |
 | `cafe-moulu` | café moulu | [3187570015447](https://world.openfoodfacts.org/product/3187570015447) |
 | `camembert` | camembert | [3228021170039](https://world.openfoodfacts.org/product/3228021170039) |
-| `chocolat-noir` | chocolat noir | [3046920010047](https://world.openfoodfacts.org/product/3046920010047) |
+| `chocolat-noir` | chocolat à croquer | [3046920010047](https://world.openfoodfacts.org/product/3046920010047) |
 | `compote-de-pomme` | compote de pomme | [3021769505602](https://world.openfoodfacts.org/product/3021769505602) |
 | `corn-flakes` | corn flakes | [3159470000120](https://world.openfoodfacts.org/product/3159470000120) |
 | `creme-fraiche-epaisse` | crème fraîche épaisse | [3155250001554](https://world.openfoodfacts.org/product/3155250001554) |
