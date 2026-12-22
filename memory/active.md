@@ -5,11 +5,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-La mise à jour du socle (publication du 22 décembre) attend la réponse de
-Théo à D-0038, sur `claude/gifted-goodall-gquy1n`, dont la pull request
-remplace la 11. Validée : consigner, ajouter les quatre skills et la clé
-qui attendent (J-2026-12-22-C dit comment), pousser, vérifier la CI, clore
-B-0076 ; Théo fusionne. Rien d'autre ne commence avant.
+La mise à jour du socle (publication du 22 décembre) est validée par Théo
+(D-0038, J-2026-12-22-D) et entière sur `claude/gifted-goodall-gquy1n`,
+pull request 12, qui remplace la 11. Reste : la CI verte, puis la fusion,
+par Théo. Rien d'autre ne commence avant.
 
 ## Prochaines étapes
 
