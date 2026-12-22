@@ -12,3 +12,6 @@ projet Gradle et la même CI, et servent le jalon de la phase 0.
 ### Passe 1 — 2026-12-22
 
 Commits : 4a6664d..ec95e3e
+
+- Bloquant : le marqueur d'ouverture de la section du socle effacé d'AGENTS.md
+- Ouvre : rien

@@ -26,6 +26,8 @@ Commandes :
 - `python3 -m pytest -q --ignore=mutants` : les tests Python, dont la forme
   des cas, des schémas et du corpus.
 
+<!-- socle:debut — section posée par l'installeur, régénérée à chaque mise à jour -->
+
 ## Socle : mémoire, documentation et tests
 
 Ce dépôt utilise le socle (version et empreinte : `.socle/engine.lock`).
