@@ -13,7 +13,7 @@ La correction revient au socle, dans sa propre session : par exemple, ne
 pas demander le cache, ou ne poser l'étape Java que si le dépôt a un
 fichier Gradle. Puis une mise à jour du socle ici.
 
-## Fait quand
+## Satisfait quand
 
 - [ ] le socle publie une version dont la CI passe sur un dépôt sans fichier Gradle
 - [ ] JustCook est mis à jour, et la CI de sa pull request est verte
