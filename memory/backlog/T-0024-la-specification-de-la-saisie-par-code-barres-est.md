@@ -9,6 +9,6 @@ et d'un produit dont l'aliment ne se devine pas.
 
 ## Fait quand
 
-- [ ] elle dit le parcours principal, geste par geste, et leur nombre (règle R1)
-- [ ] elle dit ce qui se passe sans réseau, et pour un produit inconnu
+- [x] elle dit le parcours principal, geste par geste, et leur nombre (règle R1)
+- [x] elle dit ce qui se passe sans réseau, et pour un produit inconnu
 - [ ] Théo l'a approuvée par une demande

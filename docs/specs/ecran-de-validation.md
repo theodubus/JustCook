@@ -169,7 +169,7 @@ voix (B-0033) :
 ## Ce que cette spécification laisse de côté
 
 - La lecture du code-barres, le produit inconnu, et comment la caméra sait qu'un
-  produit est lu de nouveau (T-0024).
+  produit est lu de nouveau : [la saisie par code-barres](code-barres.md).
 - Un produit déjà à la maison : l'app le croit acheté le jour du scan, et son
   estimation vient trop tard. La date se corrige ; l'inventaire initial dira mieux
   (B-0035).

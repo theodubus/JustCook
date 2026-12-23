@@ -8,17 +8,17 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 L-0009, démarré le 23 décembre : trois spécifications à écrire et faire approuver, sans
 attendre la mesure des tickets (D-0056).
 
-- T-0023 : D-0058 est approuvée, sauf la règle des jours, « pas intuitive ». Mettre à sa
-  place trois défileurs, jour, mois et année, dans la spécification et la maquette
-  (https://claude.ai/artifact/BHkt7dudLaBoxxujDXts9J), les montrer à Théo, puis clore.
-- T-0024 : D-0059 tranche l'aliment incertain et le « Sans code-barres ». Le produit
-  inconnu, expliqué à Théo, se propose dans la spécification : le nommer une fois, l'app
-  retient le code ; sans réseau, il se complète au retour.
+- T-0023 : close. Trois défileurs changent la date, dans la spécification et la maquette
+  (https://claude.ai/artifact/BHkt7dudLaBoxxujDXts9J).
+- T-0024 : la spécification est écrite et attend Théo (D-0060). `valider` ou `ajuster` :
+  consigner, corriger, puis clore.
+- T-0025 : son intention est demandée à Théo, dans la conversation ; écrire ensuite la
+  spécification et sa demande.
 
 ## Prochaines étapes
 
-- La spécification de T-0024 et sa demande, puis l'intention de T-0025
-  (C-0002@b29dc17d).
+- Les trois spécifications approuvées : clore L-0009, ouvrir sa pull request, puis former
+  le lot du code, B-0031 d'abord.
 - T-0010 : après le 29 décembre, Théo lance l'app d'essai et colle son relevé, dans la
   séance du premier essai (B-0082). L'app se corrige sur `proto/essai-lecture`, jamais
   fusionnée.

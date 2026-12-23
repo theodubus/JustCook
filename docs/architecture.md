@@ -194,3 +194,5 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0025](../memory/decisions/ADR-0025-le-referentiel-d-aliments-est-un-fichier-d-une-lig.md) | Le référentiel d'aliments est un fichier d'une ligne par aliment, dont chaque chiffre se recalcule depuis un extrait de sa source gardé au dépôt |
 | [ADR-0026](../memory/decisions/ADR-0026-le-code-de-justcook-est-sous-agpl-v3.md) | Le code de JustCook est sous AGPL v3 |
 | [ADR-0027](../memory/decisions/ADR-0027-la-base-suit-le-referentiel-a-chaque-ouverture-de.md) | La base suit le référentiel à chaque ouverture de l'app, par comparaison, et un aliment retiré garde sa ligne |
+| [ADR-0028](../memory/decisions/ADR-0028-un-aliment-livre-garde-sur-l-appareil-sa-dimension.md) | Un aliment livré garde sur l'appareil sa dimension et son conditionnement type ; en changer la dimension demande une autre clé |
+| [ADR-0029](../memory/decisions/ADR-0029-l-aliment-d-un-produit-scanne-se-devine-par-une-re.md) | L'aliment d'un produit scanné se devine par une règle, en comparant les mots de sa fiche Open Food Facts aux noms du référentiel |
