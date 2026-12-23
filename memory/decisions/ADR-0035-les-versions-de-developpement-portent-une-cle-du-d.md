@@ -28,19 +28,27 @@ stock (B-0089).
 
 Par la rotation de clé d'Android, depuis Android 9 : une version de passage, signée par la
 clé de publication, porte la preuve que l'ancienne clé lui laisse la place (`apksigner
-rotate`, puis `sign --lineage`). Elle s'installe par-dessus, le stock reste, et les versions
-publiées suivent. Elle ne se donne qu'à ceux qui ont une version de développement.
+rotate`, puis `apksigner sign --lineage … --rotation-min-sdk-version 28`). Elle s'installe
+par-dessus, le stock reste, et les versions publiées suivent. Elle ne se donne qu'à ceux qui
+ont une version de développement.
 
-Essayé le 23 décembre 2026 sur un émulateur Android 14, avec une clé de publication
-inventée, chaque version posée par-dessus la précédente :
+- Sans `--rotation-min-sdk-version 28`, seul Android 13 et plus voit la clé neuve : d'Android
+  9 à 12, la version publiée serait refusée ensuite, et le stock perdu.
+- Android 8, que l'app accepte aussi, ne connaît pas cette rotation : il faudra y
+  désinstaller.
 
-| Version posée | Résultat | Les données de l'app |
+Essayé le 23 décembre 2026 sur un émulateur Android 14, cette option comprise, avec une clé
+de publication inventée. Chaque version se pose par-dessus la précédente ; un fichier témoin,
+écrit dans le dossier de l'app, dit si ses données restent. D'Android 9 à 12, seule la clé
+que voit le système est vérifiée, par `apksigner verify`, pas l'installation.
+
+| Version posée | Résultat | Le fichier témoin |
 | --- | --- | --- |
-| de développement, construite sur une autre machine simulée | acceptée | restent |
-| publiée, sans version de passage | refusée | restent |
-| de passage | acceptée | restent |
-| publiée, signée de la seule clé de publication | acceptée | restent |
-| de développement, de nouveau | refusée | restent |
+| de développement, construite sur une autre machine simulée | acceptée | reste |
+| publiée, sans version de passage | refusée | reste |
+| de passage | acceptée | reste |
+| publiée, signée de la seule clé de publication | acceptée | reste |
+| de développement, de nouveau | refusée | reste |
 
 ## Modèle de menace
 

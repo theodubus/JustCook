@@ -27,8 +27,8 @@ s'installe par-dessus, et garde tout.
    puis « Ce n'est pas le bon aliment » sur un autre produit.
 7. **Annuler.** Note un produit « Plus là », puis « Annuler » aussitôt. Note-en un autre,
    attends que le message parte, et annule-le par ⋮, « Derniers changements ».
-8. **Tout en bas du stock**, relève « Stock ouvert en … ms », après avoir fermé puis rouvert
-   l'app.
+8. **Le temps d'ouverture.** Ferme l'app en la retirant des applications récentes, rouvre-la,
+   et relève « Stock ouvert en … ms », tout en bas du stock.
 
 ## Le même jour : les tickets et la voix
 
