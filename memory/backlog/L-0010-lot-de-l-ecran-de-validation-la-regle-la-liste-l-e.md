@@ -6,3 +6,9 @@
 Le code de l'écran de validation (B-0031), dont la spécification est approuvée, pendant
 que la vue du stock attend Théo (D-0063). Quatre tâches qui se suivent, du domaine à
 l'écran, une par commit.
+
+## Revues
+
+### Passe 1 — 2026-12-23
+
+Commits : 9dd4003..4b652c8

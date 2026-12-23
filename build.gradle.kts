@@ -47,7 +47,7 @@ tasks.register("testClasses") {
     dependsOn(
         ":app:domaine:jvmTestClasses",
         ":app:stockage:compileAndroidHostTest",
-        ":app:ecrans:assemble",
+        ":app:ecrans:compileAndroidHostTest",
         ":app:android:assembleDebugUnitTest",
     )
 }
