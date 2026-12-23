@@ -1,4 +1,8 @@
 // L'app Android : l'activité qui affiche les écrans communs, et l'APK.
+import com.android.apksig.ApkVerifier
+import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.variant.BuiltArtifactsLoader
+import java.security.MessageDigest
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 
@@ -24,6 +28,17 @@ android {
         targetSdk = libs.versions.android.cible.get().toInt()
         versionCode = 1
         versionName = "0.1"
+    }
+    // Les versions de développement, et elles seules, portent la clé du dépôt :
+    // une correction s'installe par-dessus celle d'avant, où qu'elle soit
+    // construite. Publique, elle ne signe jamais une version publiée (ADR-0035).
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("developpement.keystore")
+            storePassword = "android"
+            keyAlias = "developpement"
+            keyPassword = "android"
+        }
     }
     testOptions { unitTests { isIncludeAndroidResources = true } }
 }
@@ -81,7 +96,60 @@ val verifierTelemetrie = tasks.register<VerifierTelemetrie>("verifierTelemetrie"
     temoin.set(layout.buildDirectory.file("telemetrie.txt"))
 }
 
+/** L'empreinte SHA-256 du certificat de `developpement.keystore`. La changer oblige à désinstaller l'app, donc à perdre le stock (ADR-0035). */
+val empreinteDeDeveloppement = "b357824a49c52f76ab80dd2d9a6cb1fe9ff385e3d9074c3e2f91a8d34a4d18a9"
+
+abstract class VerifierSignature : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val apks: DirectoryProperty
+
+    @get:Internal
+    abstract val lecteur: Property<BuiltArtifactsLoader>
+
+    @get:Input
+    abstract val empreinte: Property<String>
+
+    @get:OutputFile
+    abstract val temoin: RegularFileProperty
+
+    @TaskAction
+    fun verifier() {
+        val construits = checkNotNull(lecteur.get().load(apks.get())) { "Aucun APK dans ${apks.get()}" }
+        val lus = construits.elements.associate { apk ->
+            val signature = ApkVerifier.Builder(File(apk.outputFile)).build().verify()
+            val certificats = signature.signerCertificates.map { certificat ->
+                MessageDigest.getInstance("SHA-256").digest(certificat.encoded).joinToString("") { "%02x".format(it) }
+            }
+            File(apk.outputFile).name to certificats.takeIf { signature.isVerified }.orEmpty()
+        }
+        val etrangers = lus.filterValues { it != listOf(empreinte.get()) }
+        if (lus.isEmpty() || etrangers.isNotEmpty()) {
+            throw GradleException(
+                "Un APK de développement porte la clé du dépôt, sinon il ne s'installe pas par-dessus celui d'avant (ADR-0035) :\n" +
+                    "attendu ${empreinte.get()}, lu ${etrangers.ifEmpty { "aucun APK" }}",
+            )
+        }
+        temoin.get().asFile.writeText("${lus.keys.joinToString()} : ${empreinte.get()}\n")
+    }
+}
+
+val verifierSignature = tasks.register<VerifierSignature>("verifierSignature") {
+    group = "verification"
+    description = "Échoue si l'APK de développement ne porte pas la clé du dépôt."
+    empreinte.set(empreinteDeDeveloppement)
+    temoin.set(layout.buildDirectory.file("signature.txt"))
+}
+// Qui construit l'APK, la CI comprise, en vérifie la signature.
+tasks.matching { it.name == "assembleDebug" }.configureEach { dependsOn(verifierSignature) }
+
 androidComponents {
+    onVariants(selector().withBuildType("debug")) { variante ->
+        verifierSignature.configure {
+            apks.set(variante.artifacts.get(SingleArtifact.APK))
+            lecteur.set(variante.artifacts.getBuiltArtifactsLoader())
+        }
+    }
     onVariants { variante ->
         val modulesDeLaVariante = variante.runtimeConfiguration.incoming.resolutionResult.rootComponent.map { racine ->
             generateSequence(setOf(racine)) { vus ->

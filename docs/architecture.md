@@ -202,3 +202,5 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0031](../memory/decisions/ADR-0031-un-produit-compte-dans-une-autre-unite-devient-un.md) | Un produit compté dans une autre unité devient un autre produit, et l'ancien reste à ses lots |
 | [ADR-0032](../memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md) | Open Food Facts se lit par un module à part, app/connecteurs, avec le client HTTP d'Android et un quota tenu dans l'app |
 | [ADR-0033](../memory/decisions/ADR-0033-les-codes-barres-se-lisent-par-zxing-cpp-sur-les-i.md) | Les codes-barres se lisent par zxing-cpp sur les images de CameraX, et la construction refuse toute bibliothèque qui envoie des mesures d'usage |
+| [ADR-0034](../memory/decisions/ADR-0034-l-ouverture-et-la-confiance-d-un-lot-se-relisent-d.md) | L'ouverture et la confiance d'un lot se relisent de son journal, à chaque mouvement écrit ou annulé |
+| [ADR-0035](../memory/decisions/ADR-0035-les-versions-de-developpement-portent-une-cle-du-d.md) | Les versions de développement portent une clé du dépôt, publique, qui ne signe jamais une version publiée |
