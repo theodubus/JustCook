@@ -5,10 +5,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-- L-0009, T-0025 : traiter les cinq retours de Théo sur la maquette
-  (https://claude.ai/artifact/6eBs3WHH6ZGtNxvbp6nGc7), listés avec ses mots exacts dans
-  J-2026-12-23-T : les corriger dans `docs/specs/vue-du-stock.md` et dans la maquette, puis
-  la lui rendre. D-0064 n'a pas de réponse, et retient la fusion de la pull request 26.
+- L-0009, T-0025 : les cinq retours de Théo sont dans `docs/specs/vue-du-stock.md` et dans
+  la maquette (https://claude.ai/artifact/6eBs3WHH6ZGtNxvbp6nGc7). Reste sa réponse à
+  D-0064, corrigée d'après eux, qui retient la fusion de la pull request 26 : ne rien coder
+  de la vue du stock avant.
 
 ## Prochaines étapes
 

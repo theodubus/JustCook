@@ -12,6 +12,9 @@ quelques appuis ce qu'il en reste. Théo en a donné l'intention :
   seul écran, une réponse par ligne déjà choisie, un seul appui pour tout valider, et
   seulement ce qui presse le plus
   ([D-0063](../../memory/requests/D-0063-approuver-la-specification-de-la-vue-du-stock-et-d.md)) ;
+- un code visuel marqué entre « Encore là » et « Plus là », entre ce que l'app propose et
+  ce qu'on ajoute, et entre le frigo, le placard et le congélateur
+  ([ses retours sur la maquette](../../memory/journal/2026-12-2.md), J-2026-12-23-T) ;
 - des questions rares et utiles, à l'ouverture, jamais par notification
   ([D-0023](../../memory/requests/D-0023-choisir-comment-l-app-sollicite-l-utilisateur.md)).
 
@@ -22,17 +25,17 @@ quelques appuis ce qu'il en reste. Théo en a donné l'intention :
 │ Mon stock           Chercher  ⋮  │
 │ ┌──────────────────────────────┐ │
 │ │ Il en reste ?              › │ │
-│ │ Salade, poulet, crème, yaourt│ │
+│ │ Valider les 4 mises à jour…  │ │
 │ └──────────────────────────────┘ │
-│ À finir bientôt                  │
+│ ◷ À finir bientôt                │
 │ Crème fraîche                    │
 │   frigo · probablement entamé ·… │
 │ Yaourt nature                 6  │
 │   frigo · dans 2 jours           │
-│ Frigo                            │
+│ ▯ Frigo                          │
 │ Beurre doux                      │
 │   entamé · vers le 14 janvier    │
-│ Placard                          │
+│ ▥ Placard                        │
 │ Lait demi-écrémé              ×3 │
 │   un entamé · vers le 20 février │
 ├──────────────────────────────────┤
@@ -47,27 +50,34 @@ En phase 2, la demande du soir prendra le haut de l'accueil ; le stock restera d
 ## Un seul écran pour dire ce qu'il reste
 
 « Il en reste ? » et « J'ai utilisé » ouvrent le même écran : une ligne par produit, sa
-réponse à droite, et un appui pour tout valider.
+réponse à droite, et un appui pour tout valider. Il a deux parties, qui ne se confondent
+pas : une carte verte, que l'app a déjà remplie, puis une liste nue, à remplir soi-même.
 
 ```text
-┌──────────────────────────────────┐
-│ ‹ Ce qu'il reste                 │
-│ Il en reste ?                    │
-│ Salade verte   Encore là [Plus là]│
-│   achetée il y a 6 jours         │
-│ Crème fraîche [Encore là] Plus là│
-│   ouverte il y a 4 jours         │
-│ Yaourt nature     –  reste 4  +  │
-│   6 il y a 4 jours               │
-│ J'ai aussi utilisé               │
-│ ( Chercher un produit          ) │
-│ Beurre doux       Entamé  Plus là│
-│ Œufs                 –   8   +   │
-│ …                                │
-├──────────────────────────────────┤
-│ Sort du stock : salade verte     │
-│       Valider les 3 réponses     │
-└──────────────────────────────────┘
+┌────────────────────────────────────────────┐
+│ ‹ Ce qu'il reste                           │
+│ ┌────────────────────────────────────────┐ │
+│ │ Il en reste ?                          │ │
+│ │ L'app a déjà répondu : corrige         │ │
+│ │ ce qui est faux.                       │ │
+│ ├────────────────────────────────────────┤ │
+│ │ Salade verte    ✓ Encore là [✕ Plus là]│ │
+│ │   achetée il y a 6 jours               │ │
+│ │ Crème fraîche  [✓ Encore là] ✕ Plus là │ │
+│ │   ouverte il y a 4 jours               │ │
+│ │ Yaourt nature            –  reste 4  + │ │
+│ │   6 il y a 4 jours                     │ │
+│ └────────────────────────────────────────┘ │
+│ J'ai aussi utilisé                         │
+│ Rien n'est coché : touche ce qui a servi.  │
+│ ( Chercher un produit                    ) │
+│ Beurre doux            ◒ Entamé  ✕ Plus là │
+│ Œufs                          –   8   +    │
+│ …                                          │
+├────────────────────────────────────────────┤
+│ ✕ Sort du stock : salade verte             │
+│         Valider les 3 mises à jour         │
+└────────────────────────────────────────────┘
 ```
 
 Les trois chemins y mènent ; seul change ce qui remplit les réponses.
@@ -94,6 +104,28 @@ Les trois chemins y mènent ; seul change ce qui remplit les réponses.
 Un repas de trois produits demande cinq gestes. Un produit qui n'est pas à l'écran en
 demande un de plus : faire défiler, ou chercher en quelques lettres.
 
+## Les codes visuels
+
+Ce qui se distingue d'un coup d'œil porte toujours le même dessin et la même couleur. La
+couleur ne porte jamais seule le sens : un dessin et un mot la doublent, pour qui
+distingue mal les couleurs.
+
+| Ce qu'on distingue | Son dessin | Sa couleur |
+| --- | --- | --- |
+| « Encore là », choisi | une coche | vert pâle, cerné de vert |
+| « Plus là », choisi | une croix, le nom barré | rouge plein, la ligne teintée de rouge |
+| Un nombre qui reste, ou zéro | « reste 4 », ou « plus là » et le nom barré | les mêmes verts, ou le même rouge |
+| Pas entamé, entamé, presque fini | un rond plein, à moitié plein, presque vide | vert pâle une fois choisi |
+| Une réponse pas choisie | son dessin | aucune, sur gris clair |
+| Ce que l'app a rempli | une carte, comme celle de l'accueil qui y mène | en-tête vert plein |
+| Ce qu'on remplit soi-même | une liste, sans carte | aucune |
+| À finir bientôt | une horloge | orangé |
+| Frigo, placard, congélateur | un frigo, une armoire, un flocon | bleu, jaune, violet |
+
+Sur l'accueil, « À finir bientôt » et chaque emplacement forment un bloc, au bandeau de
+sa couleur. Le dessin et la couleur d'un emplacement reviennent partout où il se dit : dans
+« À finir bientôt » et dans la fiche.
+
 ## Ce que montre la vue
 
 Les règles 1 à 4 ont leurs cas dans [vue-du-stock.cas.json](vue-du-stock.cas.json) ;
@@ -114,8 +146,9 @@ la règle 5, dans [reste-affiche.cas.json](reste-affiche.cas.json).
    - un nombre, pour ce qui se compte : un aliment en pièces, ou un paquet de portions
      (« 4 x 125 g », quatre yaourts), jusqu'à douze par paquet ; une pièce entamée compte
      pour une ;
-   - sinon un état : fermé, que son contenu suffit à dire (« 500 g ») ; entamé ; presque
-     fini, quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.
+   - sinon un état : pas entamé (`ferme` dans les cas), que son contenu suffit à dire
+     (« 500 g ») ; entamé ; presque fini, quand il reste moins d'un tiers (32,5 %) de ce
+     qui a été rangé.
 6. **Le doute** se dit devant ce qu'il en reste : « probablement entamé » quand le lot est
    probable, « peut-être 3 » quand il est incertain
    ([règle de la confiance](confiance.md)).
@@ -139,8 +172,9 @@ confiance à la vitesse des surgelés, quel que soit son aliment : un poulet con
 demande pas tous les trois jours.
 
 8. La liste se fait une fois par jour, à la première ouverture : cinq produits au plus,
-   ceux qui pressent le plus. L'accueil la montre en une carte, qui les nomme et ne bloque
-   rien. Sans produit à demander, pas de carte.
+   ceux qui pressent le plus. L'accueil la montre en une carte, qui dit quoi faire,
+   « Valider les 4 mises à jour proposées », et ne bloque rien. Sans produit à demander,
+   pas de carte.
 9. Chaque ligne dit pourquoi l'app demande (« achetée il y a 6 jours », « à finir
    aujourd'hui »), et attend « Encore là » ou « Plus là » ; ce qui se compte attend un
    nombre. Elle parle de toutes les pièces de ce qui se compte, sinon du premier à finir,
@@ -168,8 +202,8 @@ demande pas tous les trois jours.
 
 ## « Valider »
 
-15. Le bouton compte les réponses, et la ligne du dessus nomme ce qui sort du stock : une
-    réponse probable fausse se voit avant de valider. Un nom qui sort est aussi barré.
+15. Le bouton compte les réponses, « Valider les 3 mises à jour », et la ligne du dessus
+    nomme ce qui sort du stock : une réponse probable fausse se voit avant de valider.
 16. Tout s'écrit ensemble, ou rien. Un produit sans réponse ne change pas.
 17. Quitter sans valider n'écrit rien, et garde les réponses jusqu'à la fermeture de l'app.
 
@@ -179,9 +213,9 @@ Toucher une ligne l'ouvre en fiche, sur place, comme dans
 l'[écran de validation](ecran-de-validation.md). Chaque correction s'écrit aussitôt ; des
 appuis répétés sur « – » n'en font qu'une.
 
-- **Ce qu'il en reste** : « Fermé », « Entamé », « Presque fini » ou « Plus là » ; pour ce
-  qui se compte, « – », « + » et « Plus là ». Toucher la quantité, quand elle est connue,
-  ouvre le clavier des chiffres, dans son unité.
+- **Ce qu'il en reste** : « Pas entamé », « Entamé », « Presque fini » ou « Plus là » ;
+  pour ce qui se compte, « – », « + » et « Plus là ». Toucher la quantité, quand elle est
+  connue, ouvre le clavier des chiffres, dans son unité.
 - **L'emplacement**, et **la date**, par les trois défileurs, avec « Revenir à
   l'estimation ». Avec plusieurs paquets, chacun a sa ligne dans la fiche.
 - **Ce n'est pas le bon aliment** : des paquets neufs remplacent ceux de la ligne, dont
@@ -196,7 +230,7 @@ se compteraient plus
 ([ADR-0028](../../memory/decisions/ADR-0028-un-aliment-livre-garde-sur-l-appareil-sa-dimension.md)).
 Choisir un autre aliment le permet sans rien bloquer.
 
-**Annuler.** Toute saisie affiche dix secondes « 3 réponses notées · Annuler ». Ensuite,
+**Annuler.** Toute saisie affiche dix secondes « 3 mises à jour notées · Annuler ». Ensuite,
 « Derniers changements », dans le menu ⋮, liste les mouvements des trente derniers jours,
 ceux des produits finis compris, et chacun s'y annule. Annuler rend le stock, l'ouverture
 et la confiance d'avant. Une annulation ne s'annule pas : on note de nouveau. Un
@@ -219,11 +253,11 @@ Leurs cas sont dans [deplacement.cas.json](deplacement.cas.json).
 
 | Ce qu'on dit | Ce qui s'écrit, sur le premier à finir |
 | --- | --- |
-| Entamé, presque fini | un ajustement : le niveau, ou, pour un lot précis, 50 % ou 15 % de ce qui a été rangé ; le jour de l'ouverture, s'il était fermé |
+| Entamé, presque fini | un ajustement : le niveau, ou, pour un lot précis, 50 % ou 15 % de ce qui a été rangé ; le jour de l'ouverture, s'il n'était pas entamé |
 | L'état qu'il a déjà, « Encore là », le nombre qu'il a déjà | une confirmation |
 | Plus là | une consommation de tout ce qui reste |
 | Un nombre plus petit | une consommation de la différence ; elle n'ouvre rien |
-| Fermé | un ajustement à ce qui a été rangé ; l'ouverture s'efface |
+| Pas entamé | un ajustement à ce qui a été rangé ; l'ouverture s'efface |
 | Un nombre plus grand, une quantité tapée | un ajustement |
 
 - La source est `saisie`, ou `reconciliation` pour ce que l'app a demandé ; le paquet est
@@ -252,6 +286,8 @@ Leurs cas sont dans [deplacement.cas.json](deplacement.cas.json).
 - Un produit au congélateur sans durée connue dit « pas de date », et n'alerte jamais.
 - Aucune correction ne rend un stock incalculable.
 - Tout se fait sans glisser le doigt, et se lit à voix haute par le lecteur d'écran.
+- Aucun sens ne tient à la couleur seule, et tout texte contraste avec son fond d'au moins
+  4,5 pour 1.
 - Au premier essai, la part des réponses probables que Théo corrige est notée ici.
 
 ## Ce que cette spécification laisse de côté
