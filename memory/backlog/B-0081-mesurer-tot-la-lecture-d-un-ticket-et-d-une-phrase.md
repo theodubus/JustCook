@@ -12,6 +12,9 @@ possible », avant de dessiner l'écran de validation (D-0046). Il ne peut pas
 lancer l'essai avant son retour, après le 29 décembre 2026 : tout doit être
 prêt d'ici là.
 
+L'écran de validation ne l'attend plus : la voix et le ticket l'attendent à sa place,
+et la mesure se fait dans la même séance que le premier essai (D-0056).
+
 ## Satisfait quand
 
 - [ ] le temps et la justesse de la lecture de quelques tickets, avec au moins deux consignes, sont mesurés sur le Galaxy A34 et consignés au journal

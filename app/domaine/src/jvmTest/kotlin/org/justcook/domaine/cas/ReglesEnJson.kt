@@ -1,5 +1,7 @@
 package org.justcook.domaine.cas
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -11,23 +13,36 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.justcook.domaine.Aliment
 import org.justcook.domaine.Confiance
+import org.justcook.domaine.Conservation
+import org.justcook.domaine.Dimension
+import org.justcook.domaine.Dlc
+import org.justcook.domaine.Emplacement
 import org.justcook.domaine.EtatDlc
+import org.justcook.domaine.FormeDuLot
+import org.justcook.domaine.Lot
 import org.justcook.domaine.LotAVerifier
 import org.justcook.domaine.MesuresDeLAliment
 import org.justcook.domaine.ModeDuLot
 import org.justcook.domaine.Mouvement
+import org.justcook.domaine.NatureDlc
 import org.justcook.domaine.Niveau
+import org.justcook.domaine.Origine
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.QuantiteSaisie
 import org.justcook.domaine.Resultat
 import org.justcook.domaine.Source
 import org.justcook.domaine.UniteDeBase
+import org.justcook.domaine.Versions
 import org.justcook.domaine.calculerConfiance
 import org.justcook.domaine.calculerStock
 import org.justcook.domaine.choisirQuestions
+import org.justcook.domaine.conservationA
 import org.justcook.domaine.convertir
+import org.justcook.domaine.peremption
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 // Chaque règle du domaine, vue des cas : son entrée lue du JSON, sa sortie
 // rendue en JSON. Un champ inconnu lève une erreur : un cas qu'on ne lit pas
@@ -64,6 +79,25 @@ internal val confiance: Regle = { entree, heure ->
     Sortie.Valeur(
         JsonObject(mapOf("confiance" to JsonPrimitive(calculee.valeur), "degre" to JsonPrimitive(calculee.degre.cle))),
     )
+}
+
+internal val dlc: Regle = { entree, heure ->
+    entree.champs("fuseau", "lot", "conservation")
+    val lot = entree.objet("lot").lotDate()
+    lot.peremption(
+        journal = emptySet(),
+        conservation = entree.objet("conservation").alimentConserve().conservationA(lot.emplacement, alimentType = null),
+        heure = heure,
+        fuseau = TimeZoneContext.System.get(entree.texte("fuseau")),
+    ).enSortie {
+        JsonObject(
+            mapOf(
+                "dlc" to JsonPrimitive(it.dlc.date.toString()),
+                "nature" to JsonPrimitive(it.dlc.nature.cle),
+                "etat" to JsonPrimitive(it.etat.cle),
+            ),
+        )
+    }
 }
 
 internal val questionsDuJour: Regle = { entree, heure ->
@@ -141,6 +175,52 @@ private fun JsonObject.lotAVerifier(): LotAVerifier {
         derniereQuestionLe = if ("derniere_question_le" in this) instant("derniere_question_le") else null,
     )
 }
+
+private val jamais = Versions(Instant.DISTANT_PAST, Instant.DISTANT_PAST)
+
+/** Un lot dont le cas ne dit que les dates ; sa création, si la règle la lisait, fausserait la sortie. */
+private fun JsonObject.lotDate(): Lot {
+    champs("emplacement", "achete_le", "ouvert_le", "dlc", "dlc_nature")
+    return Lot(
+        id = Uuid.NIL,
+        versions = jamais,
+        alimentId = Uuid.NIL,
+        emplacement = emplacement(texte("emplacement")),
+        forme = FormeDuLot.PRECIS,
+        acheteLe = date("achete_le"),
+        dlc = if ("dlc" in this || "dlc_nature" in this) {
+            Dlc(checkNotNull(date("dlc")), NatureDlc.entries.single { it.cle == texte("dlc_nature") })
+        } else {
+            null
+        },
+        ouvertLe = date("ouvert_le"),
+        confirmeLe = jamais.creeLe,
+        confirmePar = Source.SAISIE,
+    )
+}
+
+/** Un aliment dont le cas ne dit que la conservation. */
+private fun JsonObject.alimentConserve() = Aliment(
+    id = Uuid.NIL,
+    versions = jamais,
+    cle = null,
+    noms = mapOf("fr" to ""),
+    categorie = "",
+    rayon = "",
+    dimension = Dimension.MASSE,
+    conservation = entries.associate { (ou, duree) -> emplacement(ou) to duree.jsonObject.conservation() },
+    origine = Origine.REFERENTIEL,
+)
+
+private fun JsonObject.conservation(): Conservation {
+    champs("ferme_jours_min", "ferme_jours_max", "ouvert_jours")
+    fun jours(nom: String) = this[nom]?.jsonPrimitive?.int
+    return Conservation(checkNotNull(jours("ferme_jours_min")), checkNotNull(jours("ferme_jours_max")), jours("ouvert_jours"))
+}
+
+private fun emplacement(cle: String): Emplacement = Emplacement.entries.single { it.cle == cle }
+
+private fun JsonObject.date(nom: String): LocalDate? = this[nom]?.let { LocalDate.parse(it.jsonPrimitive.content) }
 
 private fun JsonObject.quantite(): Quantite =
     if ("niveau" in this) Quantite.EnNiveau(niveau()) else quantitePrecise()

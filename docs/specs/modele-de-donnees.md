@@ -17,8 +17,9 @@ confiance) ont chacune leur spécification, en B-0015.
 - **Identité.** Toute entité a un `id` UUID. Ceux que l'app crée sont des
   UUID v7, ordonnés dans le temps. Ceux du référentiel d'aliments livré avec
   l'app sont des UUID v5, tirés de leur clé (`beurre-doux`) dans un espace
-  de noms propre à JustCook, fixé une fois pour toutes : le même aliment a
-  le même identifiant sur tous les appareils.
+  de noms propre à JustCook, fixé une fois pour toutes
+  (`43bb75c2-5eb1-4bf1-a325-8bcd07a11268`) : le même aliment a le même
+  identifiant sur tous les appareils.
 - **Dates.** Un instant est en UTC, au format ISO 8601 (`cree_le`,
   `modifie_le`, `horodatage`). Une date de péremption ou d'achat est une
   date civile, sans heure.

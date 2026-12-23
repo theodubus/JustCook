@@ -51,7 +51,11 @@ fun <T> avecPilote(
     }
 }
 
-fun <T> avecStockage(suite: Stockage.() -> T): T = avecPilote { Stockage(it).suite() }
+/** Un référentiel vide : l'essai écrit ses aliments lui-même. */
+val sansAliment = Referentiel("[]", "[]")
+
+fun <T> avecStockage(referentiel: Referentiel = sansAliment, suite: Stockage.() -> T): T =
+    avecPilote { Stockage(it, referentiel).suite() }
 
 val lundi = Instant.parse("2026-12-21T18:00:00Z")
 val mardi = Instant.parse("2026-12-22T07:30:00.123456789Z")
