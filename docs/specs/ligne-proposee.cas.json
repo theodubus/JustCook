@@ -1,0 +1,491 @@
+{
+  "format": 1,
+  "nom": "ligne-proposee",
+  "specification": "ecran-de-validation.md",
+  "cas": [
+    {
+      "id": "placard-epicerie",
+      "regle": "La première fois, un aliment qui se garde fermé au placard s'y range.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "feculent",
+          "dimension": "masse",
+          "conditionnement_type": {
+            "valeur": 500,
+            "unite": "g"
+          },
+          "conservation": {
+            "placard": {
+              "ferme_jours_min": 730,
+              "ferme_jours_max": 730,
+              "ouvert_jours": 365
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 500,
+          "unite": "g"
+        }
+      },
+      "attendu": {
+        "emplacement": "placard",
+        "quantite": {
+          "valeur": 500,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "placard-lait-longue-conservation",
+      "regle": "La première fois, un aliment qui se garde fermé au placard s'y range.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "laitage",
+          "dimension": "volume",
+          "densite_g_par_ml": 1.03,
+          "conditionnement_type": {
+            "valeur": 1000,
+            "unite": "ml"
+          },
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 60,
+              "ferme_jours_max": 90,
+              "ouvert_jours": 3
+            },
+            "placard": {
+              "ferme_jours_min": 60,
+              "ferme_jours_max": 90,
+              "ouvert_jours": 3
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 1000,
+          "unite": "ml"
+        }
+      },
+      "attendu": {
+        "emplacement": "placard",
+        "quantite": {
+          "valeur": 1000,
+          "unite": "ml"
+        }
+      },
+      "note": "Il se garde autant au frigo : le placard passe d'abord."
+    },
+    {
+      "id": "placard-legume-de-garde",
+      "regle": "La première fois, un aliment qui se garde fermé au placard s'y range.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "legume-de-garde",
+          "dimension": "piece",
+          "poids_piece_g": 110,
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 60,
+              "ferme_jours_max": 60
+            },
+            "placard": {
+              "ferme_jours_min": 30,
+              "ferme_jours_max": 30
+            },
+            "congelateur": {
+              "ferme_jours_min": 300,
+              "ferme_jours_max": 360
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 6,
+          "unite": "piece"
+        }
+      },
+      "attendu": {
+        "emplacement": "placard",
+        "quantite": {
+          "valeur": 6,
+          "unite": "piece"
+        }
+      },
+      "note": "L'oignon se garde plus longtemps au frigo, mais un légume de garde n'est pas un légume frais."
+    },
+    {
+      "id": "frigo-fruit-qui-s-y-garde-mieux",
+      "regle": "Un fruit, un légume ou une herbe, frais, se range au frigo s'il s'y garde plus longtemps qu'au placard.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "fruit",
+          "dimension": "masse",
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 7,
+              "ferme_jours_max": 7
+            },
+            "placard": {
+              "ferme_jours_min": 1,
+              "ferme_jours_max": 1
+            },
+            "congelateur": {
+              "ferme_jours_min": 30,
+              "ferme_jours_max": 30
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 500,
+          "unite": "g"
+        }
+      },
+      "attendu": {
+        "emplacement": "frigo",
+        "quantite": {
+          "valeur": 500,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "frigo-herbe-fraiche",
+      "regle": "Un fruit, un légume ou une herbe, frais, se range au frigo s'il s'y garde plus longtemps qu'au placard.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "salade-et-herbe",
+          "dimension": "masse",
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 10,
+              "ferme_jours_max": 10
+            },
+            "placard": {
+              "ferme_jours_min": 5,
+              "ferme_jours_max": 5
+            }
+          }
+        }
+      },
+      "attendu": {
+        "emplacement": "frigo",
+        "quantite": {
+          "niveau": "plein"
+        }
+      }
+    },
+    {
+      "id": "placard-fruit-a-egalite",
+      "regle": "Un fruit, un légume ou une herbe, frais, se range au frigo s'il s'y garde plus longtemps qu'au placard.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "fruit",
+          "dimension": "piece",
+          "poids_piece_g": 118,
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 3,
+              "ferme_jours_max": 3
+            },
+            "placard": {
+              "ferme_jours_min": 3,
+              "ferme_jours_max": 5
+            },
+            "congelateur": {
+              "ferme_jours_min": 60,
+              "ferme_jours_max": 90
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 5,
+          "unite": "piece"
+        }
+      },
+      "attendu": {
+        "emplacement": "placard",
+        "quantite": {
+          "valeur": 5,
+          "unite": "piece"
+        }
+      },
+      "note": "Trois jours au moins des deux côtés : à égalité, le placard."
+    },
+    {
+      "id": "frigo-sans-placard",
+      "regle": "Un aliment qui ne se garde pas au placard se range au frigo, sinon au congélateur.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "laitage",
+          "dimension": "masse",
+          "densite_g_par_ml": 0.96,
+          "conditionnement_type": {
+            "valeur": 250,
+            "unite": "g"
+          },
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 30,
+              "ferme_jours_max": 60
+            },
+            "congelateur": {
+              "ferme_jours_min": 180,
+              "ferme_jours_max": 270
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 250,
+          "unite": "g"
+        }
+      },
+      "attendu": {
+        "emplacement": "frigo",
+        "quantite": {
+          "valeur": 250,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "congelateur-surgele",
+      "regle": "Un aliment qui ne se garde pas au placard se range au frigo, sinon au congélateur.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "surgele",
+          "dimension": "masse",
+          "conditionnement_type": {
+            "valeur": 1000,
+            "unite": "g"
+          },
+          "conservation": {
+            "congelateur": {
+              "ferme_jours_min": 300,
+              "ferme_jours_max": 540
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 750,
+          "unite": "g"
+        }
+      },
+      "attendu": {
+        "emplacement": "congelateur",
+        "quantite": {
+          "valeur": 750,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "placard-sans-aucune-duree",
+      "regle": "Sans aucune durée connue, un aliment se range au placard.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "feculent",
+          "dimension": "masse",
+          "conditionnement_type": {
+            "valeur": 500,
+            "unite": "g"
+          },
+          "conservation": {}
+        },
+        "contenu": {
+          "valeur": 500,
+          "unite": "g"
+        }
+      },
+      "attendu": {
+        "emplacement": "placard",
+        "quantite": {
+          "valeur": 500,
+          "unite": "g"
+        }
+      }
+    },
+    {
+      "id": "dernier-emplacement-d-abord",
+      "regle": "Un aliment se range là où l'utilisateur l'a rangé la dernière fois.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "oeuf",
+          "dimension": "piece",
+          "poids_piece_g": 50,
+          "conditionnement_type": {
+            "valeur": 6,
+            "unite": "piece"
+          },
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 14,
+              "ferme_jours_max": 28
+            },
+            "placard": {
+              "ferme_jours_min": 14,
+              "ferme_jours_max": 21
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 6,
+          "unite": "piece"
+        },
+        "dernier_emplacement": "frigo"
+      },
+      "attendu": {
+        "emplacement": "frigo",
+        "quantite": {
+          "valeur": 6,
+          "unite": "piece"
+        }
+      }
+    },
+    {
+      "id": "dernier-emplacement-sans-duree",
+      "regle": "Un aliment se range là où l'utilisateur l'a rangé la dernière fois.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "charcuterie",
+          "dimension": "masse",
+          "poids_piece_g": 45,
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 14,
+              "ferme_jours_max": 14,
+              "ouvert_jours": 3
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 160,
+          "unite": "g"
+        },
+        "dernier_emplacement": "congelateur"
+      },
+      "attendu": {
+        "emplacement": "congelateur",
+        "quantite": {
+          "valeur": 160,
+          "unite": "g"
+        }
+      },
+      "note": "Le jambon n'a pas de durée au congélateur : sa date ne s'estimera pas, mais il s'y range."
+    },
+    {
+      "id": "contenu-masse-vers-volume",
+      "regle": "Le contenu du produit se convertit dans l'unité de l'aliment.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "condiment",
+          "dimension": "volume",
+          "densite_g_par_ml": 0.91,
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 180,
+              "ferme_jours_max": 360,
+              "ouvert_jours": 120
+            },
+            "placard": {
+              "ferme_jours_min": 180,
+              "ferme_jours_max": 360,
+              "ouvert_jours": 90
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 460,
+          "unite": "g"
+        }
+      },
+      "attendu": {
+        "emplacement": "placard",
+        "quantite": {
+          "valeur": 505.4945,
+          "unite": "ml"
+        }
+      },
+      "tolerance": 0.001
+    },
+    {
+      "id": "contenu-sans-densite",
+      "regle": "Un contenu absent, ou qui ne se convertit pas, fait entrer le paquet plein.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "laitage",
+          "dimension": "volume",
+          "conditionnement_type": {
+            "valeur": 1000,
+            "unite": "ml"
+          },
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 60,
+              "ferme_jours_max": 90,
+              "ouvert_jours": 3
+            },
+            "placard": {
+              "ferme_jours_min": 60,
+              "ferme_jours_max": 90,
+              "ouvert_jours": 3
+            }
+          }
+        },
+        "contenu": {
+          "valeur": 1000,
+          "unite": "g"
+        }
+      },
+      "attendu": {
+        "emplacement": "placard",
+        "quantite": {
+          "niveau": "plein"
+        }
+      }
+    },
+    {
+      "id": "contenu-absent",
+      "regle": "Un contenu absent, ou qui ne se convertit pas, fait entrer le paquet plein.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "aliment": {
+          "categorie": "laitage",
+          "dimension": "masse",
+          "densite_g_par_ml": 1.04,
+          "conditionnement_type": {
+            "valeur": 125,
+            "unite": "g"
+          },
+          "conservation": {
+            "frigo": {
+              "ferme_jours_min": 7,
+              "ferme_jours_max": 14
+            },
+            "congelateur": {
+              "ferme_jours_min": 30,
+              "ferme_jours_max": 60
+            }
+          }
+        }
+      },
+      "attendu": {
+        "emplacement": "frigo",
+        "quantite": {
+          "niveau": "plein"
+        }
+      },
+      "note": "Le conditionnement type de l'aliment, 125 g, ne passe pas pour un contenu lu."
+    }
+  ]
+}

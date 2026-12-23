@@ -23,7 +23,7 @@ private val reglesEcrites: Map<String, Regle> = mapOf(
  * Les règles spécifiées mais pas encore écrites, avec leur besoin au backlog.
  * Une règle écrite passe de cette liste à la précédente.
  */
-private val reglesAEcrire: Map<String, String> = emptyMap()
+private val reglesAEcrire: Map<String, String> = mapOf("ligne-proposee" to "B-0031")
 
 /** Le domaine rejoue tous les cas en données (ADR-0003). */
 class RejeuDesCasTest {

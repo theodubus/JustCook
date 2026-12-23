@@ -6,18 +6,18 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 ## En cours
 
 L-0009, démarré le 23 décembre : trois spécifications à écrire et faire approuver, sans
-attendre la mesure des tickets (D-0056). T-0023 attend l'intention de Théo, demandée
-dans la conversation ; chaque point porte ma proposition :
+attendre la mesure des tickets (D-0056).
 
-1. des courses entières : les produits scannés s'empilent en une liste, validée une
-   fois à la fin (proposé), ou une fiche à valider par produit ;
-2. ce qu'un appui corrige sur la fiche : nombre, emplacement, date (proposé) ;
-3. la date : estimée d'office et dite telle, jamais exigée (proposé).
+- T-0023 : la spécification de l'écran de validation attend Théo (D-0058). Validée, dire
+  « un mouvement par paquet » dans B-0031, puis clore.
+- T-0024 : intention demandée dans la conversation, avec mes propositions. Produit
+  inconnu : le nommer une fois, l'app retient le code. Aliment incertain : trois choix
+  à toucher. Sans code-barres (vrac) : un bouton qui cherche par nom.
 
 ## Prochaines étapes
 
-- Sa réponse au journal, la spécification, sa demande ; puis l'intention de T-0024, et
-  celle de T-0025, chacune à son tour (C-0002@b29dc17d).
+- Ses réponses au journal, la spécification de T-0024 et sa demande ; puis l'intention
+  de T-0025 (C-0002@b29dc17d).
 - T-0010 : après le 29 décembre, Théo lance l'app d'essai et colle son relevé, dans la
   séance du premier essai (B-0082). L'app se corrige sur `proto/essai-lecture`, jamais
   fusionnée.

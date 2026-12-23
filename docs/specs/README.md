@@ -38,4 +38,6 @@ Les spécifications écrites :
   [la confiance et les questions du jour](confiance.md) ;
 - [le référentiel d'aliments](referentiel.md), en phase 1 (B-0026) : la forme
   des données livrées avec l'app, leurs sources et leur contrôle,
-  approuvés par D-0054, et leur chargement, ajouté depuis (ADR-0027).
+  approuvés par D-0054, et leur chargement, ajouté depuis (ADR-0027) ;
+- [l'écran de validation](ecran-de-validation.md), en phase 1 (B-0031) : la liste à
+  valider d'un appui, ses corrections et ce qu'elle écrit, soumis à Théo par D-0058.
