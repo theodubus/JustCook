@@ -32,7 +32,6 @@ private val reglesAEcrire: Map<String, String> = mapOf(
     "portions-lues" to "B-0036",
     "reponse-probable" to "B-0036",
     "reste-affiche" to "B-0036",
-    "sortie-proposee" to "B-0036",
     "vue-du-stock" to "B-0036",
 )
 

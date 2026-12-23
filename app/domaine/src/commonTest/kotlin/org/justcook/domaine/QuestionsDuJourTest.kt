@@ -36,7 +36,7 @@ class QuestionsDuJourTest {
     fun l_ordre_d_arrivee_des_lots_ne_compte_pas() {
         val lots = listOf(lot("c"), lot("a"), lot("b"))
         for (ordre in listOf(lots, lots.reversed(), lots.sortedBy { it.id })) {
-            assertEquals(listOf("a", "b"), choisirQuestions(ordre, 0, heure))
+            assertEquals(listOf("a", "b", "c"), choisirQuestions(ordre, 0, heure))
         }
     }
 }

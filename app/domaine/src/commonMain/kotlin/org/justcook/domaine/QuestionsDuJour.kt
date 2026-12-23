@@ -24,7 +24,7 @@ data class LotAVerifier(
     val derniereQuestionLe: Instant? = null,
 )
 
-private const val QUESTIONS_PAR_JOUR = 2
+private const val QUESTIONS_PAR_JOUR = 5
 private const val DEMI_VIE_PERISSABLE_JOURS = 7.0
 private val DELAI_ENTRE_QUESTIONS = 3.days
 

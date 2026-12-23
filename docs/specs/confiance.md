@@ -57,8 +57,9 @@ Les demi-vies proposées pour le référentiel :
 
 Elle rend `questions` : les lots à demander, dans l'ordre.
 
-5. Au plus deux questions par jour : la règle rend deux moins celles déjà
-   posées aujourd'hui, jamais moins de zéro.
+5. Au plus cinq questions par jour, puisqu'un seul appui répond à toutes
+   ([D-0064](../../memory/requests/D-0064-approuver-le-nouvel-ecran-ce-qu-il-reste-et-la-vue.md)) :
+   la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.
 6. Un lot dont le degré est sûr, confiance d'au moins 0,8, n'est pas
    demandé.
 7. Un lot n'est demandé que s'il périme vite (demi-vie de 7 jours au plus),

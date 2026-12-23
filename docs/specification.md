@@ -59,7 +59,7 @@ phase 4, avec lui (D-0045), et la licence avant la publication (D-0016).
 | Photo de ticket | Les lignes reconnues, quantités et conditionnements, à valider ; les libellés appris par enseigne | sa justesse est mesurée sur le banc d'essai, par fournisseur d'IA |
 | Voix | Un ajout ou une sortie depuis une phrase libre (« j'ai fini le lait », « j'ai jeté la salade ») | la phrase devient un mouvement validé en un geste |
 | Dates de péremption | Une DLC estimée par catégorie, corrigée par une photo de la date, raccourcie à l'ouverture ; passée, le produit devient douteux, pas supprimé | chaque lot a une DLC, réelle ou estimée |
-| Confiance et réconciliation | Une confiance par lot, qui baisse avec le temps et remonte à chaque confirmation ; au plus deux questions courtes par jour, sur les lots chers, frais ou entamés et peu sûrs | la règle de choix des questions est testée |
+| Confiance et réconciliation | Une confiance par lot, qui baisse avec le temps et remonte à chaque confirmation ; au plus cinq questions courtes par jour, sur un seul écran, sur les lots chers, frais ou entamés et peu sûrs | la règle de choix des questions est testée |
 | Inventaire initial guidé | Un tour de cuisine : une photo par étagère, puis un complément à la voix | une cuisine standard se saisit en 20 minutes |
 | Stock | Le stock par emplacement (frigo, placard, congélateur), avec ce qui presse et ce qui est douteux | tout chiffre s'explique par ses mouvements |
 | Correction | Toute saisie se corrige ou s'annule après coup | le stock corrigé se recalcule depuis le journal |
