@@ -1,0 +1,189 @@
+{
+  "format": 1,
+  "nom": "deplacement",
+  "specification": "vue-du-stock.md",
+  "cas": [
+    {
+      "id": "congeler-la-veille",
+      "regle": "Entrer au congélateur ou en sortir fait repartir la durée de ce jour-là ; la date lue s'efface.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-12-20",
+          "dlc": "2026-12-24",
+          "dlc_nature": "reelle"
+        },
+        "vers": "congelateur"
+      },
+      "attendu": {
+        "emplacement": "congelateur",
+        "achete_le": "2026-12-20",
+        "garde_depuis": "2026-12-23"
+      }
+    },
+    {
+      "id": "congeler-sans-date-lue",
+      "regle": "Entrer au congélateur ou en sortir fait repartir la durée de ce jour-là ; la date lue s'efface.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-12-20"
+        },
+        "vers": "congelateur"
+      },
+      "attendu": {
+        "emplacement": "congelateur",
+        "achete_le": "2026-12-20",
+        "garde_depuis": "2026-12-23"
+      }
+    },
+    {
+      "id": "decongeler",
+      "regle": "Entrer au congélateur ou en sortir fait repartir la durée de ce jour-là ; la date lue s'efface.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "congelateur",
+          "achete_le": "2026-10-01",
+          "garde_depuis": "2026-10-03"
+        },
+        "vers": "frigo"
+      },
+      "attendu": {
+        "emplacement": "frigo",
+        "achete_le": "2026-10-01",
+        "garde_depuis": "2026-12-23"
+      },
+      "note": "La viande décongelée se garde de nouveau un ou deux jours, comme au premier."
+    },
+    {
+      "id": "decongeler-un-surgele",
+      "regle": "Entrer au congélateur ou en sortir fait repartir la durée de ce jour-là ; la date lue s'efface.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "congelateur",
+          "achete_le": "2026-10-01",
+          "dlc": "2027-11-30",
+          "dlc_nature": "reelle"
+        },
+        "vers": "frigo"
+      },
+      "attendu": {
+        "emplacement": "frigo",
+        "achete_le": "2026-10-01",
+        "garde_depuis": "2026-12-23"
+      }
+    },
+    {
+      "id": "congeler-un-entame",
+      "regle": "Un paquet entamé qui entre au congélateur ou en sort compte aussi son ouverture de ce jour.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-12-20",
+          "ouvert_le": "2026-12-21"
+        },
+        "vers": "congelateur"
+      },
+      "attendu": {
+        "emplacement": "congelateur",
+        "achete_le": "2026-12-20",
+        "garde_depuis": "2026-12-23",
+        "ouvert_le": "2026-12-23"
+      }
+    },
+    {
+      "id": "du-placard-au-frigo",
+      "regle": "Passer du frigo au placard, ou l'inverse, garde la date lue et le jour d'achat.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "placard",
+          "achete_le": "2026-12-20",
+          "dlc": "2027-03-01",
+          "dlc_nature": "reelle"
+        },
+        "vers": "frigo"
+      },
+      "attendu": {
+        "emplacement": "frigo",
+        "achete_le": "2026-12-20",
+        "dlc": "2027-03-01",
+        "dlc_nature": "reelle"
+      }
+    },
+    {
+      "id": "du-frigo-au-placard-apres-congelation",
+      "regle": "Passer du frigo au placard, ou l'inverse, garde la date lue et le jour d'achat.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-10-01",
+          "garde_depuis": "2026-12-22"
+        },
+        "vers": "placard"
+      },
+      "attendu": {
+        "emplacement": "placard",
+        "achete_le": "2026-10-01",
+        "garde_depuis": "2026-12-22"
+      }
+    },
+    {
+      "id": "corriger-le-jour-meme",
+      "regle": "Le jour de l'achat, changer d'emplacement corrige une erreur : rien ne s'efface.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-12-23",
+          "dlc": "2027-11-30",
+          "dlc_nature": "reelle",
+          "ouvert_le": "2026-12-23"
+        },
+        "vers": "congelateur"
+      },
+      "attendu": {
+        "emplacement": "congelateur",
+        "achete_le": "2026-12-23",
+        "dlc": "2027-11-30",
+        "dlc_nature": "reelle",
+        "ouvert_le": "2026-12-23"
+      }
+    },
+    {
+      "id": "le-jour-se-lit-dans-le-fuseau",
+      "regle": "Le jour de l'achat, changer d'emplacement corrige une erreur : rien ne s'efface.",
+      "heure": "2026-12-23T23:30:00Z",
+      "entree": {
+        "fuseau": "Europe/Paris",
+        "lot": {
+          "emplacement": "frigo",
+          "achete_le": "2026-12-23",
+          "dlc": "2026-12-26",
+          "dlc_nature": "reelle"
+        },
+        "vers": "congelateur"
+      },
+      "attendu": {
+        "emplacement": "congelateur",
+        "achete_le": "2026-12-23",
+        "garde_depuis": "2026-12-24"
+      },
+      "note": "23 h 30 UTC, le 23, est déjà le 24 à Paris."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "nom": "portions-lues",
+  "specification": "vue-du-stock.md",
+  "cas": [
+    {
+      "id": "yaourts",
+      "regle": "Le nombre de portions se lit au début du texte du contenu, avant le contenu de chacune.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "4 x 125 g"
+      },
+      "attendu": {
+        "portions": 4
+      }
+    },
+    {
+      "id": "signe-multiplier-colle",
+      "regle": "Le nombre de portions se lit au début du texte du contenu, avant le contenu de chacune.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "8 × 25g"
+      },
+      "attendu": {
+        "portions": 8
+      }
+    },
+    {
+      "id": "pack-de-lait",
+      "regle": "Le nombre de portions se lit au début du texte du contenu, avant le contenu de chacune.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "6x1L"
+      },
+      "attendu": {
+        "portions": 6
+      }
+    },
+    {
+      "id": "un-seul-contenu",
+      "regle": "Un texte qui commence par un total, ou une seule portion, ne dit aucun nombre de portions.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "500 g"
+      },
+      "attendu": {
+        "portions": null
+      }
+    },
+    {
+      "id": "total-d-abord",
+      "regle": "Un texte qui commence par un total, ou une seule portion, ne dit aucun nombre de portions.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "88 g (8 x 11 g)"
+      },
+      "attendu": {
+        "portions": null
+      },
+      "note": "Huit petites barres se suivent par l'état du paquet."
+    },
+    {
+      "id": "une-portion",
+      "regle": "Un texte qui commence par un total, ou une seule portion, ne dit aucun nombre de portions.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "1 x 250 g"
+      },
+      "attendu": {
+        "portions": null
+      }
+    },
+    {
+      "id": "pieces",
+      "regle": "Un texte qui commence par un total, ou une seule portion, ne dit aucun nombre de portions.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "6 œufs"
+      },
+      "attendu": {
+        "portions": null
+      },
+      "note": "Six pièces se comptent déjà par leur contenu."
+    },
+    {
+      "id": "texte-absent",
+      "regle": "Un texte qui commence par un total, ou une seule portion, ne dit aucun nombre de portions.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {},
+      "attendu": {
+        "portions": null
+      }
+    }
+  ]
+}

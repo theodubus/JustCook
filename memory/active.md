@@ -11,15 +11,15 @@ attendre la mesure des tickets (D-0056).
 - T-0023 : close. Trois défileurs changent la date, dans la spécification et la maquette
   (https://claude.ai/artifact/BHkt7dudLaBoxxujDXts9J).
 - T-0024 : close, la saisie par code-barres est approuvée (D-0060).
-- T-0025 : reste à faire. Théo a tranché ce qu'on voit d'abord et le « pas de date »
-  (D-0061), et veut trois chemins pour dire ce qu'on a utilisé (D-0062), que la tâche
-  détaille. Les imaginer, avec une maquette à essayer, écrire la spécification, puis la
-  soumettre par une demande.
+- T-0025 : écrite, avec sa maquette (https://claude.ai/artifact/EtC9MoRMgo2PWFC4Pe1MY2) ;
+  elle attend la réponse de Théo à D-0063.
+
+En attendant, le code de l'écran de validation (B-0031), dont la spécification est
+approuvée, se découpe en tâches et commence.
 
 ## Prochaines étapes
 
-- La spécification de T-0025 approuvée : clore L-0009, ouvrir sa pull request, puis former
-  le lot du code, B-0031 d'abord.
+- D-0063 répondue : clore T-0025, puis L-0009, et découper B-0036.
 - T-0010 : après le 29 décembre, Théo lance l'app d'essai et colle son relevé, dans la
   séance du premier essai (B-0082). L'app se corrige sur `proto/essai-lecture`, jamais
   fusionnée.

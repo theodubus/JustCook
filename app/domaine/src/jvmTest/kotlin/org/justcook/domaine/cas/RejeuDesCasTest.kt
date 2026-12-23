@@ -26,7 +26,12 @@ private val reglesEcrites: Map<String, Regle> = mapOf(
 private val reglesAEcrire: Map<String, String> = mapOf(
     "aliment-propose" to "B-0032",
     "contenu-lu" to "B-0032",
+    "deplacement" to "B-0036",
     "ligne-proposee" to "B-0031",
+    "ordre-des-sorties" to "B-0036",
+    "portions-lues" to "B-0036",
+    "sortie-proposee" to "B-0036",
+    "vue-du-stock" to "B-0036",
 )
 
 /** Le domaine rejoue tous les cas en données (ADR-0003). */

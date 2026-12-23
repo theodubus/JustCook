@@ -1,0 +1,447 @@
+{
+  "format": 1,
+  "nom": "sortie-proposee",
+  "specification": "vue-du-stock.md",
+  "cas": [
+    {
+      "id": "oeufs",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre, et la réponse proposée est un de moins.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "oeuf",
+        "dimension": "piece",
+        "range": {
+          "valeur": 6,
+          "unite": "piece"
+        },
+        "reste": {
+          "valeur": 4,
+          "unite": "piece"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "compte": 4,
+        "propose": "un-de-moins"
+      }
+    },
+    {
+      "id": "yaourts-en-pots",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre, et la réponse proposée est un de moins.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "laitage",
+        "dimension": "masse",
+        "range": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 375,
+          "unite": "g"
+        },
+        "ouvert": false,
+        "portions": 4
+      },
+      "attendu": {
+        "compte": 3,
+        "propose": "un-de-moins"
+      }
+    },
+    {
+      "id": "douze",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre, et la réponse proposée est un de moins.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "oeuf",
+        "dimension": "piece",
+        "range": {
+          "valeur": 12,
+          "unite": "piece"
+        },
+        "reste": {
+          "valeur": 12,
+          "unite": "piece"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "compte": 12,
+        "propose": "un-de-moins"
+      }
+    },
+    {
+      "id": "au-dela-de-douze",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre, et la réponse proposée est un de moins.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "petit-dejeuner",
+        "dimension": "piece",
+        "range": {
+          "valeur": 36,
+          "unite": "piece"
+        },
+        "reste": {
+          "valeur": 36,
+          "unite": "piece"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "ferme",
+        "propose": "entame"
+      },
+      "note": "Trente-six biscottes ne se comptent pas une à une."
+    },
+    {
+      "id": "pieces-sans-contenu",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre, et la réponse proposée est un de moins.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "oeuf",
+        "dimension": "piece",
+        "range": {
+          "niveau": "plein"
+        },
+        "reste": {
+          "niveau": "plein"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "ferme",
+        "propose": "entame"
+      },
+      "note": "Sans contenu lu, le paquet se suit par son état."
+    },
+    {
+      "id": "piece-entamee",
+      "regle": "Une pièce entamée compte pour une.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "legume-de-garde",
+        "dimension": "piece",
+        "range": {
+          "valeur": 3,
+          "unite": "piece"
+        },
+        "reste": {
+          "valeur": 1.5,
+          "unite": "piece"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "compte": 2,
+        "propose": "un-de-moins"
+      }
+    },
+    {
+      "id": "portion-entamee",
+      "regle": "Une pièce entamée compte pour une.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "laitage",
+        "dimension": "masse",
+        "range": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 400,
+          "unite": "g"
+        },
+        "ouvert": false,
+        "portions": 4
+      },
+      "attendu": {
+        "compte": 4,
+        "propose": "un-de-moins"
+      }
+    },
+    {
+      "id": "ferme",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "feculent",
+        "dimension": "masse",
+        "range": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "ferme",
+        "propose": "entame"
+      }
+    },
+    {
+      "id": "ouvert-et-plein",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "laitage",
+        "dimension": "masse",
+        "range": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "entame",
+        "propose": "presque-fini"
+      }
+    },
+    {
+      "id": "quantite-entamee",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "farine-et-sucre",
+        "dimension": "masse",
+        "range": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 900,
+          "unite": "g"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "entame",
+        "propose": "presque-fini"
+      }
+    },
+    {
+      "id": "a-la-limite",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "feculent",
+        "dimension": "masse",
+        "range": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 325,
+          "unite": "g"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "entame",
+        "propose": "presque-fini"
+      }
+    },
+    {
+      "id": "sous-la-limite",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "feculent",
+        "dimension": "masse",
+        "range": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 324,
+          "unite": "g"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "presque-fini",
+        "propose": "fini"
+      }
+    },
+    {
+      "id": "niveau-entame",
+      "regle": "Pour un paquet entamé, la réponse proposée est « presque fini » ; presque fini, « fini ».",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "condiment",
+        "dimension": "masse",
+        "range": {
+          "niveau": "plein"
+        },
+        "reste": {
+          "niveau": "entame"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "entame",
+        "propose": "presque-fini"
+      }
+    },
+    {
+      "id": "niveau-presque-fini",
+      "regle": "Pour un paquet entamé, la réponse proposée est « presque fini » ; presque fini, « fini ».",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "condiment",
+        "dimension": "masse",
+        "range": {
+          "niveau": "plein"
+        },
+        "reste": {
+          "niveau": "presque-fini"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "presque-fini",
+        "propose": "fini"
+      }
+    },
+    {
+      "id": "entame-passe-avant-l-habitude",
+      "regle": "Pour un paquet entamé, la réponse proposée est « presque fini » ; presque fini, « fini ».",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "conserve",
+        "dimension": "masse",
+        "range": {
+          "valeur": 400,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 200,
+          "unite": "g"
+        },
+        "ouvert": true,
+        "derniere_fois": "fini"
+      },
+      "attendu": {
+        "etat": "entame",
+        "propose": "presque-fini"
+      }
+    },
+    {
+      "id": "habitude-finir",
+      "regle": "Pour un paquet fermé, la réponse proposée est ce que l'utilisateur en a fait la dernière fois.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "feculent",
+        "dimension": "masse",
+        "range": {
+          "valeur": 250,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 250,
+          "unite": "g"
+        },
+        "ouvert": false,
+        "derniere_fois": "fini"
+      },
+      "attendu": {
+        "etat": "ferme",
+        "propose": "fini"
+      }
+    },
+    {
+      "id": "habitude-entamer",
+      "regle": "Pour un paquet fermé, la réponse proposée est ce que l'utilisateur en a fait la dernière fois.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "conserve",
+        "dimension": "masse",
+        "range": {
+          "valeur": 370,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 370,
+          "unite": "g"
+        },
+        "ouvert": false,
+        "derniere_fois": "entame"
+      },
+      "attendu": {
+        "etat": "ferme",
+        "propose": "entame"
+      },
+      "note": "Un bocal de cornichons : la première correction l'apprend."
+    },
+    {
+      "id": "viande-d-un-coup",
+      "regle": "La première fois, un paquet fermé se propose « fini » pour une viande, une volaille, un poisson, un plat frais ou une conserve, et « entamé » pour le reste.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "volaille",
+        "dimension": "masse",
+        "range": {
+          "niveau": "plein"
+        },
+        "reste": {
+          "niveau": "plein"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "ferme",
+        "propose": "fini"
+      }
+    },
+    {
+      "id": "conserve-d-un-coup",
+      "regle": "La première fois, un paquet fermé se propose « fini » pour une viande, une volaille, un poisson, un plat frais ou une conserve, et « entamé » pour le reste.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "conserve",
+        "dimension": "masse",
+        "range": {
+          "valeur": 400,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 400,
+          "unite": "g"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "ferme",
+        "propose": "fini"
+      }
+    },
+    {
+      "id": "charcuterie-en-plusieurs-fois",
+      "regle": "La première fois, un paquet fermé se propose « fini » pour une viande, une volaille, un poisson, un plat frais ou une conserve, et « entamé » pour le reste.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "categorie": "charcuterie",
+        "dimension": "masse",
+        "range": {
+          "valeur": 160,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 160,
+          "unite": "g"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "ferme",
+        "propose": "entame"
+      }
+    }
+  ]
+}
