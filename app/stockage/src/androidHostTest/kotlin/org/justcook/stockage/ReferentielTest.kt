@@ -16,13 +16,14 @@ import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Refus
 import org.justcook.domaine.Regime
 import org.justcook.domaine.Resultat
-import org.justcook.domaine.UniteDeBase
 import org.justcook.domaine.Versions
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 /** Les aliments livrés avec l'app, dans sa base. */
@@ -38,9 +39,23 @@ class ReferentielTest {
         categories = "[]",
     )
 
+    /** Des données d'essai : celles du dépôt se corrigent en une ligne, sans toucher à un test. */
+    private val sirop = Referentiel(
+        aliments = """[{"cle": "sirop", "noms": {"fr": "sirop d’érable"}, "synonymes": {"fr": ["érable"]},
+            "categorie": "condiment", "rayon": "epicerie-sucree", "dimension": "volume",
+            "conservation": {
+                "frigo": {"ferme_jours_min": 10, "ferme_jours_max": 20, "ouvert_jours": 5, "source": "foodkeeper:1"},
+                "placard": {"ferme_jours_min": 30, "ferme_jours_max": 40, "source": "projet", "raison": "r", "borne": "b"}
+            },
+            "mesures": {"densite_g_par_ml": {"valeur": 1.3, "source": "projet"}, "poids_piece_g": {"valeur": 7}},
+            "etiquettes_regime": ["vegan", "sans-gluten"], "allergenes": ["sulfites"],
+            "conditionnement_type": {"valeur": 250, "unite": "ml"}}]""",
+        categories = "[]",
+    )
+
     private fun Stockage.duReferentiel(cle: String): Aliment = checkNotNull(aliment(idDuReferentiel(cle)))
 
-    private fun sauceMaison(conservation: Map<Emplacement, Conservation> = emptyMap()) = Aliment(
+    private fun sauceMaison() = Aliment(
         id = uuid(50),
         versions = Versions(lundi, lundi),
         cle = null,
@@ -48,7 +63,6 @@ class ReferentielTest {
         categorie = "conserve",
         rayon = "epicerie-salee",
         dimension = Dimension.MASSE,
-        conservation = conservation,
         origine = Origine.UTILISATEUR,
     )
 
@@ -59,7 +73,7 @@ class ReferentielTest {
 
         val aliments = ouvrirStockage(contexte, lundi).aliments()
 
-        assertEquals(241, cles.size)
+        assertTrue(cles.isNotEmpty())
         assertEquals(cles.associateWith(::idDuReferentiel), aliments.associate { it.cle.orEmpty() to it.id })
         assertEquals(cles.size, aliments.size)
     }
@@ -73,50 +87,42 @@ class ReferentielTest {
 
     @Test
     fun un_aliment_livre_garde_tout_ce_que_son_fichier_en_dit() {
-        val stockage = ouvrirStockage(contexte, lundi)
+        avecStockage(sirop) { chargerReferentiel(lundi) }
 
-        assertEquals(
-            Aliment(
-                id = idDuReferentiel("oeuf"),
-                versions = Versions(lundi, lundi),
-                cle = "oeuf",
-                noms = mapOf("fr" to "œuf"),
-                synonymes = mapOf("fr" to listOf("œufs", "oeuf", "oeufs", "œuf de poule")),
-                categorie = "oeuf",
-                rayon = "cremerie",
-                dimension = Dimension.PIECE,
-                mesures = MesuresDeLAliment(poidsPieceG = 50.0, conditionnementType = Precise(6.0, UniteDeBase.PIECE)),
-                conservation = mapOf(
-                    Emplacement.FRIGO to Conservation(14, 28),
-                    Emplacement.PLACARD to Conservation(14, 21),
-                ),
-                regimes = setOf(
-                    Regime.VEGETARIEN, Regime.SANS_GLUTEN, Regime.SANS_LACTOSE, Regime.HALAL, Regime.CASHER,
-                ),
-                allergenes = setOf(Allergene.OEUFS),
-                origine = Origine.REFERENTIEL,
+        val attendu = Aliment(
+            id = idDuReferentiel("sirop"),
+            versions = Versions(lundi, lundi),
+            cle = "sirop",
+            noms = mapOf("fr" to "sirop d’érable"),
+            synonymes = mapOf("fr" to listOf("érable")),
+            categorie = "condiment",
+            rayon = "epicerie-sucree",
+            dimension = Dimension.VOLUME,
+            mesures = MesuresDeLAliment(densiteGParMl = 1.3, poidsPieceG = 7.0, conditionnementType = Precise(250.0, ml)),
+            conservation = mapOf(
+                Emplacement.FRIGO to Conservation(10, 20, 5),
+                Emplacement.PLACARD to Conservation(30, 40),
             ),
-            stockage.duReferentiel("oeuf"),
+            regimes = setOf(Regime.VEGAN, Regime.SANS_GLUTEN),
+            allergenes = setOf(Allergene.SULFITES),
+            origine = Origine.REFERENTIEL,
         )
-        val soja = stockage.duReferentiel("boisson-au-soja")
-        assertEquals(1.03, soja.mesures.densiteGParMl)
-        assertEquals(Conservation(90, 180, 5), soja.conservation[Emplacement.PLACARD])
+        avecStockage { assertEquals(listOf(attendu), aliments()) }
     }
 
     @Test
     fun un_aliment_livre_sans_duree_quelque_part_ne_prend_pas_celle_de_sa_categorie() {
         ouvrirStockage(contexte, lundi).run {
             val anchois = duReferentiel("anchois")
-            val conserve = Resultat.Valeur(Conservation(730, 1825, 3))
+            val sauce = sauceMaison().copy(categorie = anchois.categorie)
 
             assertEquals(Resultat.Refuse(Refus.CONSERVATION_INCONNUE), conservation(anchois, Emplacement.PLACARD))
-            assertEquals(Resultat.Valeur(Conservation(90, 180, 3)), conservation(anchois, Emplacement.FRIGO))
-            // La sauce de l'utilisateur, de la même catégorie, prend celle de l'aliment type.
-            assertEquals(conserve, conservation(sauceMaison(), Emplacement.PLACARD))
+            // Leur catégorie en a pourtant une, que prend un aliment de l'utilisateur.
+            assertIs<Resultat.Valeur<Conservation>>(conservation(sauce, Emplacement.PLACARD))
             // La catégorie d'un aliment créé à la main peut n'être d'aucun référentiel.
             assertEquals(
                 Resultat.Refuse(Refus.CONSERVATION_INCONNUE),
-                conservation(sauceMaison().copy(categorie = "potion"), Emplacement.PLACARD),
+                conservation(sauce.copy(categorie = "potion"), Emplacement.PLACARD),
             )
         }
     }
