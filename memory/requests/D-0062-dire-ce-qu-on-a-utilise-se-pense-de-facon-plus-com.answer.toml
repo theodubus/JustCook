@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0062-dire-ce-qu-on-a-utilise-se-pense-de-facon-plus-com.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Dire ce qu'on a utilisé va falloir imaginer de façon un peu plus complète. Deja on peut imaginer des scénarios ou on a cuisiné avec des recettes proposées par l'appli donc l'appli peut suggérer des update de stock avec ça\n\nEnsuite pour les repas faits hors appli, l'appli peut essayer de proposer des trucs (comme demander si les aliments allant périmer ont été consommés / jetés)\n\nEt pour le reste (car on peut aussi consommer des aliments loin de périmer et hors recette proposée par l'appli) imaginer une version tres simple et sans friction de déclarer ça"
+empreinte = "sha256:356036ff4f7366b427516c8cffd7672e0cc93ceec8b7f0f00fbe6b9948a0c902"

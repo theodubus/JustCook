@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0061-pour-la-vue-du-stock-montrer-d-abord-ce-qui-perime.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "2 ce qu'on voit en premier je valide\n\nOk pour le sans date estimée"
+empreinte = "sha256:2119053270d5ad23b800817b34776f15570110b0e1a1ee43adf2765489ea6d0e"

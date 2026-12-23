@@ -43,5 +43,5 @@ Les spécifications écrites :
   valider d'un appui, ses corrections et ce qu'elle écrit, approuvés par D-0058, la
   date changée par trois défileurs à la demande de Théo ;
 - [la saisie par code-barres](code-barres.md), en phase 1 (B-0032) : trouver le produit,
-  proposer son aliment et son contenu, sans réseau et sans code-barres compris, soumise à
-  Théo par D-0060.
+  proposer son aliment et son contenu, sans réseau et sans code-barres compris, approuvée
+  par D-0060.
