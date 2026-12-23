@@ -5,9 +5,10 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-- L-0009 : T-0025 attend la réponse de Théo à D-0064 : l'écran redessiné, « Ce qu'il
-  reste », avec sa maquette (https://claude.ai/artifact/6eBs3WHH6ZGtNxvbp6nGc7). D-0064
-  retient la fusion de la pull request.
+- L-0009, T-0025 : traiter les cinq retours de Théo sur la maquette
+  (https://claude.ai/artifact/6eBs3WHH6ZGtNxvbp6nGc7), listés avec ses mots exacts dans
+  J-2026-12-23-T : les corriger dans `docs/specs/vue-du-stock.md` et dans la maquette, puis
+  la lui rendre. D-0064 n'a pas de réponse, et retient la fusion de la pull request 26.
 
 ## Prochaines étapes
 
@@ -21,5 +22,4 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
   compterait deux fois au retour de la recherche (J-2026-12-23-R).
 - B-0017 et B-0074 : Théo envoie tickets et photos ; les masquer, les annoter, les lui
   faire relire avant le commit.
-- L'environnement « Default » laisse passer dl.google.com et fdc.nal.usda.gov ;
-  une session neuve lance `app/preparer-machine.sh` avant son premier push.
+- Une session neuve lance `app/preparer-machine.sh` avant son premier push.
