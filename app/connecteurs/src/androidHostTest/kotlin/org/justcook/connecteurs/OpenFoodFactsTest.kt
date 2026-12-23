@@ -55,7 +55,7 @@ class OpenFoodFactsTest {
 
         assertEquals(
             trouve(
-                Emballage(code, "Une marque", "Pâte à tartiner \"noisettes\"", Precise(200.0, UniteDeBase.GRAMME)),
+                Emballage(code, "Une marque", "Pâte à tartiner \"noisettes\"", Precise(200.0, UniteDeBase.GRAMME), unitesParPaquet = 8),
                 ProduitNomme(
                     "Pâte à tartiner \"noisettes\"",
                     "Pâte à tartiner aux noisettes",

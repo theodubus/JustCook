@@ -15,6 +15,7 @@ import org.justcook.domaine.ReponseSurUnProduit
 import org.justcook.domaine.Resultat
 import org.justcook.domaine.UniteDeBase
 import org.justcook.domaine.lireContenu
+import org.justcook.domaine.lirePortions
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -89,6 +90,7 @@ private fun JsonObject.fiche(code: String, langue: String, luLe: Instant): Repon
         marque = texte("brands")?.substringBefore(',')?.trim(),
         libelle = nom ?: texte("product_name"),
         conditionnement = (lireContenu(texte("quantity"), chiffre()) as? Resultat.Valeur)?.valeur,
+        unitesParPaquet = lirePortions(texte("quantity")),
     )
     val noms = ProduitNomme(nom, texte("generic_name_$langue"), categories(langue))
     // Une fiche vide ne dit rien de plus qu'un produit inconnu, et ne se cite pas.
