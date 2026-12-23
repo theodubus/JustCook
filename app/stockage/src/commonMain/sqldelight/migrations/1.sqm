@@ -1,0 +1,6 @@
+import org.justcook.domaine.ListeARanger;
+
+CREATE TABLE liste_en_cours (
+    seule INTEGER NOT NULL PRIMARY KEY CHECK (seule = 1),
+    lignes TEXT AS ListeARanger NOT NULL
+);

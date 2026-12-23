@@ -33,3 +33,6 @@ SELECT * FROM lot WHERE id = ?;
 
 presents:
 SELECT * FROM lot WHERE supprime_le IS NULL;
+
+parAliment:
+SELECT * FROM lot WHERE aliment_id = ? AND supprime_le IS NULL;

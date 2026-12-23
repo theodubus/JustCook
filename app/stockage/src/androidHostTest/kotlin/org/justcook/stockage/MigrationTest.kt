@@ -6,6 +6,7 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import org.junit.runner.RunWith
+import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.Niveau
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.Quantite.Precise
@@ -20,7 +21,7 @@ import kotlin.test.assertEquals
  * Une base écrite par une version passée de l'app s'ouvre avec la suivante, et
  * garde tout. `base-v1.sql` est une base de la version 1, remplie par
  * [remplir] puis figée : elle ne se régénère pas. Une version neuve du schéma
- * ajoute la sienne à côté.
+ * ajoute la sienne à côté : `base-v2.sql` porte en plus [listeDEssai].
  */
 @RunWith(RobolectricTestRunner::class)
 class MigrationTest {
@@ -65,6 +66,20 @@ class MigrationTest {
     fun une_base_de_la_version_1_s_ouvre_avec_le_schema_de_l_app() {
         poserBase(1)
         avecPilote { assertRienDePerdu(it) }
+        avecStockage {
+            assertEquals(ListeARanger(), listeEnCours())
+            garder(listeDEssai)
+        }
+        avecStockage { assertEquals(listeDEssai, listeEnCours()) }
+    }
+
+    @Test
+    fun une_base_de_la_version_2_garde_aussi_la_liste_en_cours() {
+        poserBase(2)
+        avecPilote(Suivant) { pilote ->
+            assertRienDePerdu(pilote)
+            assertEquals(listeDEssai, Stockage(pilote, sansAliment).listeEnCours())
+        }
     }
 
     @Test

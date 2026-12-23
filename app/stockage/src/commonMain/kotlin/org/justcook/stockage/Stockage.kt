@@ -35,7 +35,7 @@ data class Auteur(val membreId: Uuid, val appareilId: Uuid)
  * fait que s'ajouter. Les appels bloquent : ils se font hors du fil de l'écran.
  */
 class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
-    private val base = ouvrirBase(pilote)
+    internal val base = ouvrirBase(pilote)
 
     /**
      * Met la base au référentiel livré avec l'app (ADR-0027) : un aliment neuf
@@ -62,7 +62,10 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
 
     /** La conservation d'un aliment à [emplacement], par la règle du domaine ; un refus là où rien ne la dit. */
     fun conservation(aliment: Aliment, emplacement: Emplacement): Resultat<Conservation> =
-        aliment.conservationA(emplacement, referentiel.alimentType(aliment.categorie)?.let(::aliment))
+        aliment.conservationA(emplacement, alimentType(aliment))
+
+    /** L'aliment type de la catégorie de [aliment], dont un aliment créé prend les durées. */
+    internal fun alimentType(aliment: Aliment): Aliment? = referentiel.alimentType(aliment.categorie)?.let(::aliment)
 
     /** L'auteur des saisies de cet appareil ; le premier appel crée son foyer, son membre et l'appareil. */
     fun auteur(heure: Instant): Auteur = base.transactionWithResult {
