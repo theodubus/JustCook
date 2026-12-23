@@ -15,6 +15,7 @@ private val reglesEcrites: Map<String, Regle> = mapOf(
     "confiance" to confiance,
     "conversions" to conversions,
     "dlc" to dlc,
+    "ligne-proposee" to ligneProposee,
     "questions-du-jour" to questionsDuJour,
     "stock-journal" to stockJournal,
 )
@@ -27,7 +28,6 @@ private val reglesAEcrire: Map<String, String> = mapOf(
     "aliment-propose" to "B-0032",
     "contenu-lu" to "B-0032",
     "deplacement" to "B-0036",
-    "ligne-proposee" to "B-0031",
     "ordre-des-sorties" to "B-0036",
     "portions-lues" to "B-0036",
     "sortie-proposee" to "B-0036",

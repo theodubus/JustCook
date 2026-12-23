@@ -40,7 +40,10 @@ import org.justcook.domaine.calculerStock
 import org.justcook.domaine.choisirQuestions
 import org.justcook.domaine.conservationA
 import org.justcook.domaine.convertir
+import org.justcook.domaine.durees
+import org.justcook.domaine.emplacementPropose
 import org.justcook.domaine.peremption
+import org.justcook.domaine.quantiteProposee
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -108,6 +111,17 @@ internal val questionsDuJour: Regle = { entree, heure ->
         heure = heure,
     )
     Sortie.Valeur(JsonObject(mapOf("questions" to JsonArray(questions.map(::JsonPrimitive)))))
+}
+
+internal val ligneProposee: Regle = { entree, _ ->
+    entree.champs("aliment", "contenu", "dernier_emplacement")
+    val aliment = entree.objet("aliment").alimentARanger()
+    val emplacement = aliment.emplacementPropose(
+        durees = aliment.durees(alimentType = null),
+        derniere = entree["dernier_emplacement"]?.let { emplacement(it.jsonPrimitive.content) },
+    )
+    val quantite = aliment.quantiteProposee(entree["contenu"]?.jsonObject?.quantitePrecise())
+    Sortie.Valeur(JsonObject(mapOf("emplacement" to JsonPrimitive(emplacement.cle), "quantite" to quantite.enJson())))
 }
 
 private fun <T> Resultat<T>.enSortie(enJson: (T) -> JsonElement): Sortie = when (this) {
@@ -211,6 +225,16 @@ private fun JsonObject.alimentConserve() = Aliment(
     conservation = entries.associate { (ou, duree) -> emplacement(ou) to duree.jsonObject.conservation() },
     origine = Origine.REFERENTIEL,
 )
+
+/** Un aliment dont le cas dit ce que l'écran de validation en regarde. */
+private fun JsonObject.alimentARanger(): Aliment {
+    champs("categorie", "dimension", "conservation", "densite_g_par_ml", "poids_piece_g", "conditionnement_type")
+    return objet("conservation").alimentConserve().copy(
+        categorie = texte("categorie"),
+        dimension = Dimension.entries.single { it.cle == texte("dimension") },
+        mesures = JsonObject(this - setOf("categorie", "dimension", "conservation")).mesuresDeLAliment(),
+    )
+}
 
 private fun JsonObject.conservation(): Conservation {
     champs("ferme_jours_min", "ferme_jours_max", "ouvert_jours")
