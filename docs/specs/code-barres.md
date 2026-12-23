@@ -45,8 +45,9 @@ l'écran garde « Sans code-barres ».
 6. Sinon Open Food Facts, quinze fois par minute au plus : c'est sa limite pour un
    téléphone. Au-delà, les lignes attendent leur tour, et la caméra continue.
 7. **Sans réseau**, ou sans réponse en dix secondes, la ligne dit « En attente du
-   réseau » et se complète seule à son retour. L'utilisateur peut aussi nommer
-   l'aliment sans attendre.
+   réseau » et se complète seule à son retour : l'app redemande toutes les trente
+   secondes, et dès qu'un autre produit est lu. L'utilisateur peut aussi nommer
+   l'aliment sans attendre, et la fiche qui arrive ensuite ne le change pas.
 8. **Inconnu**, sans fiche ou avec une fiche vide : la ligne demande « Quel
    aliment ? ». L'app retient la réponse avec le code, et le prochain scan est direct.
 9. Une ligne sans aliment ne se range pas (règle 6 de l'écran). Elle garde le jour de

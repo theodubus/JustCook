@@ -27,6 +27,14 @@ class AlimentProposeTest {
     }
 
     @Test
+    fun seul_un_aliment_certain_se_porte_sans_demander() {
+        val un = listOf(Uuid.fromLongs(0, 1))
+
+        assertEquals(un.single(), AlimentsProposes(un, certain = true).sur)
+        assertEquals(null, AlimentsProposes(un, certain = false).sur)
+    }
+
+    @Test
     fun sans_garde_son_sens() {
         val aliments = listOf(aliment(1, "chocolat au lait"))
 

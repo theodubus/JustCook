@@ -6,17 +6,30 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import org.jetbrains.compose.resources.getString
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
+import org.justcook.domaine.Emballage
 import org.justcook.domaine.LigneARanger
 import org.justcook.domaine.ListeARanger
+import org.justcook.domaine.Reglages
+import org.justcook.domaine.ReponseSurUnProduit
+import org.justcook.domaine.emballage
+import org.justcook.domaine.estPropreAuMagasin
+import org.justcook.domaine.lireCodeBarres
+import org.justcook.domaine.proposer
 import org.justcook.domaine.rangement
+import org.justcook.ecrans.ressources.Res
+import org.justcook.ecrans.ressources.langue
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -31,10 +44,18 @@ internal sealed interface Ecran {
 
     /** Choisir l'aliment de [ligne], ou d'une ligne neuve. */
     data class Recherche(val ligne: Uuid? = null) : Ecran
+
+    data object Reglages : Ecran
 }
+
+/** Ce qu'un produit que personne n'a nommé attend de la base de produits. */
+internal enum class Attente { REPONSE, RESEAU }
 
 /** Le temps qu'un rangement s'annule d'un appui. */
 private val POUR_ANNULER = 10.seconds
+
+/** Le temps avant de redemander une fiche restée sans réponse. */
+private val AVANT_DE_REDEMANDER = 30.seconds
 
 /**
  * Ce que l'app montre, et ce que fait chaque geste. L'écran change aussitôt ;
@@ -44,13 +65,19 @@ private val POUR_ANNULER = 10.seconds
 @Stable
 class Saisie(
     ouvrir: () -> Reserve,
+    private val base: BaseDeProduits,
     private val portee: CoroutineScope,
     fond: CoroutineDispatcher,
+    private val langue: suspend () -> String = { getString(Res.string.langue) },
     private val horloge: Clock = Clock.System,
     private val fuseau: () -> TimeZone = TimeZone::currentSystemDefault,
 ) {
     private val file = fond.limitedParallelism(1)
     private val reserve by lazy(ouvrir)
+
+    /** Un produit vient d'être lu. */
+    private val lecture = Channel<Unit>(Channel.CONFLATED)
+    private var recherche: Job? = null
 
     /** Le temps qu'a pris l'ouverture de la base ; aucun tant qu'elle n'est pas ouverte. */
     internal var ouverture by mutableStateOf<Duration?>(null)
@@ -68,6 +95,12 @@ class Saisie(
     internal var connus by mutableStateOf<Map<Uuid, AlimentARanger>>(emptyMap())
         private set
 
+    internal var reglages by mutableStateOf(Reglages())
+        private set
+
+    /** La dernière fiche demandée est restée sans réponse. */
+    private var horsLigne by mutableStateOf(false)
+
     /** Le dernier rangement, tant qu'il s'annule d'un appui. */
     internal var rangee by mutableStateOf<Rangee?>(null)
         private set
@@ -84,14 +117,16 @@ class Saisie(
             val (tous, duree) = measureTimedValue { aliments() }
             val enCours = listeEnCours()
             val connus = enCours.pretes.mapNotNull { it.alimentId }.distinct().mapNotNull { alimentARanger(it) }
-            Depart(duree, tous, stock(), enCours, connus.associateBy { it.aliment.id })
+            Depart(duree, tous, stock(), enCours, connus.associateBy { it.aliment.id }, reglages())
         }) { depart ->
             aliments = depart.aliments
             stock = depart.stock
             connus = depart.connus
             // Un aliment qui n'existe plus se redemande : sa ligne ne se rangerait pas.
             liste = depart.liste.copy(lignes = depart.liste.lignes.map { if (it.alimentId in connus) it else it.copy(alimentId = null) })
+            reglages = depart.reglages
             ouverture = depart.duree
+            chercherLesProduits()
         }
     }
 
@@ -101,6 +136,7 @@ class Saisie(
         val stock: List<EnStock>,
         val liste: ListeARanger,
         val connus: Map<Uuid, AlimentARanger>,
+        val reglages: Reglages,
     )
 
     internal fun ajouter() {
@@ -109,6 +145,16 @@ class Saisie(
 
     internal fun chercher(ligne: Uuid? = null) {
         ecran = Ecran.Recherche(ligne)
+    }
+
+    internal fun ouvrirReglages() {
+        ecran = Ecran.Reglages
+    }
+
+    internal fun regler(nouveaux: Reglages) {
+        reglages = nouveaux
+        enFond({ regler(nouveaux) }) {}
+        chercherLesProduits()
     }
 
     val peutRevenir: Boolean get() = ecran != Ecran.Accueil
@@ -123,7 +169,7 @@ class Saisie(
         ecran = Ecran.Liste
         enFond({ alimentARanger(aliment.id) }) { connu ->
             if (connu == null) return@enFond
-            connus = connus + (aliment.id to connu)
+            connaitre(connu)
             changer(
                 when (ligne) {
                     null -> liste.lire(LigneARanger(Uuid.generateV7(), aliment.id, acheteLe = aujourdhui))
@@ -131,6 +177,66 @@ class Saisie(
                 },
             )
         }
+    }
+
+    /** Un code que la caméra a lu ; mal lu, il ne compte pas. Chaque lecture est un paquet de plus. */
+    fun lire(lu: String) {
+        val code = lireCodeBarres(lu) ?: return
+        val ligne = LigneARanger(Uuid.generateV7(), alimentId = null, acheteLe = aujourdhui)
+        if (estPropreAuMagasin(code)) return changer(liste.lire(ligne))
+        enFond({ produitParCode(code)?.let { produit -> alimentARanger(produit.alimentId)?.let { produit.emballage() to it } } }) { range ->
+            val lue = when (range) {
+                null -> ligne.copy(emballage = Emballage(code), aChercher = true)
+                else -> ligne.copy(emballage = range.first, alimentId = connaitre(range.second))
+            }
+            changer(liste.lire(lue))
+            lecture.trySend(Unit)
+        }
+    }
+
+    internal fun attente(ligne: LigneARanger): Attente? = when {
+        !ligne.aChercher || !reglages.openFoodFacts -> null
+        horsLigne -> Attente.RESEAU
+        else -> Attente.REPONSE
+    }
+
+    /** Demande les fiches qui manquent, une à une, jusqu'à la dernière. */
+    private fun chercherLesProduits() {
+        if (recherche?.isActive == true) return
+        recherche = portee.launch {
+            val echecs = mutableMapOf<String, Int>()
+            while (reglages.openFoodFacts) {
+                // Une fiche qui échoue laisse passer les autres.
+                val code = liste.codesAChercher.minByOrNull { echecs[it] ?: 0 } ?: break
+                lecture.tryReceive()
+                val reponse = base.chercher(code, langue())
+                horsLigne = reponse == ReponseSurUnProduit.SansReponse
+                when (reponse) {
+                    is ReponseSurUnProduit.Trouve -> completer(reponse)
+                    ReponseSurUnProduit.Inconnu -> changer(liste.sansFiche(code))
+                    ReponseSurUnProduit.SansReponse -> {
+                        echecs[code] = (echecs[code] ?: 0) + 1
+                        // Un produit de plus vaut un nouvel essai : le réseau est peut-être revenu.
+                        withTimeoutOrNull(AVANT_DE_REDEMANDER) { lecture.receive() }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun completer(trouve: ReponseSurUnProduit.Trouve) {
+        val langue = langue()
+        val (proposes, sur) = withContext(file) {
+            val proposes = aliments.proposer(trouve.noms, langue)
+            proposes to proposes.sur?.let(reserve::alimentARanger)
+        }
+        sur?.let(::connaitre)
+        changer(liste.completer(trouve, proposes))
+    }
+
+    private fun connaitre(connu: AlimentARanger): Uuid {
+        connus = connus + (connu.aliment.id to connu)
+        return connu.aliment.id
     }
 
     internal fun corriger(ligne: Uuid, correction: (LigneARanger) -> LigneARanger) = changer(liste.corriger(ligne, correction))
@@ -176,6 +282,7 @@ class Saisie(
     private fun changer(nouvelle: ListeARanger) {
         liste = nouvelle
         enFond({ garder(nouvelle) }) {}
+        chercherLesProduits()
     }
 
     private fun <T> enFond(travail: Reserve.() -> T, suite: (T) -> Unit) {

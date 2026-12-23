@@ -19,5 +19,6 @@ dependencyResolutionManagement {
 
 include(":app:domaine")
 include(":app:stockage")
+include(":app:connecteurs")
 include(":app:ecrans")
 include(":app:android")

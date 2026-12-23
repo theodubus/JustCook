@@ -11,7 +11,8 @@ Où est quoi :
   briques, ses choix, le dépôt ; `docs/specs/` : une spécification par
   fonction, approuvée avant son code.
 - `app/` : l'app, en Kotlin (ADR-0018) : `domaine`, les règles, en code pur ;
-  `stockage`, la base de l'appareil ; `ecrans`, l'interface et son catalogue
+  `stockage`, la base de l'appareil ; `connecteurs`, les services au-dehors
+  (ADR-0032) ; `ecrans`, l'interface et son catalogue
   de textes ; `android`, l'APK.
 - `src/` et `tests/` : les outils Python (ADR-0013), `cas_essai` (forme des
   cas d'essai), `banc_ia` (banc de l'IA) et `referentiel` (contrôle des

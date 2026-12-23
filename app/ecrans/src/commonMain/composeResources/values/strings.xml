@@ -53,6 +53,18 @@
     <string name="fiche_pas_d_estimation">pas d’estimation</string>
     <string name="fiche_revenir_a_l_estimation">Revenir à l’estimation</string>
 
+    <string name="fiche_recherche">Recherche du produit…</string>
+    <string name="fiche_attente_du_reseau">En attente du réseau</string>
+    <string name="open_food_facts">Open Food Facts</string>
+    <string name="fiche_source">Produit lu dans Open Food Facts, sous licence ODbL.</string>
+    <string name="fiche_source_page">Voir sa page</string>
+    <string name="fiche_source_licence">Lire la licence</string>
+
+    <string name="reglages_titre">Réglages</string>
+    <string name="reglages_sorties">Ce qui sort du téléphone</string>
+    <string name="reglages_open_food_facts_envoi">Quand tu scannes un produit que l’app ne connaît pas, son code-barres part vers cette base libre, qui rend son nom, sa marque et son contenu. L’app donne aussi son propre nom, sa version et l’adresse de son code. Rien d’autre ne part : ni compte, ni identifiant.</string>
+    <string name="reglages_open_food_facts_coupe">Si tu le coupes, l’app te demande l’aliment de chaque produit nouveau.</string>
+
     <string name="recherche_aliment">Chercher un aliment</string>
     <string name="recherche_rien">Aucun aliment de ce nom.</string>
 

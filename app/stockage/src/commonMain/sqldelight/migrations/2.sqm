@@ -1,0 +1,6 @@
+import org.justcook.domaine.Reglages;
+
+CREATE TABLE reglages (
+    seuls INTEGER NOT NULL PRIMARY KEY CHECK (seuls = 1),
+    valeurs TEXT AS Reglages NOT NULL
+);

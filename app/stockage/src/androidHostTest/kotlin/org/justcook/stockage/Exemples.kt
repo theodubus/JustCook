@@ -162,6 +162,11 @@ val listeDEssai = ListeARanger(
     ouverte = uuid(51),
 )
 
+/** La même, dont le premier produit se cherche encore, entre deux aliments possibles. */
+val listeEnRecherche = listeDEssai.copy(
+    lignes = listeDEssai.lignes.mapIndexed { rang, ligne -> if (rang == 0) ligne.copy(aChercher = true, choix = listOf(creme.id)) else ligne },
+)
+
 val mardiSoir = Instant.parse("2026-12-22T20:00:00Z")
 
 fun Mouvement.duLot(lot: Lot, auteur: Auteur) = MouvementDuJournal(

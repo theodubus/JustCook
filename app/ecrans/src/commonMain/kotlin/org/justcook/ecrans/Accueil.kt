@@ -18,6 +18,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -36,6 +37,7 @@ import org.justcook.ecrans.ressources.accueil_titre
 import org.justcook.ecrans.ressources.aliment_en_nombre
 import org.justcook.ecrans.ressources.annuler
 import org.justcook.ecrans.ressources.ranges
+import org.justcook.ecrans.ressources.reglages_titre
 
 /** Le premier écran. Tout texte vient du catalogue (ADR-0011). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,7 +54,12 @@ internal fun Accueil(saisie: Saisie) {
         }
     }
     Scaffold(
-        topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(Res.string.accueil_titre)) }) },
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(Res.string.accueil_titre)) },
+                actions = { TextButton(onClick = saisie::ouvrirReglages) { Text(stringResource(Res.string.reglages_titre)) } },
+            )
+        },
         snackbarHost = { SnackbarHost(messages) },
         bottomBar = {
             val enCours = saisie.liste.lignes.size

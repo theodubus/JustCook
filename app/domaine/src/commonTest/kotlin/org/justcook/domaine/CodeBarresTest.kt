@@ -34,7 +34,7 @@ class CodeBarresTest {
 
     @Test
     fun un_code_imprime_par_le_magasin_se_reconnait() {
-        assertTrue(estPropreAuMagasin("2123456012349"))
+        assertTrue(estPropreAuMagasin("2123456012347"))
         assertTrue(estPropreAuMagasin("0212345012344"))
         assertFalse(estPropreAuMagasin("3017620422003"))
         assertFalse(estPropreAuMagasin("0036000291452"))

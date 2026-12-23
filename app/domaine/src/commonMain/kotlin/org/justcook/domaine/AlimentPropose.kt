@@ -14,7 +14,10 @@ data class ProduitNomme(
 )
 
 /** Trois aliments au plus ; [certain], il n'y en a qu'un, et l'app ne demande rien. */
-data class AlimentsProposes(val aliments: List<Uuid>, val certain: Boolean)
+data class AlimentsProposes(val aliments: List<Uuid>, val certain: Boolean) {
+    /** Celui que la ligne porte sans rien demander. */
+    val sur: Uuid? get() = aliments.firstOrNull().takeIf { certain }
+}
 
 private const val CHOIX = 3
 

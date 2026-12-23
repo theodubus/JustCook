@@ -20,6 +20,7 @@ import org.justcook.domaine.Niveau
 import org.justcook.domaine.Origine
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.Regime
+import org.justcook.domaine.Reglages
 import org.justcook.domaine.Source
 import org.justcook.domaine.UniteDeBase
 import org.justcook.stockage.base.Aliment
@@ -31,6 +32,7 @@ import org.justcook.stockage.base.Lot
 import org.justcook.stockage.base.Membre
 import org.justcook.stockage.base.Mouvement
 import org.justcook.stockage.base.Produit
+import org.justcook.stockage.base.Reglages as LigneDeReglages
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -143,6 +145,8 @@ private data class LigneEnBase(
     val emplacement: String? = null,
     val contenu: QuantiteEnBase? = null,
     val date: String? = null,
+    @SerialName("a_chercher") val aChercher: Boolean = false,
+    val choix: List<String> = emptyList(),
 )
 
 @Serializable
@@ -175,6 +179,8 @@ private fun LigneARanger.enBase() = LigneEnBase(
     emplacement = emplacementCorrige?.cle,
     contenu = contenuCorrige?.let(::QuantiteEnBase),
     date = dateCorrigee?.toString(),
+    aChercher = aChercher,
+    choix = choix.map { it.toString() },
 )
 
 private fun LigneEnBase.enLigne() = LigneARanger(
@@ -186,12 +192,19 @@ private fun LigneEnBase.enLigne() = LigneARanger(
     emplacementCorrige = emplacement?.let { lieu -> parCle<Emplacement>(lieu) { it.cle } },
     contenuCorrige = contenu?.precise(),
     dateCorrigee = date?.let(LocalDate::parse),
+    aChercher = aChercher,
+    choix = choix.map(Uuid::parse),
 )
 
 private val listeARanger = enJson<ListeARanger, ListeEnBase>(
     { liste -> ListeEnBase(liste.lignes.map { it.enBase() }, liste.ouverte?.toString()) },
     { lue -> ListeARanger(lue.lignes.map { it.enLigne() }, lue.ouverte?.let(Uuid::parse)) },
 )
+
+@Serializable
+private data class ReglagesEnBase(@SerialName("open_food_facts") val openFoodFacts: Boolean)
+
+private val reglages = enJson<Reglages, ReglagesEnBase>({ ReglagesEnBase(it.openFoodFacts) }, { Reglages(it.openFoodFacts) })
 
 /** La base générée depuis le schéma, avec la forme de chaque colonne. */
 internal fun ouvrirBase(pilote: SqlDriver) = Base(
@@ -261,4 +274,5 @@ internal fun ouvrirBase(pilote: SqlDriver) = Base(
         conditionnementAdapter = precise,
         off_lu_leAdapter = instant,
     ),
+    reglagesAdapter = LigneDeReglages.Adapter(reglages),
 )

@@ -4,6 +4,9 @@ import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
 import org.justcook.domaine.Emplacement
 import org.justcook.domaine.ListeARanger
+import org.justcook.domaine.Produit
+import org.justcook.domaine.Reglages
+import org.justcook.domaine.ReponseSurUnProduit
 import kotlin.uuid.Uuid
 
 /** Combien de paquets d'un aliment restent à un emplacement. */
@@ -28,6 +31,9 @@ interface Reserve {
     /** De quoi proposer la ligne d'un aliment ; rien s'il n'existe plus. */
     fun alimentARanger(id: Uuid): AlimentARanger?
 
+    /** Le produit déjà rangé sous ce code-barres, avec l'aliment que l'utilisateur lui a donné. */
+    fun produitParCode(code: String): Produit?
+
     fun stock(): List<EnStock>
 
     fun listeEnCours(): ListeARanger
@@ -35,4 +41,14 @@ interface Reserve {
     fun garder(liste: ListeARanger)
 
     fun ranger(liste: ListeARanger): Rangee
+
+    fun reglages(): Reglages
+
+    fun regler(reglages: Reglages)
+}
+
+/** Une base de produits du commerce, hors de l'appareil. L'app marche sans elle (ADR-0009). */
+fun interface BaseDeProduits {
+    /** Attend son tour, si la base limite ses lectures ; ne lève jamais, faute de réseau. */
+    suspend fun chercher(code: String, langue: String): ReponseSurUnProduit
 }

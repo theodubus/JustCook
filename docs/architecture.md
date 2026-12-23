@@ -139,14 +139,16 @@ Les aliments livrés avec l'app et leurs sources sont sous referentiel, leur
 contrôle sous src/referentiel ([sa spécification](specs/referentiel.md)).
 L'app est sous app, un projet Gradle dont la commande est à la racine
 ([ADR-0018](../memory/decisions/ADR-0018-l-app-tient-dans-trois-modules-gradle-sous-app-dom.md),
-[ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md)) :
+[ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md),
+[ADR-0032](../memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md)) :
 
 | Module | Ce qu'il porte | Ce qu'il voit |
 | --- | --- | --- |
 | `app/domaine` | les règles et les entités, en code pur ; ses tests rejouent les cas de docs/specs | la bibliothèque standard de Kotlin et ses dates civiles, rien d'autre : la CI le vérifie |
 | `app/stockage` | la base de l'appareil : le journal, les entités, les migrations, les aliments livrés avec l'app | le domaine, SQLDelight |
-| `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes ; elle demande ses données par une interface, `Reserve` | le domaine, Compose |
-| `app/android` | l'activité, l'APK, et la `Reserve` prise dans la base de l'appareil | les écrans, le stockage, Android |
+| `app/connecteurs` | les services hors de l'appareil, chacun optionnel ; aujourd'hui, Open Food Facts | le domaine |
+| `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes ; elle demande ses données par deux interfaces, `Reserve` et `BaseDeProduits` | le domaine, Compose |
+| `app/android` | l'activité, l'APK, et ce qui remplit ces deux interfaces : la base de l'appareil et Open Food Facts | les écrans, le stockage, les connecteurs, Android |
 
 Le serveur optionnel viendra en phase 4 (ADR-0019).
 
@@ -198,3 +200,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0029](../memory/decisions/ADR-0029-l-aliment-d-un-produit-scanne-se-devine-par-une-re.md) | L'aliment d'un produit scanné se devine par une règle, en comparant les mots de sa fiche Open Food Facts aux noms du référentiel |
 | [ADR-0030](../memory/decisions/ADR-0030-l-age-d-un-lot-repart-du-jour-ou-il-entre-au-conge.md) | L'âge d'un lot repart du jour où il entre au congélateur ou en sort |
 | [ADR-0031](../memory/decisions/ADR-0031-un-produit-compte-dans-une-autre-unite-devient-un.md) | Un produit compté dans une autre unité devient un autre produit, et l'ancien reste à ses lots |
+| [ADR-0032](../memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md) | Open Food Facts se lit par un module à part, app/connecteurs, avec le client HTTP d'Android et un quota tenu dans l'app |

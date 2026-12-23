@@ -14,6 +14,7 @@ fun App(saisie: Saisie) {
             Ecran.Accueil -> Accueil(saisie)
             Ecran.Liste -> ListeEcran(saisie)
             is Ecran.Recherche -> RechercheEcran(saisie.aliments, saisie::choisir, saisie::revenir)
+            Ecran.Reglages -> ReglagesEcran(saisie.reglages, saisie::regler, saisie::revenir)
         }
     }
 }

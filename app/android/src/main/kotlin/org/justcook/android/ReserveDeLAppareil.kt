@@ -1,6 +1,7 @@
 package org.justcook.android
 
 import org.justcook.domaine.ListeARanger
+import org.justcook.domaine.Reglages
 import org.justcook.domaine.Resultat
 import org.justcook.ecrans.EnStock
 import org.justcook.ecrans.Rangee
@@ -10,6 +11,7 @@ import org.justcook.stockage.alimentARanger
 import org.justcook.stockage.annuler
 import org.justcook.stockage.garder
 import org.justcook.stockage.listeEnCours
+import org.justcook.stockage.produitParCode
 import org.justcook.stockage.ranger
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -19,6 +21,8 @@ class ReserveDeLAppareil(private val stockage: Stockage, private val horloge: Cl
     override fun aliments() = stockage.aliments()
 
     override fun alimentARanger(id: Uuid) = stockage.alimentARanger(id)
+
+    override fun produitParCode(code: String) = stockage.produitParCode(code)
 
     override fun stock(): List<EnStock> {
         val heure = horloge.now()
@@ -31,6 +35,10 @@ class ReserveDeLAppareil(private val stockage: Stockage, private val horloge: Cl
     override fun listeEnCours() = stockage.listeEnCours()
 
     override fun garder(liste: ListeARanger) = stockage.garder(liste)
+
+    override fun reglages() = stockage.reglages()
+
+    override fun regler(reglages: Reglages) = stockage.regler(reglages)
 
     override fun ranger(liste: ListeARanger): Rangee {
         val fait = stockage.ranger(liste, horloge.now())

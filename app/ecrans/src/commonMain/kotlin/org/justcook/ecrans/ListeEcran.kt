@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -50,6 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.justcook.domaine.AlimentARanger
 import org.justcook.domaine.Dimension
 import org.justcook.domaine.Emplacement
+import org.justcook.domaine.FicheOpenFoodFacts
 import org.justcook.domaine.LigneARanger
 import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.UniteDeBase
@@ -59,6 +61,7 @@ import org.justcook.ecrans.ressources.aliment_en_nombre
 import org.justcook.ecrans.ressources.annuler
 import org.justcook.ecrans.ressources.deux_details
 import org.justcook.ecrans.ressources.fermer
+import org.justcook.ecrans.ressources.fiche_attente_du_reseau
 import org.justcook.ecrans.ressources.fiche_changer_aliment
 import org.justcook.ecrans.ressources.fiche_contenu
 import org.justcook.ecrans.ressources.fiche_contenu_inconnu
@@ -67,8 +70,12 @@ import org.justcook.ecrans.ressources.fiche_moins
 import org.justcook.ecrans.ressources.fiche_nombre
 import org.justcook.ecrans.ressources.fiche_plus
 import org.justcook.ecrans.ressources.fiche_quel_aliment
+import org.justcook.ecrans.ressources.fiche_recherche
 import org.justcook.ecrans.ressources.fiche_retirer
 import org.justcook.ecrans.ressources.fiche_revenir_a_l_estimation
+import org.justcook.ecrans.ressources.fiche_source
+import org.justcook.ecrans.ressources.fiche_source_licence
+import org.justcook.ecrans.ressources.fiche_source_page
 import org.justcook.ecrans.ressources.fiche_un_de_moins
 import org.justcook.ecrans.ressources.fiche_un_de_plus
 import org.justcook.ecrans.ressources.liste_ranger
@@ -121,7 +128,7 @@ internal fun ListeEcran(saisie: Saisie) {
             LazyColumn(state = defilement, modifier = Modifier.fillMaxSize()) {
                 items(liste.lignes, key = { it.id.toString() }) { ligne ->
                     val connu = saisie.connus[ligne.alimentId]
-                    if (ligne.id == liste.ouverte) Fiche(ligne, connu, saisie) else LigneFermee(ligne, connu) { saisie.ouvrir(ligne.id) }
+                    if (ligne.id == liste.ouverte) Fiche(ligne, connu, saisie) else LigneFermee(ligne, connu, saisie)
                 }
             }
         }
@@ -149,25 +156,48 @@ private fun Details(premier: String?, second: String?) {
 }
 
 @Composable
-private fun LigneFermee(ligne: LigneARanger, connu: AlimentARanger?, ouvrir: () -> Unit) {
+private fun LigneFermee(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
     val titre = ligne.titre(connu)
+    val attente = ligne.attente(saisie)
     val rangement = connu?.let(ligne::rangement)
     ListItem(
         headlineContent = {
             Text(if (rangement != null && rangement.paquets > 1) stringResource(Res.string.aliment_en_nombre, titre, rangement.paquets) else titre)
         },
-        supportingContent = rangement?.let {
-            { Details(it.quantite.texte(), stringResource(it.emplacement.nom())) }
+        supportingContent = when {
+            rangement != null -> ({ Details(rangement.quantite.texte(), stringResource(rangement.emplacement.nom())) })
+            attente != null -> ({ Text(attente) })
+            else -> null
         },
-        modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.fiche_corriger), onClick = ouvrir),
+        modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.fiche_corriger)) { saisie.ouvrir(ligne.id) },
     )
+}
+
+/** Ce qu'une ligne sans aliment attend ; rien quand c'est l'utilisateur qu'elle attend. */
+@Composable
+private fun LigneARanger.attente(saisie: Saisie): String? = when (saisie.attente(this).takeIf { alimentId == null }) {
+    Attente.REPONSE -> stringResource(Res.string.fiche_recherche)
+    Attente.RESEAU -> stringResource(Res.string.fiche_attente_du_reseau)
+    null -> null
+}
+
+private const val PAGES = "https://world.openfoodfacts.org/product/"
+private const val LICENCE = "https://opendatacommons.org/licenses/odbl/1-0/"
+
+/** La base demande d'être citée partout où une de ses fiches se montre, avec sa licence. */
+@Composable
+private fun Citation(fiche: FicheOpenFoodFacts) {
+    val liens = LocalUriHandler.current
+    Text(stringResource(Res.string.fiche_source), style = MaterialTheme.typography.bodySmall)
+    Row {
+        TextButton(onClick = { liens.openUri(PAGES + fiche.code) }) { Text(stringResource(Res.string.fiche_source_page)) }
+        TextButton(onClick = { liens.openUri(LICENCE) }) { Text(stringResource(Res.string.fiche_source_licence)) }
+    }
 }
 
 /** Une ligne dépliée : tout s'y corrige. */
 @Composable
 private fun Fiche(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
-    fun corriger(correction: (LigneARanger) -> LigneARanger) = saisie.corriger(ligne.id, correction)
-
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -184,21 +214,28 @@ private fun Fiche(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
                 // Sans aliment, le libellé sert déjà de titre.
                 Details(emballage.libelle.takeIf { connu != null }, emballage.marque)
             }
-            if (connu == null) return@Column
+            ligne.attente(saisie)?.let { Text(it) }
+            if (connu != null) Corrections(ligne, connu, saisie)
+            ligne.emballage?.off?.let { Citation(it) }
+        }
+    }
+}
 
-            val rangement = ligne.rangement(connu)
-            // Des pièces sans code-barres se comptent par le nombre : elles n'ont pas de contenu à dire.
-            if (ligne.emballage != null || connu.aliment.dimension != Dimension.PIECE) {
-                Contenu(rangement.quantite as? Precise, connu.aliment.dimension.unite) { contenu -> corriger { it.copy(contenuCorrige = contenu) } }
-            }
-            Nombre(ligne.nombre) { deplus -> corriger { it.compter(deplus) } }
-            Emplacements(rangement.emplacement) { choisi -> corriger { it.copy(emplacementCorrige = choisi) } }
-            DateParDefileurs(rangement.dlc, ligne.dateCorrigee, saisie.aujourdhui) { date -> corriger { it.copy(dateCorrigee = date) } }
-            if (ligne.dateCorrigee != null) {
-                TextButton(onClick = { corriger { it.copy(dateCorrigee = null) } }) {
-                    Text(stringResource(Res.string.fiche_revenir_a_l_estimation))
-                }
-            }
+@Composable
+private fun Corrections(ligne: LigneARanger, connu: AlimentARanger, saisie: Saisie) {
+    fun corriger(correction: (LigneARanger) -> LigneARanger) = saisie.corriger(ligne.id, correction)
+
+    val rangement = ligne.rangement(connu)
+    // Des pièces sans code-barres se comptent par le nombre : elles n'ont pas de contenu à dire.
+    if (ligne.emballage != null || connu.aliment.dimension != Dimension.PIECE) {
+        Contenu(rangement.quantite as? Precise, connu.aliment.dimension.unite) { contenu -> corriger { it.copy(contenuCorrige = contenu) } }
+    }
+    Nombre(ligne.nombre) { deplus -> corriger { it.compter(deplus) } }
+    Emplacements(rangement.emplacement) { choisi -> corriger { it.copy(emplacementCorrige = choisi) } }
+    DateParDefileurs(rangement.dlc, ligne.dateCorrigee, saisie.aujourdhui) { date -> corriger { it.copy(dateCorrigee = date) } }
+    if (ligne.dateCorrigee != null) {
+        TextButton(onClick = { corriger { it.copy(dateCorrigee = null) } }) {
+            Text(stringResource(Res.string.fiche_revenir_a_l_estimation))
         }
     }
 }

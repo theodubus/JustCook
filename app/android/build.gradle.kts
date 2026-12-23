@@ -28,10 +28,12 @@ android {
 dependencies {
     implementation(project(":app:ecrans"))
     implementation(project(":app:stockage"))
+    implementation(project(":app:connecteurs"))
     implementation(libs.androidx.activity.compose)
 
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

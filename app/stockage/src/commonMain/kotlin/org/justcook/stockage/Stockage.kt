@@ -15,6 +15,7 @@ import org.justcook.domaine.Origine
 import org.justcook.domaine.Peremption
 import org.justcook.domaine.Produit
 import org.justcook.domaine.Refus
+import org.justcook.domaine.Reglages
 import org.justcook.domaine.Resultat
 import org.justcook.domaine.Stock
 import org.justcook.domaine.Versions
@@ -80,6 +81,13 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
         val foyer = Foyer(Uuid.generateV7(), Versions(heure, heure), couvertsDefaut = 1)
         enregistrer(foyer)
         return Membre(Uuid.generateV7(), Versions(heure, heure), foyer.id).also(::enregistrer)
+    }
+
+    /** Ce que l'utilisateur a réglé ; sans réglage, ceux de l'app. */
+    fun reglages(): Reglages = base.reglagesQueries.enVigueur().executeAsOneOrNull() ?: Reglages()
+
+    fun regler(reglages: Reglages) {
+        base.reglagesQueries.regler(reglages)
     }
 
     fun enregistrer(aliment: Aliment) {

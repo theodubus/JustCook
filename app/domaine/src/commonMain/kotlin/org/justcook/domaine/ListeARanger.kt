@@ -21,6 +21,10 @@ data class Emballage(
         Produit(id, versions, alimentId, codeBarres, marque, libelle, conditionnement, unitesParPaquet, off)
 }
 
+/** Ce que dit l'emballage d'un produit déjà rangé, lu de nouveau. */
+fun Produit.emballage(): Emballage? =
+    codeBarres?.let { Emballage(it, marque, libelle, conditionnement, unitesParPaquet, off) }
+
 /**
  * Une ligne de la liste. Elle ne garde que ce que l'utilisateur a corrigé :
  * tout le reste se propose de nouveau quand l'aliment change.
@@ -29,7 +33,7 @@ data class LigneARanger(
     val id: Uuid,
     /** Aucun tant que personne ne l'a nommé : la ligne ne se range pas. */
     val alimentId: Uuid?,
-    /** Aucun quand l'aliment s'est choisi sans code-barres. */
+    /** Aucun quand l'aliment s'est choisi sans code-barres, ou que le code est propre au magasin. */
     val emballage: Emballage? = null,
     /** Le jour où le produit a été lu, même rangé plus tard. */
     val acheteLe: LocalDate,
@@ -38,6 +42,10 @@ data class LigneARanger(
     val contenuCorrige: Precise? = null,
     /** Une date changée vaut une date lue sur l'emballage. */
     val dateCorrigee: LocalDate? = null,
+    /** Aucune base de produits n'a encore répondu de ce code. */
+    val aChercher: Boolean = false,
+    /** Les aliments entre lesquels l'app hésite, quand personne ne l'a nommé. */
+    val choix: List<Uuid> = emptyList(),
 ) {
     init {
         require(nombre >= 1) { "une ligne compte au moins un produit : $nombre" }
@@ -48,10 +56,15 @@ data class LigneARanger(
     /** « + » et « – » ; à un, « – » ne fait rien. */
     fun compter(deplus: Int): LigneARanger = copy(nombre = (nombre + deplus).coerceAtLeast(1))
 
-    private fun memeProduit(autre: LigneARanger): Boolean = when (emballage) {
-        null -> autre.emballage == null && alimentId == autre.alimentId
+    /** Deux codes propres au magasin ne disent rien l'un de l'autre, tant que personne ne les a nommés. */
+    internal fun memeProduit(autre: LigneARanger): Boolean = when (emballage) {
+        null -> autre.emballage == null && alimentId != null && alimentId == autre.alimentId
         else -> emballage.codeBarres == autre.emballage?.codeBarres
     }
+
+    /** Un paquet de plus d'un produit que la liste sait déjà nommer. */
+    internal fun commeSur(connue: LigneARanger): LigneARanger =
+        copy(alimentId = connue.alimentId, emballage = connue.emballage, aChercher = connue.aChercher, choix = connue.choix)
 
     /** Deux paquets n'ont pas toujours la même date : une date changée ne vaut que pour les siens. */
     internal fun accueille(autre: LigneARanger): Boolean = memeProduit(autre) && dateCorrigee == null
@@ -96,6 +109,10 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
     /** Les lignes que « Ranger » prend ; les autres attendent un aliment. */
     val pretes: List<LigneARanger> get() = lignes.filter { it.alimentId != null }
 
+    /** Les codes que personne n'a encore cherchés, le plus ancien d'abord. */
+    val codesAChercher: List<String>
+        get() = lignes.filter { it.aChercher }.mapNotNull { it.emballage?.codeBarres }.distinct().reversed()
+
     /**
      * Un produit lu, ou un aliment choisi : un de plus sur sa ligne, sinon une
      * ligne neuve. Il s'ouvre en tête ; si l'utilisateur vient de toucher la
@@ -103,7 +120,7 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
      */
     fun lire(lue: LigneARanger, garderLaFiche: Boolean = false): ListeARanger {
         val deja = lignes.firstOrNull { it.accueille(lue) }
-        val ligne = deja?.compter(lue.nombre) ?: lue
+        val ligne = deja?.compter(lue.nombre) ?: lignes.firstOrNull { it.memeProduit(lue) }?.let(lue::commeSur) ?: lue
         val fiche = lignes.firstOrNull { it.id == ouverte }.takeIf { garderLaFiche }
         return when (fiche?.id) {
             null -> ListeARanger(listOf(ligne) + lignes.sans(ligne.id), ouverte = ligne.id)
@@ -114,6 +131,18 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
 
     fun corriger(id: Uuid, correction: (LigneARanger) -> LigneARanger): ListeARanger =
         copy(lignes = lignes.map { if (it.id == id) correction(it) else it })
+
+    /** La fiche trouvée complète les lignes de son code, sans changer l'aliment que l'utilisateur a donné. */
+    fun completer(trouve: ReponseSurUnProduit.Trouve, proposes: AlimentsProposes): ListeARanger =
+        repondre(trouve.emballage.codeBarres) {
+            it.copy(emballage = trouve.emballage, alimentId = it.alimentId ?: proposes.sur, choix = proposes.aliments)
+        }
+
+    /** Personne ne connaît ce code : ses lignes attendent un nom de l'utilisateur. */
+    fun sansFiche(code: String): ListeARanger = repondre(code) { it }
+
+    private fun repondre(code: String, reponse: (LigneARanger) -> LigneARanger): ListeARanger =
+        copy(lignes = lignes.map { if (it.aChercher && it.emballage?.codeBarres == code) reponse(it).copy(aChercher = false) else it })
 
     fun ouvrir(id: Uuid): ListeARanger = copy(ouverte = id)
 
