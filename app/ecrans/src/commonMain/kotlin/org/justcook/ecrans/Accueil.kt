@@ -32,6 +32,7 @@ import org.justcook.ecrans.ressources.accueil_ajouter
 import org.justcook.ecrans.ressources.accueil_ouverture
 import org.justcook.ecrans.ressources.accueil_question
 import org.justcook.ecrans.ressources.accueil_reprendre
+import org.justcook.ecrans.ressources.accueil_scanner
 import org.justcook.ecrans.ressources.accueil_stock_vide
 import org.justcook.ecrans.ressources.accueil_titre
 import org.justcook.ecrans.ressources.aliment_en_nombre
@@ -63,12 +64,16 @@ internal fun Accueil(saisie: Saisie) {
         snackbarHost = { SnackbarHost(messages) },
         bottomBar = {
             val enCours = saisie.liste.lignes.size
-            Button(
-                onClick = saisie::ajouter,
-                enabled = saisie.ouverture != null,
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-            ) {
-                Text(if (enCours == 0) stringResource(Res.string.accueil_ajouter) else pluralStringResource(Res.plurals.accueil_reprendre, enCours, enCours))
+            val ouverte = saisie.ouverture != null
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
+                Button(onClick = saisie::scanner, enabled = ouverte, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (enCours == 0) stringResource(Res.string.accueil_scanner) else pluralStringResource(Res.plurals.accueil_reprendre, enCours, enCours))
+                }
+                if (enCours == 0) {
+                    TextButton(onClick = saisie::ajouter, enabled = ouverte, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(Res.string.accueil_ajouter))
+                    }
+                }
             }
         },
     ) { marges ->

@@ -1,6 +1,9 @@
 package org.justcook.domaine
 
-// Lire un code du commerce (docs/specs/code-barres.md, règles 1 et 4).
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+// Lire un code du commerce (docs/specs/code-barres.md, règles 1, 3 et 4).
 
 private val LONGUEURS = setOf(8, 13)
 private const val LONGUEUR_AMERICAINE = 12
@@ -26,3 +29,18 @@ private fun String.controleJuste(): Boolean =
  */
 fun estPropreAuMagasin(code: String): Boolean =
     code.length == 13 && (code.startsWith("2") || code.startsWith("02"))
+
+/** Le temps qu'un code doit quitter l'image pour compter de nouveau. */
+private val SORTI = 1.seconds
+
+/**
+ * Les codes que la caméra a vus, image après image : en tenir un devant elle
+ * n'en compte qu'un, passer un second paquet en compte un de plus.
+ */
+data class CodesVus(private val dernierement: Map<String, Instant> = emptyMap()) {
+    /** Ceux d'une image prise à cette [heure] qui comptent. */
+    fun neufs(image: Set<String>, heure: Instant): Set<String> =
+        image.filter { code -> dernierement[code]?.let { heure - it >= SORTI } ?: true }.toSet()
+
+    fun apres(image: Set<String>, heure: Instant) = CodesVus(dernierement + image.associateWith { heure })
+}

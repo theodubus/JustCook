@@ -19,6 +19,7 @@ import org.jetbrains.compose.resources.getString
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
 import org.justcook.domaine.Categorie
+import org.justcook.domaine.CodesVus
 import org.justcook.domaine.Emballage
 import org.justcook.domaine.LigneARanger
 import org.justcook.domaine.ListeARanger
@@ -34,6 +35,7 @@ import org.justcook.ecrans.ressources.langue
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.time.measureTimedValue
 import kotlin.uuid.Uuid
 
@@ -44,7 +46,7 @@ internal sealed interface Ecran {
     data object Liste : Ecran
 
     /** Choisir l'aliment de [ligne], ou d'une ligne neuve. */
-    data class Recherche(val ligne: Uuid? = null, val texte: String = "") : Ecran
+    data class Recherche(val ligne: Uuid? = null, val texte: String = "", val retour: Ecran = Accueil) : Ecran
 
     /** Dire de quelle famille est l'aliment que [recherche] n'a pas trouvé. */
     data class Creation(val nom: String, val recherche: Recherche) : Ecran
@@ -57,6 +59,9 @@ internal enum class Attente { REPONSE, RESEAU }
 
 /** Le temps qu'un rangement s'annule d'un appui. */
 private val POUR_ANNULER = 10.seconds
+
+/** Le temps qu'une fiche touchée reste ouverte, quoi que lise la caméra. */
+private val FICHE_TOUCHEE = 3.seconds
 
 /** Le temps avant de redemander une fiche restée sans réponse. */
 private val AVANT_DE_REDEMANDER = 30.seconds
@@ -82,6 +87,9 @@ class Saisie(
     /** Un produit vient d'être lu. */
     private val lecture = Channel<Unit>(Channel.CONFLATED)
     private var recherche: Job? = null
+
+    private var vus = CodesVus()
+    private var touchee = Instant.DISTANT_PAST
 
     /** Le temps qu'a pris l'ouverture de la base ; aucun tant qu'elle n'est pas ouverte. */
     internal var ouverture by mutableStateOf<Duration?>(null)
@@ -151,8 +159,13 @@ class Saisie(
         ecran = if (liste.lignes.isEmpty()) Ecran.Recherche() else Ecran.Liste
     }
 
+    /** Ouvre la caméra, et la liste qu'elle remplit. */
+    internal fun scanner() {
+        ecran = Ecran.Liste
+    }
+
     internal fun chercher(ligne: Uuid? = null) {
-        ecran = Ecran.Recherche(ligne)
+        ecran = Ecran.Recherche(ligne, retour = ecran)
     }
 
     internal fun ouvrirReglages() {
@@ -171,7 +184,7 @@ class Saisie(
         val quitte = ecran
         ecran = when {
             quitte is Ecran.Creation -> quitte.recherche
-            quitte is Ecran.Recherche && liste.lignes.isNotEmpty() -> Ecran.Liste
+            quitte is Ecran.Recherche -> if (liste.lignes.isEmpty()) quitte.retour else Ecran.Liste
             else -> Ecran.Accueil
         }
     }
@@ -216,17 +229,33 @@ class Saisie(
         }
     }
 
+    /** Les codes d'une image de la caméra, même sans aucun ; rend combien comptent. */
+    internal fun voir(image: Set<String>): Int {
+        val codes = image.mapNotNull(::lireCodeBarres).toSet()
+        val heure = horloge.now()
+        val neufs = vus.neufs(codes, heure)
+        vus = vus.apres(codes, heure)
+        neufs.forEach(::lire)
+        return neufs.size
+    }
+
+    /** L'utilisateur touche la fiche : une lecture ne la refermera pas sous son doigt. */
+    internal fun toucherLaFiche() {
+        touchee = horloge.now()
+    }
+
     /** Un code que la caméra a lu ; mal lu, il ne compte pas. Chaque lecture est un paquet de plus. */
     fun lire(lu: String) {
         val code = lireCodeBarres(lu) ?: return
         val ligne = LigneARanger(Uuid.generateV7(), alimentId = null, acheteLe = aujourdhui)
-        if (estPropreAuMagasin(code)) return changer(liste.lire(ligne))
+        val garderLaFiche = horloge.now() - touchee < FICHE_TOUCHEE
+        if (estPropreAuMagasin(code)) return changer(liste.lire(ligne, garderLaFiche))
         enFond({ produitParCode(code)?.let { produit -> alimentARanger(produit.alimentId)?.let { produit.emballage() to it } } }) { range ->
             val lue = when (range) {
                 null -> ligne.copy(emballage = Emballage(code), aChercher = true)
                 else -> ligne.copy(emballage = range.first, alimentId = connaitre(range.second))
             }
-            changer(liste.lire(lue))
+            changer(liste.lire(lue, garderLaFiche))
             lecture.trySend(Unit)
         }
     }
@@ -276,9 +305,15 @@ class Saisie(
         return connu.aliment.id
     }
 
-    internal fun corriger(ligne: Uuid, correction: (LigneARanger) -> LigneARanger) = changer(liste.corriger(ligne, correction))
+    internal fun corriger(ligne: Uuid, correction: (LigneARanger) -> LigneARanger) {
+        toucherLaFiche()
+        changer(liste.corriger(ligne, correction))
+    }
 
-    internal fun ouvrir(ligne: Uuid) = changer(liste.ouvrir(ligne))
+    internal fun ouvrir(ligne: Uuid) {
+        toucherLaFiche()
+        changer(liste.ouvrir(ligne))
+    }
 
     internal fun retirer(ligne: Uuid) = changer(liste.retirer(ligne))
 

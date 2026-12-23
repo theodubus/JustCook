@@ -24,12 +24,13 @@ produit :
 | sans code-barres | 2, et quelques lettres : « Sans code-barres », choisir l'aliment |
 
 La première fois, Android demande l'accès à la caméra : un geste de plus. Refusé,
-l'écran garde « Sans code-barres ».
+l'écran garde « Sans code-barres », et propose de l'autoriser dans les réglages
+d'Android. L'accueil a aussi « Ajouter sans code-barres », qui ouvre la recherche.
 
 ## Lire un code
 
-1. L'app lit les codes du commerce, à 13 ou 8 chiffres ; un code américain se ramène
-   à 13. Un code dont le dernier chiffre, qui contrôle les autres, est faux ne compte
+1. L'app lit les codes du commerce, à 13 ou 8 chiffres ; un code américain à 12
+   chiffres se ramène à 13. Un code dont le dernier chiffre, qui contrôle les autres, est faux ne compte
    pas.
 2. Chaque lecture fait vibrer le téléphone et affiche le nom du produit.
 3. **Le même code compte de nouveau** une fois sorti de l'image depuis une seconde :
@@ -131,8 +132,9 @@ lue, s'il y en a une. Un ajout « Sans code-barres » porte la source `saisie`.
   l'app demande alors l'aliment de chaque produit nouveau.
 - La fiche d'un produit venu d'Open Food Facts le cite, avec un lien vers sa page et la
   licence de la base (ODbL).
-- La lecture de l'image se fait sur l'appareil, par une bibliothèque qui n'envoie
-  aucune mesure d'usage : elle se choisit avec le code.
+- La lecture de l'image se fait sur l'appareil, par zxing-cpp, une bibliothèque libre
+  qui n'envoie aucune mesure d'usage
+  ([ADR-0033](../../memory/decisions/ADR-0033-les-codes-barres-se-lisent-par-zxing-cpp-sur-les-i.md)).
 
 ## Critères d'acceptation
 

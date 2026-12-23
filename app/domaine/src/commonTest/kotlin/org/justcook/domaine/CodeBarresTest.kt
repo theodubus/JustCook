@@ -5,6 +5,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 class CodeBarresTest {
     @Test
@@ -39,5 +41,26 @@ class CodeBarresTest {
         assertFalse(estPropreAuMagasin("3017620422003"))
         assertFalse(estPropreAuMagasin("0036000291452"))
         assertFalse(estPropreAuMagasin("20123451"))
+    }
+
+    @Test
+    fun un_code_compte_de_nouveau_une_seconde_apres_avoir_quitte_l_image() {
+        val debut = Instant.parse("2026-12-23T18:00:00Z")
+        var vus = CodesVus()
+        fun image(ms: Int, vararg codes: String): Set<String> {
+            val heure = debut + ms.milliseconds
+            return vus.neufs(codes.toSet(), heure).also { vus = vus.apres(codes.toSet(), heure) }
+        }
+
+        assertEquals(setOf("1"), image(0, "1"))
+        // Tenu devant la caméra, même longtemps.
+        for (ms in 500..3_000 step 500) assertEquals(emptySet(), image(ms, "1"))
+        // Un autre passe à côté de lui.
+        assertEquals(setOf("2"), image(3_500, "1", "2"))
+        // Une image floue ne le fait pas sortir.
+        assertEquals(emptySet(), image(3_600))
+        assertEquals(emptySet(), image(4_499, "1"))
+        // Sorti une seconde, il revient.
+        assertEquals(setOf("1", "2"), image(5_499, "1", "2"))
     }
 }

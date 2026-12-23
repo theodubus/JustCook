@@ -65,6 +65,6 @@ tasks.register("test") {
     // Un rejeu ne juge que la classe demandée : un contrôle rouge sur le code
     // d'avant y passerait pour l'échec attendu du test, et prouverait à tort.
     if (classesRejouees.isEmpty()) {
-        dependsOn(":app:domaine:check", ":app:stockage:verifySqlDelightMigration")
+        dependsOn(":app:domaine:check", ":app:stockage:verifySqlDelightMigration", ":app:android:verifierTelemetrie")
     }
 }

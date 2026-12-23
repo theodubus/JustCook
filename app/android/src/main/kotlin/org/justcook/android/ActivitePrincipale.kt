@@ -12,10 +12,11 @@ class ActivitePrincipale : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val saisie = (application as JustCook).saisie
+        val app = application as JustCook
+        val saisie = app.saisie
         setContent {
             BackHandler(enabled = saisie.peutRevenir) { saisie.revenir() }
-            App(saisie)
+            App(saisie, app.camera)
         }
     }
 }

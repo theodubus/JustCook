@@ -148,7 +148,7 @@ L'app est sous app, un projet Gradle dont la commande est à la racine
 | `app/stockage` | la base de l'appareil : le journal, les entités, les migrations, les aliments livrés avec l'app | le domaine, SQLDelight |
 | `app/connecteurs` | les services hors de l'appareil, chacun optionnel ; aujourd'hui, Open Food Facts | le domaine |
 | `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes ; elle demande ses données par deux interfaces, `Reserve` et `BaseDeProduits` | le domaine, Compose |
-| `app/android` | l'activité, l'APK, et ce qui remplit ces deux interfaces : la base de l'appareil et Open Food Facts | les écrans, le stockage, les connecteurs, Android |
+| `app/android` | l'activité, l'APK, la caméra, et ce qui remplit ces deux interfaces : la base de l'appareil et Open Food Facts | les écrans, le stockage, les connecteurs, Android |
 
 Le serveur optionnel viendra en phase 4 (ADR-0019).
 
@@ -201,3 +201,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0030](../memory/decisions/ADR-0030-l-age-d-un-lot-repart-du-jour-ou-il-entre-au-conge.md) | L'âge d'un lot repart du jour où il entre au congélateur ou en sort |
 | [ADR-0031](../memory/decisions/ADR-0031-un-produit-compte-dans-une-autre-unite-devient-un.md) | Un produit compté dans une autre unité devient un autre produit, et l'ancien reste à ses lots |
 | [ADR-0032](../memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md) | Open Food Facts se lit par un module à part, app/connecteurs, avec le client HTTP d'Android et un quota tenu dans l'app |
+| [ADR-0033](../memory/decisions/ADR-0033-les-codes-barres-se-lisent-par-zxing-cpp-sur-les-i.md) | Les codes-barres se lisent par zxing-cpp sur les images de CameraX, et la construction refuse toute bibliothèque qui envoie des mesures d'usage |

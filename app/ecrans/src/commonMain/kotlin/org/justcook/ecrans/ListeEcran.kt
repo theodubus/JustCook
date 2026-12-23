@@ -2,10 +2,12 @@ package org.justcook.ecrans
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -37,8 +39,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +66,8 @@ import org.justcook.domaine.rangement
 import org.justcook.ecrans.ressources.Res
 import org.justcook.ecrans.ressources.aliment_en_nombre
 import org.justcook.ecrans.ressources.annuler
+import org.justcook.ecrans.ressources.camera_autoriser
+import org.justcook.ecrans.ressources.camera_refusee
 import org.justcook.ecrans.ressources.deux_details
 import org.justcook.ecrans.ressources.fermer
 import org.justcook.ecrans.ressources.fiche_attente_du_reseau
@@ -92,12 +101,23 @@ import org.justcook.ecrans.ressources.unite_ml
 import org.justcook.ecrans.ressources.unite_piece
 import org.justcook.ecrans.ressources.valider
 
+private val HAUTEUR_DE_LA_CAMERA = 180.dp
+
+@Composable
+private fun CameraRefusee(autoriser: () -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(Res.string.camera_refusee), textAlign = TextAlign.Center)
+        TextButton(onClick = autoriser) { Text(stringResource(Res.string.camera_autoriser)) }
+    }
+}
+
 /** L'écran de validation (docs/specs/ecran-de-validation.md) : des lignes à corriger, et un appui qui range tout. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ListeEcran(saisie: Saisie) {
+internal fun ListeEcran(saisie: Saisie, camera: Camera) {
     val liste = saisie.liste
     val defilement = rememberLazyListState()
+    val haptique = LocalHapticFeedback.current
     var vider by remember { mutableStateOf(false) }
     // Une ligne neuve s'ouvre en tête : la montrer.
     LaunchedEffect(liste.lignes.firstOrNull()?.id) { defilement.animateScrollToItem(0) }
@@ -123,6 +143,11 @@ internal fun ListeEcran(saisie: Saisie) {
         },
     ) { marges ->
         Column(Modifier.fillMaxSize().padding(marges)) {
+            Box(Modifier.fillMaxWidth().height(HAUTEUR_DE_LA_CAMERA).clipToBounds(), contentAlignment = Alignment.Center) {
+                camera({ codes -> repeat(saisie.voir(codes)) { haptique.performHapticFeedback(HapticFeedbackType.LongPress) } }) { autoriser ->
+                    CameraRefusee(autoriser)
+                }
+            }
             FilledTonalButton(onClick = { saisie.chercher() }, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Text(stringResource(Res.string.liste_sans_code_barres))
             }
@@ -201,7 +226,16 @@ private fun Citation(fiche: FicheOpenFoodFacts) {
 /** Une ligne dépliée : tout s'y corrige. */
 @Composable
 private fun Fiche(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    // Le doigt posé sur la fiche la garde ouverte, même s'il ne corrige encore rien.
+    val toucher = Modifier.pointerInput(saisie) {
+        awaitPointerEventScope {
+            while (true) {
+                awaitPointerEvent(PointerEventPass.Initial)
+                saisie.toucherLaFiche()
+            }
+        }
+    }
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).then(toucher)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

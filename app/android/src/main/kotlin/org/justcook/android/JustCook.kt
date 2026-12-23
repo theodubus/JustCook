@@ -6,6 +6,7 @@ import kotlinx.coroutines.MainScope
 import org.justcook.connecteurs.OpenFoodFacts
 import org.justcook.connecteurs.telecharger
 import org.justcook.ecrans.BaseDeProduits
+import org.justcook.ecrans.Camera
 import org.justcook.ecrans.Saisie
 import org.justcook.stockage.ouvrirStockage
 import kotlin.time.Clock
@@ -17,6 +18,9 @@ open class JustCook : Application() {
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         return BaseDeProduits(OpenFoodFacts(version, ::telecharger)::chercher)
     }
+
+    /** La caméra, que les essais remplacent. */
+    open val camera: Camera = CameraDuTelephone().let { telephone -> { voir, refusee -> telephone.Montrer(voir, refusee) } }
 
     val saisie by lazy {
         Saisie(

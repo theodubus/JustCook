@@ -47,9 +47,14 @@ class ProduitsLusTest {
     private fun lire(reponse: ReponseSurUnProduit? = null) {
         regle.attendre("Frigo")
         if (reponse != null) app.reponses[code] = reponse
-        regle.runOnUiThread { app.saisie.lire(code) }
-        regle.attendre(texte("accueil_reprendre.one", 1))
-        toucher(texte("accueil_reprendre.one", 1))
+        toucher(texte("accueil_scanner"))
+        montrer(code)
+        regle.attendre(texte("fiche_retirer"))
+    }
+
+    private fun montrer(vararg codes: String) {
+        regle.waitForIdle()
+        regle.runOnUiThread { checkNotNull(app.montrer)(codes.toSet()) }
     }
 
     @Test
@@ -69,6 +74,21 @@ class ProduitsLusTest {
             setOf("https://world.openfoodfacts.org/product/$code", "https://opendatacommons.org/licenses/odbl/1-0/"),
             ouvertes.map { it.dataString }.toSet(),
         )
+    }
+
+    @Test
+    fun le_parcours_principal_prend_deux_appuis() {
+        app.reponses[code] = fiche("Le Beurre de Baratte", "Beurres doux")
+        regle.attendre("Frigo")
+
+        toucher(texte("accueil_scanner"))
+        // Tenu devant la caméra : plusieurs images, un seul paquet.
+        repeat(5) { montrer(code) }
+        regle.attendre(texte("liste_ranger.one", 1))
+        toucher(texte("liste_ranger.one", 1))
+
+        regle.attendre(texte("ranges.one", 1))
+        regle.onNodeWithText("Beurre doux").assertIsDisplayed()
     }
 
     @Test

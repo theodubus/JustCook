@@ -554,4 +554,65 @@ class SaisieTest {
             assertEquals(saisie.liste, reserve.gardee)
         }
     }
+
+    @Test
+    fun un_code_tenu_devant_la_camera_ne_compte_qu_une_fois() {
+        runTest {
+            val saisie = saisie(Memoire())
+            saisie.scanner()
+            assertEquals(Ecran.Liste, saisie.ecran)
+
+            // Quatre images par seconde pendant deux secondes, une seule floue.
+            val comptes = List(8) { rang ->
+                advanceTimeBy(250.milliseconds)
+                saisie.voir(if (rang == 4) emptySet() else setOf(code, "illisible"))
+            }
+            assertEquals(listOf(1, 0, 0, 0, 0, 0, 0, 0), comptes)
+
+            // Un second paquet du même produit, une seconde après.
+            advanceTimeBy(1.seconds)
+            assertEquals(1, saisie.voir(setOf(code)))
+            runCurrent()
+            assertEquals(2, saisie.lignes.single().nombre)
+        }
+    }
+
+    @Test
+    fun une_lecture_ne_referme_pas_la_fiche_touchee_depuis_moins_de_trois_secondes() {
+        runTest {
+            val saisie = saisie(Memoire())
+            lire(saisie, code)
+            val premiere = saisie.lignes.single().id
+
+            saisie.toucherLaFiche()
+            advanceTimeBy(2_999.milliseconds)
+            lire(saisie, autre)
+            assertEquals(premiere, saisie.liste.ouverte)
+            assertEquals(listOf(code, autre), saisie.lignes.map { it.emballage?.codeBarres })
+
+            saisie.corriger(premiere) { it.compter(1) }
+            advanceTimeBy(1.seconds)
+            lire(saisie, "2123456012347")
+            assertEquals(premiere, saisie.liste.ouverte)
+
+            advanceTimeBy(2.seconds)
+            lire(saisie, "4006381333931")
+            assertEquals("4006381333931", saisie.lignes.first().emballage?.codeBarres)
+            assertEquals(saisie.lignes.first().id, saisie.liste.ouverte)
+        }
+    }
+
+    @Test
+    fun sans_code_barres_se_referme_sur_la_camera() {
+        runTest {
+            val saisie = saisie(Memoire())
+            saisie.scanner()
+            saisie.chercher()
+            saisie.creer("panais")
+            saisie.revenir()
+            saisie.revenir()
+
+            assertEquals(Ecran.Liste, saisie.ecran)
+        }
+    }
 }
