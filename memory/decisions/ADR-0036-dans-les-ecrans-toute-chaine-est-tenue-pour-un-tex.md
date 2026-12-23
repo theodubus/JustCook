@@ -25,8 +25,8 @@ ni un texte, ni vide, ni un dessin ; aucun n'écrivait un texte en dur.
 - **Dans `Dessins.kt` seul**, le nom donné à `dessin(…)` et un tracé passent d'eux-mêmes :
   rien ne les affiche ni ne les lit.
 - **Le contrôle est un test**, `TextesEnDurTest`, dans `app/ecrans`. `./gradlew test` le
-  lance, donc la CI. Il lit les sources d'`app/ecrans` et d'`app/android`, qui montre la
-  caméra (ADR-0033), sans les commentaires.
+  lance, donc la CI. Il lit le code Kotlin principal d'`app/ecrans` et d'`app/android`, qui
+  montre la caméra (ADR-0033), sans les commentaires.
 
 ## Modèle de menace
 
@@ -36,6 +36,10 @@ Elle ne résiste pas à qui veut la passer. Elle ne voit pas :
 - un texte qui vient d'un autre module, ou d'un message d'erreur : `Text(erreur.message)` ;
 - une valeur montrée telle quelle, « $emplacement » ou `etat.name`, et ce que `joinToString()`
   met entre deux valeurs quand on ne lui dit rien ;
+- un texte en dur dans un fichier XML d'`app/android` : l'analyse d'Android, que lance la CI,
+  avertit pour un écran sans échouer, et ne dit rien pour le manifeste. Aucun écran n'est en
+  XML, et le nom de l'app vient déjà d'un catalogue ;
+- le code propre aux versions de développement, s'il en venait un ;
 - un texte ajouté à la liste des exceptions, ou une exception affichée dans son fichier ;
 - le nom d'un dessin, si un écran se mettait à l'afficher ;
 - ce que dit le catalogue : une faute, ou un texte qu'une autre langue n'a pas.

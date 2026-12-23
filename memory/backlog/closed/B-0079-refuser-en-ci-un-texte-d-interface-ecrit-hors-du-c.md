@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0079 — Refuser en CI un texte d'interface écrit hors du catalogue
 
-> statut : ouvert · origine : J-2026-12-22-N · lu : backlog@3f6b31f0
+> statut : fait · origine : J-2026-12-22-N · lu : backlog@3f6b31f0 · ref : J-2026-12-23-AJ
 
 ADR-0011 veut que la CI refuse un texte d'interface en dur dès que le
 framework permet de le détecter. Android n'a cette règle que pour ses
