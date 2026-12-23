@@ -29,9 +29,12 @@ class ResteTest {
 
     @Test
     fun une_piece_se_compte_des_qu_elle_n_est_plus_seule() {
+        assertEquals(1.0, tailleDUnePiece(Dimension.PIECE, pieces(1.0), null, seule = false))
         // Rangée seule, puis corrigée à deux.
         assertEquals(Reste.Compte(2), resteAffiche(Dimension.PIECE, pieces(1.0), pieces(2.0), ouvert = false))
         assertEquals(Reste.EnEtat(EtatDuPaquet.FERME), resteAffiche(Dimension.PIECE, pieces(1.0), pieces(1.0), ouvert = false))
+        // Une seule des trente-six biscottes reste : le paquet ne se compte pas pour autant.
+        assertNull(tailleDUnePiece(Dimension.PIECE, pieces(36.0), null, seule = false))
     }
 
     @Test

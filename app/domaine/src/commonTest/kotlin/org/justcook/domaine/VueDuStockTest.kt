@@ -60,6 +60,7 @@ class VueDuStockTest {
         // Deux salades achetées une à une restent deux paquets, chacun son état.
         val salades = ligne(avocats(1, 1.0), avocats(2, 1.0))
         assertEquals(false to Reste.EnEtat(EtatDuPaquet.FERME), salades.seCompte to salades.reste)
+        assertEquals(listOf(true, true, false, false), (salades.paquets + quatre.paquets).map { it.seul })
         // Une seule, corrigée à deux dans sa fiche, se compte aussi.
         assertEquals(true to Reste.Compte(2), ligne(avocats(1, 1.0, reste = 2.0)).let { it.seCompte to it.reste })
     }
