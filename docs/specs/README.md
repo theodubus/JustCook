@@ -40,4 +40,5 @@ Les spécifications écrites :
   des données livrées avec l'app, leurs sources et leur contrôle,
   approuvés par D-0054, et leur chargement, ajouté depuis (ADR-0027) ;
 - [l'écran de validation](ecran-de-validation.md), en phase 1 (B-0031) : la liste à
-  valider d'un appui, ses corrections et ce qu'elle écrit, soumis à Théo par D-0058.
+  valider d'un appui, ses corrections et ce qu'elle écrit, approuvés par D-0058, la
+  date changée par trois défileurs à la demande de Théo.

@@ -6,8 +6,10 @@ scannés, sans attendre la mesure des tickets
 ([D-0056](../../memory/requests/D-0056-retenir-la-suggestion-1-de-la-revue-de-cap-ne-plus.md)).
 Théo en a donné l'intention
 ([D-0057](../../memory/requests/D-0057-que-veux-tu-voir-et-toucher-apres-un-scan-tout-val.md)) :
-valider une fois à la fin, corriger d'un appui le nombre, l'emplacement et la
-date, et ne jamais exiger la date.
+valider une fois à la fin, corriger d'un appui le nombre et l'emplacement, corriger
+la date sans quitter la fiche, et ne jamais exiger la date. Il a approuvé l'écran, et
+voulu trois défileurs pour la date
+([D-0058](../../memory/requests/D-0058-approuver-la-specification-de-l-ecran-de-validatio.md)).
 
 ## L'écran
 
@@ -22,9 +24,10 @@ en premier.
 │ 250 g · la marque                │
 │ Nombre              –    1    +  │
 │ [Frigo]  Placard   Congélateur   │
-│ vendredi 22 janvier   (estimé)   │
-│ dans 30 jours                    │
-│ ‹ ╷╷╷╷╷╷╷╷╷╷╷╷┃╷╷╷╷╷╷╷╷╷╷╷╷ ›    │
+│ vendredi    estimé, dans 30 jours│
+│     21      décembre     2026    │
+│ ─── 22 ───── janvier ─── 2027 ───│
+│     23      février      2028    │
 ├──────────────────────────────────┤
 │ Spaghetti · 500 g · placard   ×2 │
 │ Lait demi-écrémé · 1 l · placard │
@@ -45,7 +48,8 @@ doigt compte pour un appui.
 | Ce qu'on fait | Gestes |
 | --- | --- |
 | Ranger ses courses sans rien corriger, quel que soit leur nombre | 2 : « Scanner », puis « Ranger » |
-| Corriger le nombre, l'emplacement ou la date du dernier produit lu | 1 de plus, chacun |
+| Corriger le nombre ou l'emplacement du dernier produit lu | 1 de plus, chacun |
+| Corriger sa date | 1 de plus par défileur tourné : le jour, le mois, l'année |
 | Corriger une ligne plus ancienne | 2 de plus : l'ouvrir, corriger |
 | Changer l'aliment | 2 de plus, et quelques lettres : toucher son nom, le choisir |
 | Annuler après coup | 1 de plus |
@@ -58,20 +62,25 @@ c'est pourtant l'effort qui reste, un passage par produit.
 - **Le nombre** : « – » et « + ». À un, « – » ne fait rien ; « Retirer » ôte la
   ligne.
 - **L'emplacement** : les trois sont affichés, un appui choisit.
-- **La date** : la règle des jours, plus bas.
+- **La date** : les trois défileurs, plus bas.
 - **L'aliment** : toucher son nom ouvre la recherche, par nom ou par synonyme.
   L'emplacement, le contenu et la date se proposent de nouveau, sauf ce que
   l'utilisateur a déjà corrigé.
 - **Le contenu** : le toucher ouvre le clavier des chiffres.
 
-### La règle des jours
+### La date, par trois défileurs
 
-- La date et les jours qui restent changent pendant que le doigt glisse.
-- Un cran vaut un jour. Quand la date proposée est à plus de trois mois, un cran
-  vaut un mois, et la date tombe le dernier jour de ce mois : au-delà de trois
-  mois, un emballage peut ne porter que le mois et l'année.
-- « ‹ » et « › » avancent d'un cran, pour qui ne peut pas glisser ; toucher la date
-  ouvre le calendrier, pour une date lointaine.
+- Le jour, le mois et l'année défilent chacun à part, du bout du doigt, sans
+  entraîner les autres. Le jour et le mois bouclent ; l'année va de cinq ans avant à
+  dix ans après celle du jour.
+- Le jour de la semaine et les jours qui restent, au-dessus, changent pendant que le
+  doigt glisse.
+- Toucher la valeur du dessus ou du dessous avance d'un cran, pour qui ne peut pas
+  glisser.
+- Une exception : un jour que le mois n'a pas se ramène au dernier du mois, quand le
+  défileur s'arrête. 31, puis février, donne le 28 ou le 29.
+- Un glissement commencé hors des défileurs fait avancer la liste, et ne change
+  aucune date.
 - Une date changée vaut une date lue sur l'emballage : elle fait foi
   ([règle de la péremption](dlc.md)), ne dit plus « estimé », et ne suit plus
   l'emplacement. « Revenir à l'estimation » la rend à l'app.
@@ -103,8 +112,8 @@ Elle rend `emplacement` et `quantite`, une quantité précise ou un niveau.
    ordre de grandeur, et ne passe pas pour un contenu lu.
 3. **La date** est l'estimation de la règle de la péremption, pour un achat du jour
    à cet emplacement. Elle suit l'emplacement tant qu'on ne l'a pas changée. Là où
-   l'aliment n'a pas de durée, la fiche dit « pas d'estimation », et la règle des
-   jours part d'aujourd'hui ; sans y toucher, le produit se range sans date.
+   l'aliment n'a pas de durée, la fiche dit « pas d'estimation », et les défileurs,
+   grisés, partent d'aujourd'hui ; sans y toucher, le produit se range sans date.
 4. **Le nombre** est un.
 
 ## La liste
@@ -146,6 +155,7 @@ qu'elle était. Ensuite, une erreur se corrige dans la vue du stock.
 - L'app tuée par Android au milieu d'une liste la retrouve entière.
 - Toute correction se fait aussi sans glisser le doigt, et se lit à voix haute par
   le lecteur d'écran.
+- Au premier essai, faire avancer la liste ne change aucune date par mégarde.
 
 ## Ce qui se reprendra après la mesure des tickets
 
