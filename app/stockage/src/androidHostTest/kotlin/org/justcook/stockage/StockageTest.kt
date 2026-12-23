@@ -2,14 +2,22 @@ package org.justcook.stockage
 
 import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteDatabaseCorruptException
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.junit.runner.RunWith
 import org.justcook.domaine.Allergene
+import org.justcook.domaine.Dimension
+import org.justcook.domaine.Dlc
 import org.justcook.domaine.Emplacement
+import org.justcook.domaine.EtatDlc
 import org.justcook.domaine.Foyer
 import org.justcook.domaine.Membre
 import org.justcook.domaine.MesuresDeLAliment
 import org.justcook.domaine.Mouvement
+import org.justcook.domaine.NatureDlc
 import org.justcook.domaine.Niveau
+import org.justcook.domaine.Peremption
 import org.justcook.domaine.Produit
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.Quantite.Precise
@@ -26,10 +34,13 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.time.Instant
 
 /** Le stockage sur le SQLite d'Android, sans téléphone. */
 @RunWith(RobolectricTestRunner::class)
 class StockageTest {
+    private val paris = TimeZoneContext.System.get("Europe/Paris")
+
     @Test
     fun le_journal_rouvert_rend_le_meme_stock() {
         val auteur = avecStockage { remplir() }
@@ -92,6 +103,60 @@ class StockageTest {
 
             assertNull(essayer(annulation(17)))
             assertEquals(Resultat.Valeur(Stock(Precise(320.0, ml))), stock(lotPrecis.id, mardiSoir))
+        }
+    }
+
+    @Test
+    fun un_journal_devenu_incalculable_ne_recoit_plus_de_mouvement() {
+        avecStockage {
+            val auteur = remplir()
+            enregistrer(creme.copy(dimension = Dimension.PIECE))
+            fun essayer(mouvement: Mouvement) = ajouter(mouvement.duLot(lotPrecis, auteur))
+            val deuxPieces = Precise(2.0, UniteDeBase.PIECE)
+
+            assertEquals(Refus.UNITE_INCOMPATIBLE, essayer(Mouvement.Ajustement(uuid(30).toString(), mardiSoir, deuxPieces)))
+            // Daté d'avant tout le journal, il s'y calculerait seul.
+            val avant = Mouvement.Ajout(uuid(31).toString(), Instant.parse("2026-12-20T18:00:00Z"), deuxPieces)
+            assertEquals(Refus.UNITE_INCOMPATIBLE, essayer(avant))
+            assertEquals(mouvementsDuLotPrecis.size, journal(lotPrecis.id).size)
+        }
+    }
+
+    @Test
+    fun la_date_d_un_lot_sans_achat_part_de_son_premier_ajout() {
+        avecStockage {
+            remplir()
+            enregistrer(lotEnNiveau.copy(emplacement = Emplacement.FRIGO, versions = Versions(mardi, mardi)))
+            fun date(fuseau: TimeZone) = peremption(lotEnNiveau.id, mardiSoir, fuseau)
+            fun estimee(jour: Int) = Resultat.Valeur(Peremption(Dlc(LocalDate(2027, 1, jour), NatureDlc.ESTIMEE), EtatDlc.OK))
+
+            assertEquals(estimee(10), date(paris))
+            assertEquals(estimee(11), date(TimeZoneContext.System.get("Pacific/Auckland"))) // là-bas, déjà mardi
+        }
+    }
+
+    @Test
+    fun un_lot_perime_est_douteux_et_reste_dans_la_liste() {
+        avecStockage {
+            remplir()
+            val finOuvert = Dlc(LocalDate(2026, 12, 25), NatureDlc.ESTIMEE)
+            fun le(jour: Int) = peremption(lotPrecis.id, Instant.parse("2026-12-${jour}T12:00:00Z"), paris)
+
+            assertEquals(Resultat.Valeur(Peremption(finOuvert, EtatDlc.PRESSE)), le(25))
+            assertEquals(Resultat.Valeur(Peremption(finOuvert, EtatDlc.DOUTEUX)), le(26))
+            assertEquals(setOf(lotPrecis, lotEnNiveau), lots().toSet())
+        }
+    }
+
+    @Test
+    fun sans_duree_connue_la_ou_il_est_un_lot_n_a_que_sa_date_lue() {
+        avecStockage {
+            remplir() // la crème n'a pas de durée au placard
+            val lue = Dlc(LocalDate(2027, 1, 10), NatureDlc.REELLE)
+
+            assertEquals(Resultat.Refuse(Refus.CONSERVATION_INCONNUE), peremption(lotEnNiveau.id, mardiSoir, paris))
+            enregistrer(lotEnNiveau.copy(dlc = lue))
+            assertEquals(Resultat.Valeur(Peremption(lue, EtatDlc.OK)), peremption(lotEnNiveau.id, mardiSoir, paris))
         }
     }
 

@@ -1,6 +1,7 @@
 package org.justcook.stockage
 
 import app.cash.sqldelight.db.SqlDriver
+import kotlinx.datetime.TimeZone
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.Conservation
 import org.justcook.domaine.Emplacement
@@ -11,6 +12,7 @@ import org.justcook.domaine.ModeDuLot
 import org.justcook.domaine.Mouvement
 import org.justcook.domaine.MouvementDuJournal
 import org.justcook.domaine.Origine
+import org.justcook.domaine.Peremption
 import org.justcook.domaine.Produit
 import org.justcook.domaine.Refus
 import org.justcook.domaine.Resultat
@@ -19,6 +21,7 @@ import org.justcook.domaine.Versions
 import org.justcook.domaine.calculerStock
 import org.justcook.domaine.conservationA
 import org.justcook.domaine.mode
+import org.justcook.domaine.peremption
 import org.justcook.stockage.base.Appareil
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -37,7 +40,8 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
     /**
      * Met la base au référentiel livré avec l'app (ADR-0027) : un aliment neuf
      * ou changé s'écrit, un aliment retiré garde sa ligne, datée, pour les lots
-     * qui le citent. Ceux de l'utilisateur ne bougent pas.
+     * qui le citent, et aucun ne perd de quoi compter leur stock (ADR-0028).
+     * Ceux de l'utilisateur ne bougent pas.
      */
     internal fun chargerReferentiel(heure: Instant) = base.transaction {
         val connus = base.alimentQueries.parOrigine(Origine.REFERENTIEL).executeAsList()
@@ -45,7 +49,10 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
         val livres = referentiel.aliments.associateBy { it.id }
         for ((id, livre) in livres) {
             val connu = connus[id]
-            val aliment = livre.enAliment(connu?.versions?.copy(supprimeLe = null) ?: Versions(heure, heure))
+            val aliment = when (connu) {
+                null -> livre.enAliment(Versions(heure, heure))
+                else -> livre.enAliment(connu.versions.copy(supprimeLe = null)).comptantComme(connu)
+            }
             if (aliment != connu) enregistrer(aliment.copy(versions = aliment.versions.copy(modifieLe = heure)))
         }
         for (retire in (connus - livres.keys).values.filter { it.versions.supprimeLe == null }) {
@@ -111,22 +118,18 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
 
     /**
      * Ajoute un mouvement au journal de son lot ; rend le refus de la règle du
-     * stock, et n'écrit rien, si le lot ne peut pas le compter. Un journal ne
-     * se réécrit pas : une annulation sans cible y rendrait le stock
-     * incalculable pour toujours.
+     * stock, et n'écrit rien, si le journal ne se calcule pas avec lui, à son
+     * heure comme à la fin. Un journal ne se réécrit pas : une annulation sans
+     * cible, ou une seconde unité, y rendrait le stock incalculable pour toujours.
      */
     fun ajouter(entree: MouvementDuJournal): Refus? = base.transactionWithResult {
         val mouvement = entree.mouvement
-        val cible = (mouvement as? Mouvement.Annulation)?.let { annulation ->
-            journal(entree.lotId).map { it.mouvement }.find { it.id == annulation.annuleId }
-        }
-        when (val essai = calculerStock(mode(entree.lotId), setOfNotNull(cible, mouvement), mouvement.horodatage)) {
-            is Resultat.Refuse -> essai.refus
-            is Resultat.Valeur -> {
-                base.mouvementQueries.ajouter(entree.enLigne())
-                null
-            }
-        }
+        val journal = mouvements(entree.lotId) + mouvement
+        val mode = mode(entree.lotId)
+        val refus = listOf(mouvement.horodatage, journal.maxOf { it.horodatage })
+            .firstNotNullOfOrNull { (calculerStock(mode, journal, it) as? Resultat.Refuse)?.refus }
+        if (refus == null) base.mouvementQueries.ajouter(entree.enLigne())
+        refus
     }
 
     /** Le journal d'un lot, dans l'ordre où la base le rend : la règle du stock le trie. */
@@ -135,12 +138,38 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
 
     /** Le stock d'un lot à [heure], calculé par le domaine depuis le journal enregistré. */
     fun stock(lotId: Uuid, heure: Instant): Resultat<Stock> = base.transactionWithResult {
-        calculerStock(mode(lotId), journal(lotId).map { it.mouvement }.toSet(), heure)
+        calculerStock(mode(lotId), mouvements(lotId), heure)
     }
 
-    private fun mode(lotId: Uuid): ModeDuLot {
-        val lot = requireNotNull(lot(lotId)) { "lot inconnu : $lotId" }
-        val aliment = checkNotNull(aliment(lot.alimentId)) { "aliment inconnu : ${lot.alimentId}" }
-        return lot.mode(aliment, lot.produitId?.let(::produit))
+    /**
+     * La péremption d'un lot à [heure], dans [fuseau], avec la conservation de
+     * son aliment ; un refus si rien ne la dit et qu'aucune date ne s'est lue.
+     */
+    fun peremption(lotId: Uuid, heure: Instant, fuseau: TimeZone): Resultat<Peremption> = base.transactionWithResult {
+        val lot = lotConnu(lotId)
+        lot.peremption(mouvements(lotId), conservation(alimentDe(lot), lot.emplacement), heure, fuseau)
     }
+
+    private fun mouvements(lotId: Uuid): Set<Mouvement> = journal(lotId).map { it.mouvement }.toSet()
+
+    private fun mode(lotId: Uuid): ModeDuLot {
+        val lot = lotConnu(lotId)
+        return lot.mode(alimentDe(lot), lot.produitId?.let(::produit))
+    }
+
+    private fun lotConnu(id: Uuid): Lot = requireNotNull(lot(id)) { "lot inconnu : $id" }
+
+    private fun alimentDe(lot: Lot): Aliment = checkNotNull(aliment(lot.alimentId)) { "aliment inconnu : ${lot.alimentId}" }
+}
+
+/**
+ * Cet aliment d'une version plus récente, compté comme l'appareil le compte déjà :
+ * dans la dimension [connu], et avec un conditionnement type si [connu] en a un.
+ */
+private fun Aliment.comptantComme(connu: Aliment): Aliment {
+    val nouveau = mesures.conditionnementType.takeIf { dimension == connu.dimension }
+    return copy(
+        dimension = connu.dimension,
+        mesures = mesures.copy(conditionnementType = nouveau ?: connu.mesures.conditionnementType),
+    )
 }

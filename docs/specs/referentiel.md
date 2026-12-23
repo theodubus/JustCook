@@ -106,7 +106,11 @@ L'app porte `aliments.json` et `categories.json`, pas les extraits des sources.
 - un aliment neuf ou changé s'écrit, sous l'identifiant tiré de sa clé ; une clé
   ne se renomme donc pas ;
 - un aliment retiré n'est plus proposé, et les lots qui le citent gardent son nom ;
-- un aliment que l'utilisateur a créé ne bouge pas.
+- un aliment que l'utilisateur a créé ne bouge pas ;
+- un aliment que l'appareil connaît garde sa dimension, et ne perd pas son
+  conditionnement type, pour que le stock de ses lots se calcule toujours
+  ([ADR-0028](../../memory/decisions/ADR-0028-un-aliment-livre-garde-sur-l-appareil-sa-dimension.md)).
+  Compter autrement un aliment, c'est donc en livrer un autre, sous une autre clé.
 
 La durée d'un aliment à un emplacement suit la règle 6, et se refuse
 (`conservation-inconnue`) là où rien ne la dit. Un aliment de l'utilisateur prend
@@ -120,7 +124,8 @@ toutes les durées de l'aliment type de sa catégorie, ou aucune s'il en a donn�
   casse.
 - Théo a vu les durées que le projet écrit lui-même, et les catégories.
 - Une base neuve porte chaque aliment ; une version plus récente ne change que
-  les siens ; un lot garde le nom d'un aliment retiré.
+  les siens ; un lot garde le nom d'un aliment retiré, et son stock se calcule
+  encore quand une version compte autrement son aliment.
 
 ## Ce que cette spécification laisse de côté
 

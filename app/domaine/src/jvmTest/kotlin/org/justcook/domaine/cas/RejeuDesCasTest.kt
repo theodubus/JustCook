@@ -14,17 +14,16 @@ import kotlin.test.assertTrue
 private val reglesEcrites: Map<String, Regle> = mapOf(
     "confiance" to confiance,
     "conversions" to conversions,
+    "dlc" to dlc,
     "questions-du-jour" to questionsDuJour,
     "stock-journal" to stockJournal,
 )
 
 /**
- * Les règles que la phase 1 écrira, avec leur besoin au backlog. Une règle
- * écrite passe de cette liste à la précédente.
+ * Les règles spécifiées mais pas encore écrites, avec leur besoin au backlog.
+ * Une règle écrite passe de cette liste à la précédente.
  */
-private val reglesAEcrire: Map<String, String> = mapOf(
-    "dlc" to "B-0027",
-)
+private val reglesAEcrire: Map<String, String> = emptyMap()
 
 /** Le domaine rejoue tous les cas en données (ADR-0003). */
 class RejeuDesCasTest {

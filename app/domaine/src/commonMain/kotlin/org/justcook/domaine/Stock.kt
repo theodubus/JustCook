@@ -79,12 +79,10 @@ private const val SEUIL_ENTAME = 0.325
  * mouvements arrivent, ni un mouvement reçu deux fois n'y changent rien.
  */
 fun calculerStock(lot: ModeDuLot, journal: Set<Mouvement>, heure: Instant): Resultat<Stock> {
-    val passes = journal.filter { it.horodatage <= heure }
+    val passes = journal.passes(heure)
     val effets = passes.filter { it !is Mouvement.Annulation }
-    // Deux annulations du même mouvement comptent pour une (ADR-0021).
-    val annules = passes.filterIsInstance<Mouvement.Annulation>().map { it.annuleId }.toSet()
-    if (!effets.map { it.id }.containsAll(annules)) return Resultat.Refuse(Refus.ANNULATION_INVALIDE)
-    val comptes = effets.filter { it.id !in annules }.sortedWith(compareBy({ it.horodatage }, { it.id }))
+    if (!effets.map { it.id }.containsAll(passes.annules())) return Resultat.Refuse(Refus.ANNULATION_INVALIDE)
+    val comptes = passes.comptes()
     return when (lot) {
         is ModeDuLot.Precis -> comptes.rejouer(0.0, lot::apres)
             .transformer { reste -> Stock(if (reste < NEGLIGEABLE) null else Precise(reste, lot.unite)) }
@@ -92,6 +90,18 @@ fun calculerStock(lot: ModeDuLot, journal: Set<Mouvement>, heure: Instant): Resu
             .transformer { niveau -> Stock(niveau?.let { Quantite.EnNiveau(it) }) }
     }
 }
+
+/** Les mouvements qui ont eu lieu à [heure]. */
+internal fun Set<Mouvement>.passes(heure: Instant): List<Mouvement> = filter { it.horodatage <= heure }
+
+/** Ceux qui comptent, dans leur ordre : ni les annulations, ni ce qu'elles annulent. */
+internal fun List<Mouvement>.comptes(): List<Mouvement> {
+    val annules = annules()
+    return filter { it !is Mouvement.Annulation && it.id !in annules }.sortedWith(compareBy({ it.horodatage }, { it.id }))
+}
+
+/** Deux annulations du même mouvement comptent pour une (ADR-0021). */
+private fun List<Mouvement>.annules(): Set<String> = filterIsInstance<Mouvement.Annulation>().map { it.annuleId }.toSet()
 
 /** Applique les mouvements un à un, jusqu'au premier refus. */
 private fun <T> List<Mouvement>.rejouer(depart: T, apres: (T, Mouvement) -> Resultat<T>): Resultat<T> =

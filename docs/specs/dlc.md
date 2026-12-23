@@ -20,7 +20,8 @@ Elle rend :
 - `etat` : `ok`, `presse` ou `douteux`.
 
 Le refus : `conservation-inconnue`. À défaut d'achat connu, la date du
-premier ajout tient lieu de `achete_le`.
+premier ajout qui compte tient lieu de `achete_le` ; sans ajout, celle où le lot
+a été créé.
 
 ## Les règles
 

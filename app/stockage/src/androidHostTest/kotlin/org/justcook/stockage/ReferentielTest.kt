@@ -11,11 +11,16 @@ import org.justcook.domaine.Conservation
 import org.justcook.domaine.Dimension
 import org.justcook.domaine.Emplacement
 import org.justcook.domaine.MesuresDeLAliment
+import org.justcook.domaine.Mouvement
+import org.justcook.domaine.Niveau
 import org.justcook.domaine.Origine
+import org.justcook.domaine.Quantite.EnNiveau
 import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Refus
 import org.justcook.domaine.Regime
 import org.justcook.domaine.Resultat
+import org.justcook.domaine.Stock
+import org.justcook.domaine.UniteDeBase
 import org.justcook.domaine.Versions
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -143,6 +148,58 @@ class ReferentielTest {
             assertEquals(Versions(mardi, mardi), duReferentiel("navet").versions)
             assertEquals(sauceMaison(), aliment(sauceMaison().id))
             assertEquals(4, aliments().size)
+        }
+    }
+
+    /** Le référentiel d'une version : un seul aliment, compté dans [dimension], et son achat type. */
+    private fun fromage(nom: String, dimension: String, achat: String?) = Referentiel(
+        aliments = """[{"cle": "feta", "noms": {"fr": "$nom"}, "synonymes": {"fr": []}, "categorie": "fromage",
+            "rayon": "frais", "dimension": "$dimension", "conservation": {}, "mesures": {},
+            "etiquettes_regime": [], "allergenes": [] ${achat?.let { """, "conditionnement_type": $it""" }.orEmpty()}}]""",
+        categories = "[]",
+    )
+
+    @Test
+    fun une_version_qui_compte_autrement_un_aliment_laisse_ses_lots_calculables() {
+        val pese = lotPrecis.copy(alimentId = idDuReferentiel("feta"))
+        val entame = lotEnNiveau.copy(alimentId = pese.alimentId)
+        val grammes = { valeur: Double -> Precise(valeur, UniteDeBase.GRAMME) }
+        avecStockage(fromage("feta", "masse", """{"valeur": 200, "unite": "g"}""")) {
+            chargerReferentiel(lundi)
+            val auteur = auteur(lundi)
+            listOf(pese, entame).forEach(::enregistrer)
+            assertNull(ajouter(Mouvement.Ajout(uuid(60).toString(), lundi, grammes(300.0)).duLot(pese, auteur)))
+            assertNull(ajouter(Mouvement.Ajout(uuid(61).toString(), lundi, EnNiveau(Niveau.PLEIN)).duLot(entame, auteur)))
+            assertNull(ajouter(Mouvement.Consommation(uuid(62).toString(), mardi, grammes(100.0)).duLot(entame, auteur)))
+        }
+
+        val suivantes = listOf(
+            fromage("feta grecque", "piece", """{"valeur": 1, "unite": "piece"}"""),
+            fromage("feta grecque", "piece", achat = null),
+            fromage("feta grecque", "masse", achat = null),
+        )
+        for (suivante in suivantes) {
+            avecStockage(suivante) {
+                chargerReferentiel(mardi)
+
+                assertEquals(Resultat.Valeur(Stock(grammes(300.0))), stock(pese.id, mardiSoir))
+                assertEquals(Resultat.Valeur(Stock(EnNiveau(Niveau.ENTAME))), stock(entame.id, mardiSoir))
+                assertEquals(mapOf("fr" to "feta grecque"), duReferentiel("feta").noms)
+            }
+        }
+    }
+
+    @Test
+    fun un_achat_type_corrige_ou_ajoute_suit_la_version() {
+        val achats = listOf(null, 200.0, 150.0)
+        for (achat in achats) {
+            avecStockage(fromage("feta", "masse", achat?.let { """{"valeur": $it, "unite": "g"}""" })) {
+                chargerReferentiel(lundi)
+                assertEquals(
+                    achat?.let { Precise(it, UniteDeBase.GRAMME) },
+                    duReferentiel("feta").mesures.conditionnementType,
+                )
+            }
         }
     }
 
