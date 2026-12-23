@@ -10,9 +10,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## Prochaines étapes
 
-- La pull request 26 est bloquée par le découpage du commit add5a25ce5. Si Théo valide D-0066 : le
-  refaire en deux, sur `claude/premier-essai` (J-2026-12-23-AE), et fusionner ; si la session
-  cloud refuse la fusion, Théo l'autorise ou la fait.
+- T-0043 : la pull request 26 est bloquée par le découpage du commit add5a25ce5. Théo a
+  validé D-0066 : publier la copie corrigée sur `claude/premier-essai`, et la fusionner ; si
+  la session cloud refuse la fusion, Théo l'autorise ou la fait.
 - L-0013 : reste la demande de la séance (T-0042), au retour de Théo, vers le 29 décembre,
   avec l'APK et `docs/essais/premier-essai.md`. T-0010 s'y joint ; son app d'essai est sur
   `proto/essai-lecture`, jamais fusionnée.
