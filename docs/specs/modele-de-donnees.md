@@ -114,7 +114,7 @@ Un article du commerce, rattaché à un aliment.
 | `marque` ? | texte | |
 | `libelle` ? | texte | le nom sur l'emballage |
 | `conditionnement` ? | Quantité précise | 250 g, 20 cl convertis en 200 ml |
-| `unites_par_paquet` ? | entier | un pack de six œufs |
+| `unites_par_paquet` ? | entier | les portions du paquet : quatre pour « 4 x 125 g » ([vue du stock](vue-du-stock.md)) |
 | `off` ? | {`code`, `lu_le`} | le lien vers Open Food Facts, pour l'attribution |
 
 ### Lot (phase 0)
@@ -132,8 +132,14 @@ depuis ses mouvements.
 | `dlc` ? | date | |
 | `dlc_nature` ? | `reelle` ou `estimee` | une photo de la date la rend réelle |
 | `ouvert_le` ? | date | raccourcit la DLC estimée |
+| `garde_depuis` ? | date | le jour où il est entré au congélateur, ou en est sorti : sa durée en repart ([ADR-0030](../../memory/decisions/ADR-0030-l-age-d-un-lot-repart-du-jour-ou-il-entre-au-conge.md)) |
+| `question_le` ? | date | le jour où l'app a demandé, pour la dernière fois, ce qu'il en reste |
 | `confirme_le` | instant | la dernière confirmation, d'où la confiance se calcule |
 | `confirme_par` | Source | la source de cette confirmation |
+
+`ouvert_le`, `confirme_le` et `confirme_par` se relisent du journal à chaque mouvement
+écrit ou annulé
+([ADR-0034](../../memory/decisions/ADR-0034-l-ouverture-et-la-confiance-d-un-lot-se-relisent-d.md)).
 
 « Douteux », « presse » et la confiance ne sont pas des champs : le domaine
 les calcule, à l'heure qu'on lui donne. Un mouvement d'une autre forme que

@@ -74,4 +74,10 @@ class PeremptionTest {
             ouvert.peremption(emptySet(), troisACinqJours, le10, paris),
         )
     }
+
+    @Test
+    fun congele_ou_decongele_le_lot_se_garde_a_compter_de_ce_jour() {
+        val sorti = lot.copy(acheteLe = LocalDate(2026, 10, 1), gardeDepuis = LocalDate(2026, 11, 9))
+        assertEquals(LocalDate(2026, 11, 12), sorti.dateEstimee())
+    }
 }

@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "nom": "reste-affiche",
+  "specification": "vue-du-stock.md",
+  "cas": [
+    {
+      "id": "oeufs",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "piece",
+        "range": {
+          "valeur": 6,
+          "unite": "piece"
+        },
+        "reste": {
+          "valeur": 4,
+          "unite": "piece"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "compte": 4
+      }
+    },
+    {
+      "id": "yaourts-en-pots",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "masse",
+        "range": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 375,
+          "unite": "g"
+        },
+        "ouvert": false,
+        "portions": 4
+      },
+      "attendu": {
+        "compte": 3
+      }
+    },
+    {
+      "id": "douze",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "piece",
+        "range": {
+          "valeur": 12,
+          "unite": "piece"
+        },
+        "reste": {
+          "valeur": 12,
+          "unite": "piece"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "compte": 12
+      }
+    },
+    {
+      "id": "au-dela-de-douze",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "piece",
+        "range": {
+          "valeur": 36,
+          "unite": "piece"
+        },
+        "reste": {
+          "valeur": 36,
+          "unite": "piece"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "ferme"
+      },
+      "note": "Trente-six biscottes ne se comptent pas une à une."
+    },
+    {
+      "id": "pieces-sans-contenu",
+      "regle": "Ce qui se compte, une pièce ou une portion, jusqu'à douze par paquet, montre un nombre.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "piece",
+        "range": {
+          "niveau": "plein"
+        },
+        "reste": {
+          "niveau": "plein"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "ferme"
+      },
+      "note": "Sans contenu lu, le paquet se suit par son état."
+    },
+    {
+      "id": "piece-entamee",
+      "regle": "Une pièce entamée compte pour une.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "piece",
+        "range": {
+          "valeur": 3,
+          "unite": "piece"
+        },
+        "reste": {
+          "valeur": 1.5,
+          "unite": "piece"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "compte": 2
+      }
+    },
+    {
+      "id": "portion-entamee",
+      "regle": "Une pièce entamée compte pour une.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "masse",
+        "range": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 400,
+          "unite": "g"
+        },
+        "ouvert": false,
+        "portions": 4
+      },
+      "attendu": {
+        "compte": 4
+      }
+    },
+    {
+      "id": "ferme",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "masse",
+        "range": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 500,
+          "unite": "g"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "ferme"
+      }
+    },
+    {
+      "id": "ouvert-et-plein",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "masse",
+        "range": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "entame"
+      }
+    },
+    {
+      "id": "quantite-entamee",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "masse",
+        "range": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 900,
+          "unite": "g"
+        },
+        "ouvert": false
+      },
+      "attendu": {
+        "etat": "entame"
+      }
+    },
+    {
+      "id": "a-la-limite",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "masse",
+        "range": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 325,
+          "unite": "g"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "entame"
+      }
+    },
+    {
+      "id": "sous-la-limite",
+      "regle": "Un paquet est fermé, entamé, ou presque fini quand il reste moins d'un tiers (32,5 %) de ce qui a été rangé.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "masse",
+        "range": {
+          "valeur": 1000,
+          "unite": "g"
+        },
+        "reste": {
+          "valeur": 324,
+          "unite": "g"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "presque-fini"
+      }
+    },
+    {
+      "id": "niveau-entame",
+      "regle": "Un paquet au niveau garde le sien : entamé, ou presque fini.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "masse",
+        "range": {
+          "niveau": "plein"
+        },
+        "reste": {
+          "niveau": "entame"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "entame"
+      }
+    },
+    {
+      "id": "niveau-presque-fini",
+      "regle": "Un paquet au niveau garde le sien : entamé, ou presque fini.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "dimension": "masse",
+        "range": {
+          "niveau": "plein"
+        },
+        "reste": {
+          "niveau": "presque-fini"
+        },
+        "ouvert": true
+      },
+      "attendu": {
+        "etat": "presque-fini"
+      }
+    }
+  ]
+}

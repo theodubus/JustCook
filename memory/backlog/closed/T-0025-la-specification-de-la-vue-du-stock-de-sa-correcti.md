@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0025 — La spécification de la vue du stock, de sa correction et de ses questions est approuvée
 
-> statut : ouvert · origine : D-0056@d6605231 · besoin : B-0036 · lu : backlog@e04638b8
+> statut : fait · origine : D-0056@d6605231 · besoin : B-0036 · lu : backlog@e04638b8 · ref : D-0064
 
 Trois points connus que la spécification doit régler :
 
@@ -33,7 +33,7 @@ et à lui proposer :
 
 ## Fait quand
 
-- [ ] elle dit le parcours principal, geste par geste, et leur nombre (règle R1)
-- [ ] elle dit ce que montre un lot sans date connue, et comment toute saisie se corrige ou s'annule
-- [ ] elle dit les trois chemins de D-0062, les gestes de chacun, et ce qui attend la phase 2
-- [ ] Théo l'a approuvée par une demande
+- [x] elle dit le parcours principal, geste par geste, et leur nombre (règle R1)
+- [x] elle dit ce que montre un lot sans date connue, et comment toute saisie se corrige ou s'annule
+- [x] elle dit les trois chemins de D-0062, les gestes de chacun, et ce qui attend la phase 2
+- [x] Théo l'a approuvée par une demande

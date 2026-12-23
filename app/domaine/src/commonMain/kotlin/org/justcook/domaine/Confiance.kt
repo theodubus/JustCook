@@ -40,6 +40,21 @@ data class Confiance(val valeur: Double) {
         }
 }
 
+/** La catégorie des surgelés, au référentiel. */
+private const val SURGELES = "surgele"
+
+/** Celle du frais : l'app doute vite d'une catégorie que sa version ne connaît plus. */
+private const val DEMI_VIE_INCONNUE = 3.0
+
+/**
+ * En combien de jours la confiance d'un lot de cette [categorie] baisse de
+ * moitié ; au congélateur, à la vitesse des surgelés, quel que soit l'aliment.
+ */
+fun List<Categorie>.demiVieJours(categorie: String, emplacement: Emplacement): Double {
+    val cle = if (emplacement == Emplacement.CONGELATEUR) SURGELES else categorie
+    return firstOrNull { it.cle == cle }?.demiVieJours ?: DEMI_VIE_INCONNUE
+}
+
 /**
  * La confiance, à [heure], d'un lot confirmé pour la dernière fois à
  * [confirmeLe] : elle baisse de moitié à chaque demi-vie de sa catégorie.

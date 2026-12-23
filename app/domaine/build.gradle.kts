@@ -129,6 +129,7 @@ tasks.register<JavaExec>("pitest") {
         "--jvmArgs", "-Djustcook.cas=${cas.asFile.path}",
         "--outputFormats", "XML,HTML",
         "--timestampedReports", "false",
+        "--threads", Runtime.getRuntime().availableProcessors().toString(),
         "--failWhenNoMutations", "false", // une règle au moins, à partir de la phase 1
     )
 }

@@ -55,8 +55,8 @@ par une photo de la date, raccourcie à l'ouverture.
 
 ## Ce que la règle laisse de côté
 
-- Le passage d'un emplacement à l'autre (mettre la viande au congélateur),
-  qui demande la date de chaque passage : une règle à part, quand la saisie
-  le permettra.
+- Le passage d'un emplacement à l'autre (mettre la viande au congélateur) : c'est la
+  [vue du stock](vue-du-stock.md), règles 18 à 20, qui le règle. Congelé ou décongelé,
+  un lot se garde à compter de ce jour, `garde_depuis`, qui remplace `achete_le` ici.
 - Les durées de conservation elles-mêmes, qui viennent du référentiel
   d'aliments (B-0026).

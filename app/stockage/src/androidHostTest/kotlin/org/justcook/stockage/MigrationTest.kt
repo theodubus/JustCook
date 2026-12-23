@@ -5,10 +5,14 @@ import app.cash.sqldelight.db.AfterVersion
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
+import kotlinx.datetime.LocalDate
 import org.junit.runner.RunWith
+import org.justcook.domaine.ListeARanger
+import org.justcook.domaine.Lot
 import org.justcook.domaine.Niveau
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.Quantite.Precise
+import org.justcook.domaine.Reglages
 import org.justcook.domaine.Resultat
 import org.justcook.domaine.Stock
 import org.justcook.stockage.base.Base
@@ -20,7 +24,9 @@ import kotlin.test.assertEquals
  * Une base écrite par une version passée de l'app s'ouvre avec la suivante, et
  * garde tout. `base-v1.sql` est une base de la version 1, remplie par
  * [remplir] puis figée : elle ne se régénère pas. Une version neuve du schéma
- * ajoute la sienne à côté.
+ * ajoute la sienne à côté : `base-v2.sql` porte en plus [listeDEssai], et
+ * `base-v3.sql` [listeEnRecherche] et un réglage changé, et `base-v4.sql` un lot
+ * congelé, que l'app a demandé.
  */
 @RunWith(RobolectricTestRunner::class)
 class MigrationTest {
@@ -51,11 +57,11 @@ class MigrationTest {
         }
     }
 
-    private fun assertRienDePerdu(pilote: SqlDriver) = Stockage(pilote, sansAliment).run {
+    private fun assertRienDePerdu(pilote: SqlDriver, precis: Lot = lotPrecis) = Stockage(pilote, sansAliment).run {
         assertEquals(Resultat.Valeur(Stock(Precise(170.0, ml))), stock(lotPrecis.id, mardiSoir))
         assertEquals(Resultat.Valeur(Stock(Quantite.EnNiveau(Niveau.PRESQUE_FINI))), stock(lotEnNiveau.id, mardiSoir))
         assertEquals(mouvementsDuLotPrecis.toSet(), journal(lotPrecis.id).map { it.mouvement }.toSet())
-        assertEquals(setOf(lotPrecis, lotEnNiveau), lots().toSet())
+        assertEquals(setOf(precis, lotEnNiveau), lots().toSet())
         assertEquals(listOf(creme), aliments())
         assertEquals(listOf(pot), produits())
         assertEquals(1, membre(auteur(mardi).membreId)?.let { foyer(it.foyerId) }?.couvertsDefaut)
@@ -65,6 +71,50 @@ class MigrationTest {
     fun une_base_de_la_version_1_s_ouvre_avec_le_schema_de_l_app() {
         poserBase(1)
         avecPilote { assertRienDePerdu(it) }
+        avecStockage {
+            assertEquals(ListeARanger(), listeEnCours())
+            garder(listeDEssai)
+        }
+        avecStockage { assertEquals(listeDEssai, listeEnCours()) }
+    }
+
+    @Test
+    fun une_base_de_la_version_2_garde_aussi_la_liste_en_cours() {
+        poserBase(2)
+        avecPilote(Suivant) { pilote ->
+            assertRienDePerdu(pilote)
+            assertEquals(listeDEssai, Stockage(pilote, sansAliment).listeEnCours())
+        }
+    }
+
+    @Test
+    fun une_base_de_la_version_2_prend_les_reglages_de_l_app() {
+        poserBase(2)
+        avecStockage {
+            assertEquals(Reglages(), reglages())
+            regler(Reglages(openFoodFacts = false))
+        }
+        avecStockage { assertEquals(Reglages(openFoodFacts = false), reglages()) }
+    }
+
+    @Test
+    fun une_base_de_la_version_3_garde_aussi_les_reglages_et_les_recherches() {
+        poserBase(3)
+        avecPilote(Suivant) { pilote ->
+            assertRienDePerdu(pilote)
+            Stockage(pilote, sansAliment).run {
+                assertEquals(listeEnRecherche, listeEnCours())
+                assertEquals(Reglages(openFoodFacts = false), reglages())
+            }
+        }
+    }
+
+    @Test
+    fun une_base_de_la_version_4_garde_aussi_le_congelateur_et_les_questions() {
+        poserBase(4)
+        avecPilote(Suivant) { pilote ->
+            assertRienDePerdu(pilote, lotPrecis.copy(gardeDepuis = LocalDate(2026, 12, 22), questionLe = LocalDate(2026, 12, 20)))
+        }
     }
 
     @Test

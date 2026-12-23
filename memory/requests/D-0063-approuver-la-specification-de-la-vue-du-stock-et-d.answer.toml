@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0063-approuver-la-specification-de-la-vue-du-stock-et-d.md, dont l'empreinte suit.
+reponse = "refuser"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "Je ne valide pas la maquette, c'est pas le plus intuitif\n\nDeja pas besoin de deux boutons \"fini\" et \"jeté\" car le résultat est le même\n\nEnsuite si on doit faire valider plusieurs choses en même temps, alors potentiellement tout afficher sur un seul écran (encore là/plus la) par ligne et finalement valider à la fin tout d'un coup (avec de valeurs par defaut probables) (et uniquement dans la liste ce qui presse le plus de savoir)"
+empreinte = "sha256:df6bbb70b515f2095b9127b9c2f31ab3bafe437c81f50c5ca58aeba3c6cb672c"

@@ -5,14 +5,17 @@ kotlin = "2.5.0"
 compose = "1.13.0"
 activity = "1.13.1"
 androidx-test = "1.7.0"
+camerax = "1.7.0"
 junit4 = "4.13.2"
 junit-jupiter = "6.1.3"
+kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.9.0"
 kotlinx-serialization = "1.13.0"
 pit = "1.31.1"
 pit-junit5 = "1.2.3"
 robolectric = "4.18.1"
 sqldelight = "2.4.1"
+zxing-cpp = "3.2.2"
 android-compile = "37"
 android-compile-mineure = "1"
 android-cible = "37"
@@ -20,6 +23,9 @@ android-min = "26"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
+androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "camerax" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose" }
@@ -31,6 +37,8 @@ junit4 = { module = "junit:junit", version.ref = "junit4" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit-jupiter" }
 junit-lanceur = { module = "org.junit.platform:junit-platform-launcher" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 pit-commande = { module = "org.pitest:pitest-command-line", version.ref = "pit" }
@@ -38,6 +46,7 @@ pit-junit5 = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pit-ju
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
 sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqldelight" }
+zxing-cpp = { module = "io.github.zxing-cpp:android", version.ref = "zxing-cpp" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

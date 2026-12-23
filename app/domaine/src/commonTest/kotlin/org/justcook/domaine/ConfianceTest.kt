@@ -29,4 +29,14 @@ class ConfianceTest {
             assertFailsWith<IllegalArgumentException> { calculerConfiance(heure - 1.days, Source.TICKET, fausse, heure) }
         }
     }
+
+    @Test
+    fun au_congelateur_la_confiance_baisse_comme_celle_des_surgeles() {
+        val categories = listOf(Categorie("volaille", emptyMap(), 3.0, chere = true), Categorie("surgele", emptyMap(), 90.0, chere = false))
+        assertEquals(3.0, categories.demiVieJours("volaille", Emplacement.FRIGO))
+        assertEquals(3.0, categories.demiVieJours("volaille", Emplacement.PLACARD))
+        assertEquals(90.0, categories.demiVieJours("volaille", Emplacement.CONGELATEUR))
+        // Une catégorie retirée par une version plus récente ne bloque pas le stock.
+        assertEquals(3.0, categories.drop(1).demiVieJours("volaille", Emplacement.FRIGO))
+    }
 }

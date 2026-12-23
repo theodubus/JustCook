@@ -37,3 +37,6 @@ INSERT INTO mouvement VALUES ?;
 
 duLot:
 SELECT * FROM mouvement WHERE lot_id = ?;
+
+desLotsPresents:
+SELECT mouvement.* FROM mouvement JOIN lot ON lot.id = mouvement.lot_id WHERE lot.supprime_le IS NULL;

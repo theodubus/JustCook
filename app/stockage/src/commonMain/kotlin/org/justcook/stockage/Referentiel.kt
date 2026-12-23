@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.Allergene
+import org.justcook.domaine.Categorie
 import org.justcook.domaine.Dimension
 import org.justcook.domaine.MesuresDeLAliment
 import org.justcook.domaine.Origine
@@ -24,14 +25,23 @@ private val lecture = Json { ignoreUnknownKeys = true }
 /** Le référentiel, depuis le contenu de `aliments.json` et de `categories.json`. */
 class Referentiel(aliments: String, categories: String) {
     internal val aliments = lecture.decodeFromString<List<AlimentLivre>>(aliments)
-    private val alimentsTypes = lecture.decodeFromString<List<CategorieLivree>>(categories).associate { it.cle to it.alimentType }
+    private val categoriesLivrees = lecture.decodeFromString<List<CategorieLivree>>(categories)
+    private val alimentsTypes = categoriesLivrees.associate { it.cle to it.alimentType }
+
+    val categories: List<Categorie> = categoriesLivrees.map { Categorie(it.cle, it.noms, it.demiVieJours, it.chere) }
 
     /** L'aliment dont la conservation vaut pour ceux que l'utilisateur crée dans [categorie]. */
     internal fun alimentType(categorie: String): Uuid? = alimentsTypes[categorie]?.let(::idDuReferentiel)
 }
 
 @Serializable
-private data class CategorieLivree(val cle: String, @SerialName("aliment_type") val alimentType: String)
+private data class CategorieLivree(
+    val cle: String,
+    val noms: Map<String, String>,
+    @SerialName("demi_vie_jours") val demiVieJours: Double,
+    val chere: Boolean,
+    @SerialName("aliment_type") val alimentType: String,
+)
 
 @Serializable
 internal data class MesureLivree(val valeur: Double)

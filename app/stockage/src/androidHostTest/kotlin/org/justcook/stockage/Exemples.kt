@@ -11,9 +11,12 @@ import org.justcook.domaine.Allergene
 import org.justcook.domaine.Conservation
 import org.justcook.domaine.Dimension
 import org.justcook.domaine.Dlc
+import org.justcook.domaine.Emballage
 import org.justcook.domaine.Emplacement
 import org.justcook.domaine.FicheOpenFoodFacts
 import org.justcook.domaine.FormeDuLot
+import org.justcook.domaine.LigneARanger
+import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.Lot
 import org.justcook.domaine.MesuresDeLAliment
 import org.justcook.domaine.Mouvement
@@ -140,6 +143,28 @@ val mouvementsDuLotEnNiveau = listOf(
     Mouvement.Ajout(uuid(20).toString(), lundi, Quantite.EnNiveau(Niveau.PLEIN)),
     Mouvement.Ajustement(uuid(21).toString(), mardi, Quantite.EnNiveau(Niveau.ENTAME)),
     Mouvement.Consommation(uuid(22).toString(), Instant.parse("2026-12-22T12:00:00Z"), Precise(50.0, ml)),
+)
+
+/** Une liste en cours : un produit que rien ne nomme encore, et un aliment corrigé. */
+val listeDEssai = ListeARanger(
+    lignes = listOf(
+        LigneARanger(uuid(50), alimentId = null, emballage = Emballage("96385074", libelle = "Gaspacho"), acheteLe = LocalDate(2026, 12, 22)),
+        LigneARanger(
+            id = uuid(51),
+            alimentId = creme.id,
+            acheteLe = LocalDate(2026, 12, 21),
+            nombre = 2,
+            emplacementCorrige = Emplacement.FRIGO,
+            contenuCorrige = Precise(200.0, ml),
+            dateCorrigee = LocalDate(2027, 1, 4),
+        ),
+    ),
+    ouverte = uuid(51),
+)
+
+/** La même, dont le premier produit se cherche encore, entre deux aliments possibles. */
+val listeEnRecherche = listeDEssai.copy(
+    lignes = listeDEssai.lignes.mapIndexed { rang, ligne -> if (rang == 0) ligne.copy(aChercher = true, choix = listOf(creme.id)) else ligne },
 )
 
 val mardiSoir = Instant.parse("2026-12-22T20:00:00Z")

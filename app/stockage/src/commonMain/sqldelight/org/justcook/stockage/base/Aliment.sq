@@ -46,3 +46,7 @@ SELECT * FROM aliment WHERE supprime_le IS NULL;
 
 parOrigine:
 SELECT * FROM aliment WHERE origine = ?;
+
+-- Les supprimés compris : des lots les citent encore.
+tous:
+SELECT * FROM aliment;

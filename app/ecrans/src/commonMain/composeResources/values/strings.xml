@@ -2,10 +2,216 @@
 <!-- Le catalogue des textes de l'app. Le français est la langue de
      référence (ADR-0011) : une autre langue s'ajoute dans values-xx. -->
 <resources>
-    <string name="accueil_titre">JustCook</string>
-    <string name="accueil_question">Qu’est-ce qu’on mange ce soir ?</string>
+    <!-- Le code de la langue de ce catalogue : celle des noms d’aliments. -->
+    <string name="langue">fr</string>
+
+    <string name="accueil_titre">Mon stock</string>
     <string name="accueil_stock_vide">Ton stock est vide pour l’instant.</string>
+    <string name="accueil_scanner">Scanner</string>
+    <string name="accueil_ajouter">Ajouter sans code-barres</string>
+    <plurals name="accueil_reprendre">
+        <item quantity="one">Reprendre la liste, %1$d ligne</item>
+        <item quantity="other">Reprendre la liste, %1$d lignes</item>
+    </plurals>
+    <string name="accueil_ouverture">Stock ouvert en %1$d ms</string>
+    <string name="accueil_chercher">Chercher</string>
+    <string name="accueil_menu">Plus</string>
+    <string name="accueil_points">⋮</string>
+    <string name="accueil_a_finir">À finir bientôt</string>
+    <string name="aliment_en_nombre">%1$s ×%2$d</string>
+    <string name="stock_en_nombre">×%1$d</string>
+    <string name="stock_un_entame">un %1$s</string>
+    <string name="stock_probablement">probablement %1$s</string>
+    <string name="stock_peut_etre">peut-être %1$s</string>
+    <string name="stock_pas_entame">pas entamé</string>
+    <string name="stock_entame">entamé</string>
+    <string name="stock_presque_fini">presque fini</string>
+    <string name="stock_plus_la">plus là</string>
+    <string name="stock_encore_la">encore là</string>
+    <string name="stock_replier">Replier</string>
+    <string name="stock_deplier">Déplier</string>
+    <string name="stock_rien_trouve">Rien de ce nom dans le stock.</string>
+    <string name="stock_chercher_un_produit">Chercher un produit</string>
+    <plurals name="mises_a_jour_notees">
+        <item quantity="one">%1$d mise à jour notée</item>
+        <item quantity="other">%1$d mises à jour notées</item>
+    </plurals>
+
+    <string name="etat_pas_entame">Pas entamé</string>
+    <string name="etat_entame">Entamé</string>
+    <string name="etat_presque_fini">Presque fini</string>
+    <string name="etat_plus_la">Plus là</string>
+    <string name="stock_fiche_reste">Ce qu’il en reste</string>
+    <string name="stock_fiche_emplacement">Rangé dans</string>
+    <string name="stock_fiche_date">Date</string>
+    <string name="stock_fiche_paquet">Paquet %1$d</string>
+    <string name="stock_fiche_quantite">Quantité</string>
+    <string name="stock_fiche_autre_aliment">Ce n’est pas le bon aliment</string>
+    <string name="stock_fiche_histoire">Ce qui s’est passé</string>
+
+    <string name="reste_question">Il en reste ?</string>
+    <plurals name="reste_a_valider">
+        <item quantity="one">Valider la mise à jour proposée</item>
+        <item quantity="other">Valider les %1$d mises à jour proposées</item>
+    </plurals>
+    <string name="reste_jai_utilise">J’ai utilisé</string>
+    <string name="reste_jai_aussi_utilise">J’ai aussi utilisé</string>
+    <string name="reste_titre">Ce qu’il reste</string>
+    <string name="reste_revenir">Revenir au stock</string>
+    <string name="reste_corriger">L’app a déjà répondu : corrige ce qui est faux.</string>
+    <string name="reste_rien_de_coche">Rien n’est coché : touche ce qui a servi.</string>
+    <string name="reste_encore_la">Encore là</string>
+    <string name="reste_nombre">reste %1$d</string>
+    <string name="reste_combien_de_paquets">Combien de paquets ?</string>
+    <string name="reste_paquets_sur">%1$d sur %2$d</string>
+    <string name="reste_paquets_partis">%1$s (%2$d sur %3$d)</string>
+    <string name="reste_sort">Sort du stock : %1$s</string>
+    <string name="reste_sortent">Sortent du stock : %1$s</string>
+    <string name="reste_liste">%1$s, %2$s</string>
+    <string name="reste_rien_ne_sort">Rien ne sort du stock.</string>
+    <string name="reste_touche">Touche ce que tu as utilisé.</string>
+    <plurals name="reste_valider">
+        <item quantity="one">Valider la mise à jour</item>
+        <item quantity="other">Valider les %1$d mises à jour</item>
+    </plurals>
+    <string name="raison_restait">%1$d %2$s</string>
+    <string name="raison_a_finir">à finir aujourd’hui</string>
+    <string name="raison_ouvert">ouvert %1$s</string>
+    <string name="raison_achete">acheté %1$s</string>
+    <string name="raison_paquet_entame">le paquet entamé</string>
+    <string name="raison_premier_a_finir">le premier à finir</string>
+
+    <string name="changements_titre">Derniers changements</string>
+    <string name="changements_aucun">Rien n’a changé depuis trente jours.</string>
+    <string name="changement_range">rangé</string>
+    <string name="changement_range_reste">rangé, %1$s</string>
+    <string name="changement_de_moins">%1$s de moins</string>
+    <string name="changement_reste">reste %1$s</string>
+    <string name="changement_annuler">Annuler : %1$s</string>
+    <plurals name="ranges">
+        <item quantity="one">%1$d produit rangé</item>
+        <item quantity="other">%1$d produits rangés</item>
+    </plurals>
+    <string name="annuler">Annuler</string>
+    <string name="fermer">Fermer</string>
+    <string name="valider">Valider</string>
+
     <string name="emplacement_congelateur">Congélateur</string>
     <string name="emplacement_frigo">Frigo</string>
     <string name="emplacement_placard">Placard</string>
+
+    <string name="liste_titre">À ranger</string>
+    <string name="liste_sans_code_barres">Sans code-barres</string>
+    <string name="liste_vide">Passe un produit devant la caméra.</string>
+    <string name="camera_refusee">L’app n’a pas accès à la caméra. Tu peux quand même ajouter tes produits sans code-barres.</string>
+    <string name="camera_autoriser">Autoriser la caméra</string>
+    <string name="liste_vider">Vider</string>
+    <string name="liste_vider_question">Vider la liste ?</string>
+    <string name="liste_vider_effet">Rien de ce qu’elle contient ne sera rangé.</string>
+    <plurals name="liste_ranger">
+        <item quantity="one">Ranger %1$d produit</item>
+        <item quantity="other">Ranger %1$d produits</item>
+    </plurals>
+
+    <string name="fiche_corriger">Corriger</string>
+    <string name="fiche_quel_aliment">Quel aliment ?</string>
+    <string name="fiche_autre_aliment">Un autre aliment</string>
+    <string name="fiche_changer_aliment">Changer l’aliment</string>
+    <string name="fiche_retirer">Retirer</string>
+    <string name="fiche_contenu_inconnu">Ajouter le contenu</string>
+    <string name="fiche_contenu">Contenu d’un paquet</string>
+    <string name="fiche_nombre">Nombre</string>
+    <string name="fiche_moins">–</string>
+    <string name="fiche_plus">+</string>
+    <string name="fiche_un_de_moins">Un de moins</string>
+    <string name="fiche_un_de_plus">Un de plus</string>
+    <string name="fiche_estime">estimé, %1$s</string>
+    <string name="fiche_pas_d_estimation">pas d’estimation</string>
+    <string name="fiche_revenir_a_l_estimation">Revenir à l’estimation</string>
+
+    <string name="fiche_recherche">Recherche du produit…</string>
+    <string name="fiche_attente_du_reseau">En attente du réseau</string>
+    <string name="open_food_facts">Open Food Facts</string>
+    <string name="fiche_source">Produit lu dans Open Food Facts, sous licence ODbL.</string>
+    <string name="fiche_source_page">Voir sa page</string>
+    <string name="fiche_source_licence">Lire la licence</string>
+
+    <string name="reglages_titre">Réglages</string>
+    <string name="reglages_sorties">Ce qui sort du téléphone</string>
+    <string name="reglages_open_food_facts_envoi">Quand tu scannes un produit que l’app ne connaît pas, son code-barres part vers cette base libre, qui rend son nom, sa marque et son contenu. L’app donne aussi son propre nom, sa version et l’adresse de son code. Rien d’autre ne part : ni compte, ni identifiant.</string>
+    <string name="reglages_open_food_facts_coupe">Si tu le coupes, l’app te demande l’aliment de chaque produit nouveau.</string>
+
+    <string name="recherche_aliment">Chercher un aliment</string>
+    <string name="recherche_rien">Aucun aliment de ce nom.</string>
+    <string name="recherche_creer">Créer « %1$s »</string>
+    <string name="creation_titre">« %1$s », c’est quoi ?</string>
+
+    <string name="deux_details">%1$s · %2$s</string>
+    <string name="nombre_virgule">,</string>
+    <string name="quantite_g">%1$s g</string>
+    <string name="quantite_kg">%1$s kg</string>
+    <string name="quantite_ml">%1$s ml</string>
+    <string name="quantite_l">%1$s l</string>
+    <plurals name="quantites_pieces">
+        <item quantity="one">%1$s pièce</item>
+        <item quantity="other">%1$s pièces</item>
+    </plurals>
+    <string name="unite_g">grammes</string>
+    <string name="unite_ml">millilitres</string>
+    <string name="unite_piece">pièces</string>
+
+    <string name="date_aujourd_hui">aujourd’hui</string>
+    <string name="date_demain">demain</string>
+    <string name="date_hier">hier</string>
+    <string name="date_premier">1er</string>
+    <string name="date_jour_et_mois">%1$s %2$s</string>
+    <string name="date_vers_le">vers le %1$s</string>
+    <string name="date_vers">vers %1$s</string>
+    <string name="date_a_finir">à finir</string>
+    <string name="date_passee">date passée</string>
+    <string name="date_inconnue">pas de date</string>
+    <plurals name="dates_environ">
+        <item quantity="one">environ %1$d jour</item>
+        <item quantity="other">environ %1$d jours</item>
+    </plurals>
+    <plurals name="dates_dans">
+        <item quantity="one">dans %1$d jour</item>
+        <item quantity="other">dans %1$d jours</item>
+    </plurals>
+    <plurals name="dates_il_y_a">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <string-array name="jours">
+        <item>lundi</item>
+        <item>mardi</item>
+        <item>mercredi</item>
+        <item>jeudi</item>
+        <item>vendredi</item>
+        <item>samedi</item>
+        <item>dimanche</item>
+    </string-array>
+    <string-array name="mois">
+        <item>janvier</item>
+        <item>février</item>
+        <item>mars</item>
+        <item>avril</item>
+        <item>mai</item>
+        <item>juin</item>
+        <item>juillet</item>
+        <item>août</item>
+        <item>septembre</item>
+        <item>octobre</item>
+        <item>novembre</item>
+        <item>décembre</item>
+    </string-array>
+    <string name="defileur_jour">Jour</string>
+    <string name="defileur_jour_avant">Jour précédent, %1$s</string>
+    <string name="defileur_jour_apres">Jour suivant, %1$s</string>
+    <string name="defileur_mois">Mois</string>
+    <string name="defileur_mois_avant">Mois précédent, %1$s</string>
+    <string name="defileur_mois_apres">Mois suivant, %1$s</string>
+    <string name="defileur_annee">Année</string>
+    <string name="defileur_annee_avant">Année précédente, %1$s</string>
+    <string name="defileur_annee_apres">Année suivante, %1$s</string>
 </resources>

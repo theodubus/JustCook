@@ -36,7 +36,7 @@
     },
     {
       "id": "deux-au-plus",
-      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "regle": "Au plus cinq questions par jour : la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.",
       "heure": "2026-11-10T18:00:00Z",
       "entree": {
         "deja_posees_aujourdhui": 0,
@@ -78,13 +78,15 @@
       "attendu": {
         "questions": [
           "a",
-          "b"
+          "b",
+          "c",
+          "d"
         ]
       }
     },
     {
       "id": "une-deja-posee",
-      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "regle": "Au plus cinq questions par jour : la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.",
       "heure": "2026-11-10T18:00:00Z",
       "entree": {
         "deja_posees_aujourdhui": 1,
@@ -109,13 +111,14 @@
       },
       "attendu": {
         "questions": [
-          "a"
+          "a",
+          "b"
         ]
       }
     },
     {
       "id": "deux-deja-posees",
-      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "regle": "Au plus cinq questions par jour : la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.",
       "heure": "2026-11-10T18:00:00Z",
       "entree": {
         "deja_posees_aujourdhui": 2,
@@ -131,12 +134,14 @@
         ]
       },
       "attendu": {
-        "questions": []
+        "questions": [
+          "a"
+        ]
       }
     },
     {
       "id": "plus-que-le-budget-deja-pose",
-      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "regle": "Au plus cinq questions par jour : la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.",
       "heure": "2026-11-10T18:00:00Z",
       "entree": {
         "deja_posees_aujourdhui": 3,
@@ -152,7 +157,9 @@
         ]
       },
       "attendu": {
-        "questions": []
+        "questions": [
+          "a"
+        ]
       }
     },
     {
@@ -363,7 +370,8 @@
       "attendu": {
         "questions": [
           "douteux",
-          "presse"
+          "presse",
+          "ok"
         ]
       }
     },
@@ -403,7 +411,8 @@
       "attendu": {
         "questions": [
           "c",
-          "b"
+          "b",
+          "a"
         ]
       }
     },
@@ -443,17 +452,158 @@
       "attendu": {
         "questions": [
           "a",
-          "b"
+          "b",
+          "c"
         ]
       }
     },
     {
       "id": "aucun-lot",
-      "regle": "Au plus deux questions par jour : la règle rend deux moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "regle": "Au plus cinq questions par jour : la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.",
       "heure": "2026-11-10T18:00:00Z",
       "entree": {
         "deja_posees_aujourdhui": 0,
         "lots": []
+      },
+      "attendu": {
+        "questions": []
+      }
+    },
+    {
+      "id": "cinq-au-plus",
+      "regle": "Au plus cinq questions par jour : la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 0,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.1,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "b",
+            "confiance": 0.2,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "c",
+            "confiance": 0.3,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "d",
+            "confiance": 0.4,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "e",
+            "confiance": 0.5,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "f",
+            "confiance": 0.6,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      }
+    },
+    {
+      "id": "quatre-deja-posees",
+      "regle": "Au plus cinq questions par jour : la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 4,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.1,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          },
+          {
+            "id": "b",
+            "confiance": 0.2,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "cinq-deja-posees",
+      "regle": "Au plus cinq questions par jour : la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 5,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.1,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
+      },
+      "attendu": {
+        "questions": []
+      }
+    },
+    {
+      "id": "six-deja-posees",
+      "regle": "Au plus cinq questions par jour : la règle rend cinq moins celles déjà posées aujourd'hui, jamais moins de zéro.",
+      "heure": "2026-11-10T18:00:00Z",
+      "entree": {
+        "deja_posees_aujourdhui": 6,
+        "lots": [
+          {
+            "id": "a",
+            "confiance": 0.1,
+            "demi_vie_jours": 3,
+            "entame": false,
+            "cher": false,
+            "etat_dlc": "ok"
+          }
+        ]
       },
       "attendu": {
         "questions": []

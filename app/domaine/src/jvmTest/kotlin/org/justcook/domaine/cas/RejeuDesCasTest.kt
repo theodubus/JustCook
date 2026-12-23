@@ -12,22 +12,27 @@ import kotlin.test.assertTrue
 
 /** Les règles écrites, chacune sous le nom de son fichier de cas. */
 private val reglesEcrites: Map<String, Regle> = mapOf(
+    "aliment-propose" to alimentPropose,
     "confiance" to confiance,
+    "contenu-lu" to contenuLu,
     "conversions" to conversions,
+    "deplacement" to deplacement,
     "dlc" to dlc,
+    "ligne-proposee" to ligneProposee,
+    "ordre-des-sorties" to ordreDesSorties,
+    "portions-lues" to portionsLues,
     "questions-du-jour" to questionsDuJour,
+    "reponse-probable" to reponseProbable,
+    "reste-affiche" to resteAffiche,
     "stock-journal" to stockJournal,
+    "vue-du-stock" to vueDuStock,
 )
 
 /**
  * Les règles spécifiées mais pas encore écrites, avec leur besoin au backlog.
  * Une règle écrite passe de cette liste à la précédente.
  */
-private val reglesAEcrire: Map<String, String> = mapOf(
-    "aliment-propose" to "B-0032",
-    "contenu-lu" to "B-0032",
-    "ligne-proposee" to "B-0031",
-)
+private val reglesAEcrire: Map<String, String> = emptyMap()
 
 /** Le domaine rejoue tous les cas en données (ADR-0003). */
 class RejeuDesCasTest {

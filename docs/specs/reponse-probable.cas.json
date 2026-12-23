@@ -1,0 +1,151 @@
+{
+  "format": 1,
+  "nom": "reponse-probable",
+  "specification": "vue-du-stock.md",
+  "cas": [
+    {
+      "id": "salade-d-il-y-a-six-jours",
+      "regle": "Un paquet se propose « encore là » quand sa confiance est d'au moins 0,5, sinon « plus là ».",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "confiance": 0.25
+          }
+        ]
+      },
+      "attendu": {
+        "reponse": "plus-la"
+      }
+    },
+    {
+      "id": "creme-ouverte",
+      "regle": "Un paquet se propose « encore là » quand sa confiance est d'au moins 0,5, sinon « plus là ».",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "confiance": 0.67
+          }
+        ]
+      },
+      "attendu": {
+        "reponse": "encore-la"
+      }
+    },
+    {
+      "id": "a-la-limite",
+      "regle": "Un paquet se propose « encore là » quand sa confiance est d'au moins 0,5, sinon « plus là ».",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "confiance": 0.5
+          }
+        ]
+      },
+      "attendu": {
+        "reponse": "encore-la"
+      }
+    },
+    {
+      "id": "sous-la-limite",
+      "regle": "Un paquet se propose « encore là » quand sa confiance est d'au moins 0,5, sinon « plus là ».",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "confiance": 0.49
+          }
+        ]
+      },
+      "attendu": {
+        "reponse": "plus-la"
+      }
+    },
+    {
+      "id": "yaourts",
+      "regle": "Ce qui se compte propose ce qu'il en reste au stock, multiplié par la confiance, paquets ajoutés, puis arrondi à l'unité, la demie au-dessus.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "compte": 6,
+            "confiance": 0.7
+          }
+        ]
+      },
+      "attendu": {
+        "reste": 4
+      }
+    },
+    {
+      "id": "la-demie-au-dessus",
+      "regle": "Ce qui se compte propose ce qu'il en reste au stock, multiplié par la confiance, paquets ajoutés, puis arrondi à l'unité, la demie au-dessus.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "compte": 3,
+            "confiance": 0.5
+          }
+        ]
+      },
+      "attendu": {
+        "reste": 2
+      }
+    },
+    {
+      "id": "un-seul-pot",
+      "regle": "Ce qui se compte propose ce qu'il en reste au stock, multiplié par la confiance, paquets ajoutés, puis arrondi à l'unité, la demie au-dessus.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "compte": 1,
+            "confiance": 0.5
+          }
+        ]
+      },
+      "attendu": {
+        "reste": 1
+      }
+    },
+    {
+      "id": "plus-rien",
+      "regle": "Ce qui se compte propose ce qu'il en reste au stock, multiplié par la confiance, paquets ajoutés, puis arrondi à l'unité, la demie au-dessus.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "compte": 2,
+            "confiance": 0.2
+          }
+        ]
+      },
+      "attendu": {
+        "reste": 0
+      }
+    },
+    {
+      "id": "deux-paquets-s-ajoutent",
+      "regle": "Ce qui se compte propose ce qu'il en reste au stock, multiplié par la confiance, paquets ajoutés, puis arrondi à l'unité, la demie au-dessus.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "compte": 4,
+            "confiance": 0.5
+          },
+          {
+            "compte": 4,
+            "confiance": 0.79
+          }
+        ]
+      },
+      "attendu": {
+        "reste": 5
+      }
+    }
+  ]
+}

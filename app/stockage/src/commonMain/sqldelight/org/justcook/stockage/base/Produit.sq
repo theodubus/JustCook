@@ -27,3 +27,11 @@ SELECT * FROM produit WHERE id = ?;
 
 presents:
 SELECT * FROM produit WHERE supprime_le IS NULL;
+
+-- Un code lu n'a qu'un produit vivant : celui dont l'unité change laisse sa place.
+parCode:
+SELECT * FROM produit WHERE code_barres = ? AND supprime_le IS NULL;
+
+-- Les supprimés compris : des lots les citent encore.
+tous:
+SELECT * FROM produit;

@@ -1,0 +1,159 @@
+{
+  "format": 1,
+  "nom": "ordre-des-sorties",
+  "specification": "vue-du-stock.md",
+  "cas": [
+    {
+      "id": "ce-qui-presse-d-abord",
+      "regle": "Ce qui presse et ce qui est douteux passe d'abord, dans l'ordre de la vue.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lignes": [
+          {
+            "id": "pates",
+            "nom": "pâtes",
+            "etat_dlc": "ok",
+            "entame": false,
+            "jours_de_sortie": 12
+          },
+          {
+            "id": "salade",
+            "nom": "salade verte",
+            "etat_dlc": "douteux",
+            "dlc": "2026-12-20",
+            "entame": false,
+            "jours_de_sortie": 0
+          },
+          {
+            "id": "creme",
+            "nom": "crème fraîche",
+            "etat_dlc": "presse",
+            "dlc": "2026-12-24",
+            "entame": false,
+            "jours_de_sortie": 1
+          }
+        ]
+      },
+      "attendu": {
+        "ordre": [
+          "creme",
+          "salade",
+          "pates"
+        ]
+      }
+    },
+    {
+      "id": "les-plus-utilises",
+      "regle": "Puis viennent les plus utilisés, par le nombre de jours où l'aliment est sorti depuis soixante jours.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lignes": [
+          {
+            "id": "sel",
+            "nom": "sel",
+            "etat_dlc": "ok",
+            "entame": true,
+            "jours_de_sortie": 0
+          },
+          {
+            "id": "lait",
+            "nom": "lait",
+            "etat_dlc": "ok",
+            "entame": false,
+            "jours_de_sortie": 20
+          },
+          {
+            "id": "riz",
+            "nom": "riz",
+            "etat_dlc": "ok",
+            "entame": false,
+            "jours_de_sortie": 6
+          }
+        ]
+      },
+      "attendu": {
+        "ordre": [
+          "lait",
+          "riz",
+          "sel"
+        ]
+      },
+      "note": "Du sel entamé, jamais noté, passe après le riz fermé."
+    },
+    {
+      "id": "a-egalite-l-entame",
+      "regle": "À égalité, l'entamé passe d'abord, puis l'ordre alphabétique.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lignes": [
+          {
+            "id": "a",
+            "nom": "farine",
+            "etat_dlc": "ok",
+            "entame": false,
+            "jours_de_sortie": 0
+          },
+          {
+            "id": "b",
+            "nom": "moutarde",
+            "etat_dlc": "ok",
+            "entame": true,
+            "jours_de_sortie": 0
+          },
+          {
+            "id": "c",
+            "nom": "épices",
+            "etat_dlc": "ok",
+            "entame": true,
+            "jours_de_sortie": 0
+          }
+        ]
+      },
+      "attendu": {
+        "ordre": [
+          "c",
+          "b",
+          "a"
+        ]
+      },
+      "note": "Au début, rien n'est encore sorti : l'entamé passe devant."
+    },
+    {
+      "id": "a-egalite-alphabetique",
+      "regle": "À égalité, l'entamé passe d'abord, puis l'ordre alphabétique.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lignes": [
+          {
+            "id": "a",
+            "nom": "oignon",
+            "etat_dlc": "ok",
+            "entame": false,
+            "jours_de_sortie": 3
+          },
+          {
+            "id": "b",
+            "nom": "emmental",
+            "etat_dlc": "ok",
+            "entame": false,
+            "jours_de_sortie": 3
+          },
+          {
+            "id": "c",
+            "nom": "échalote",
+            "etat_dlc": "ok",
+            "entame": false,
+            "jours_de_sortie": 3
+          }
+        ]
+      },
+      "attendu": {
+        "ordre": [
+          "c",
+          "b",
+          "a"
+        ]
+      }
+    }
+  ]
+}

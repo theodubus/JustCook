@@ -30,6 +30,11 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.ressources)
         }
+        getByName("androidHostTest").dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.junit4)
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }
 

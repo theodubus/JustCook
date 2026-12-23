@@ -5,27 +5,24 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-L-0009, démarré le 23 décembre : trois spécifications à écrire et faire approuver, sans
-attendre la mesure des tickets (D-0056).
-
-- T-0023 : close. Trois défileurs changent la date, dans la spécification et la maquette
-  (https://claude.ai/artifact/BHkt7dudLaBoxxujDXts9J).
-- T-0024 : close, la saisie par code-barres est approuvée (D-0060).
-- T-0025 : reste à faire. Théo a tranché ce qu'on voit d'abord et le « pas de date »
-  (D-0061), et veut trois chemins pour dire ce qu'on a utilisé (D-0062), que la tâche
-  détaille. Les imaginer, avec une maquette à essayer, écrire la spécification, puis la
-  soumettre par une demande.
+- Le code du premier essai est complet : ranger (L-0010), scanner (L-0011), voir et corriger
+  son stock (L-0012), relus tous les trois. La branche `claude/premier-essai` le porte vers
+  main, à la place de la pull request 26 (D-0066, T-0043).
 
 ## Prochaines étapes
 
-- La spécification de T-0025 approuvée : clore L-0009, ouvrir sa pull request, puis former
-  le lot du code, B-0031 d'abord.
-- T-0010 : après le 29 décembre, Théo lance l'app d'essai et colle son relevé, dans la
-  séance du premier essai (B-0082). L'app se corrige sur `proto/essai-lecture`, jamais
-  fusionnée.
-- Le premier écran qui ouvre la base (B-0031) l'éprouvera sur un téléphone, et y
-  mesurera le temps d'ouverture (ADR-0027).
-- B-0017 et B-0074 : Théo envoie tickets et photos, par petits lots s'il
-  veut ; les masquer, les annoter, les lui faire relire avant le commit.
-- L'environnement « Default » laisse passer dl.google.com et fdc.nal.usda.gov ;
-  une session neuve lance `app/preparer-machine.sh` avant son premier push.
+- T-0043 : une fois la pull request de `claude/premier-essai` fusionnée et la CI de main
+  verte, la clore ; Théo ferme la 26. Plus rien ne se pousse sur
+  `claude/exciting-mccarthy-uu1qsn`, que son commit add5a25ce5 bloque.
+- L-0014, à mener sur une branche neuve partie de main : T-0044, la CI refuse un texte écrit
+  en dur dans un écran.
+- L-0013 : reste la demande de la séance (T-0042), au retour de Théo, vers le 29 décembre,
+  avec l'APK et `docs/essais/premier-essai.md`. T-0010 s'y joint ; son app d'essai est sur
+  `proto/essai-lecture`, jamais fusionnée.
+- À y regarder : le temps d'ouverture (ADR-0027), les gestes (B-0031, B-0032, B-0036), la
+  lecture des codes, les vraies réponses d'Open Food Facts, un produit inconnu compté deux
+  fois (J-2026-12-23-R), la part des réponses probables que Théo corrige, et ce que la revue
+  a écarté (J-2026-12-23-AC).
+- B-0017 et B-0074 : Théo envoie tickets et photos ; les masquer, les annoter, les lui
+  faire relire avant le commit.
+- Une session neuve lance `app/preparer-machine.sh` avant son premier push.

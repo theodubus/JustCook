@@ -1,0 +1,14 @@
+import org.justcook.domaine.ListeARanger;
+
+-- La liste que l'utilisateur n'a pas fini de ranger : une seule, propre à
+-- l'appareil, qui ne se synchronisera pas.
+CREATE TABLE liste_en_cours (
+    seule INTEGER NOT NULL PRIMARY KEY CHECK (seule = 1),
+    lignes TEXT AS ListeARanger NOT NULL
+);
+
+garder:
+INSERT OR REPLACE INTO liste_en_cours VALUES (1, ?);
+
+enCours:
+SELECT lignes FROM liste_en_cours;

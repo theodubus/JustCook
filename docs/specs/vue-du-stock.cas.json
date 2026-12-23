@@ -1,0 +1,694 @@
+{
+  "format": 1,
+  "nom": "vue-du-stock",
+  "specification": "vue-du-stock.md",
+  "cas": [
+    {
+      "id": "paquets-d-un-meme-produit",
+      "regle": "Une ligne réunit les paquets d'un même aliment, du même produit, au même emplacement.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "riz-1",
+            "aliment": "riz",
+            "nom": "riz",
+            "produit": "p1",
+            "emplacement": "placard",
+            "achete_le": "2026-12-01",
+            "dlc": "2028-12-01",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "riz-2",
+            "aliment": "riz",
+            "nom": "riz",
+            "produit": "p1",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "dlc": "2028-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [],
+        "placard": [
+          [
+            "riz-1",
+            "riz-2"
+          ]
+        ],
+        "congelateur": []
+      }
+    },
+    {
+      "id": "deux-produits-d-un-meme-aliment",
+      "regle": "Une ligne réunit les paquets d'un même aliment, du même produit, au même emplacement.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "riz",
+            "nom": "riz",
+            "produit": "p1",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "dlc": "2028-11-01",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "b",
+            "aliment": "riz",
+            "nom": "riz",
+            "produit": "p2",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "dlc": "2028-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [],
+        "placard": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ],
+        "congelateur": []
+      },
+      "note": "À nom égal, la ligne dont la date vient le plus tôt passe d'abord."
+    },
+    {
+      "id": "deux-emplacements",
+      "regle": "Une ligne réunit les paquets d'un même aliment, du même produit, au même emplacement.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "pain de mie",
+            "nom": "pain de mie",
+            "emplacement": "congelateur",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "b",
+            "aliment": "pain de mie",
+            "nom": "pain de mie",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "dlc": "2026-12-28",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [],
+        "placard": [
+          [
+            "b"
+          ]
+        ],
+        "congelateur": [
+          [
+            "a"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sans-produit",
+      "regle": "Une ligne réunit les paquets d'un même aliment, du même produit, au même emplacement.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "poireau",
+            "nom": "poireau",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2027-01-02",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "b",
+            "aliment": "poireau",
+            "nom": "poireau",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2027-01-04",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "placard": [],
+        "congelateur": []
+      },
+      "note": "Deux achats sans code-barres se réunissent par leur aliment."
+    },
+    {
+      "id": "epuise-disparait",
+      "regle": "Un paquet épuisé disparaît, et la ligne avec le dernier.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "riz",
+            "nom": "riz",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": true
+          },
+          {
+            "id": "b",
+            "aliment": "riz",
+            "nom": "riz",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "c",
+            "aliment": "sel",
+            "nom": "sel",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": true
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [],
+        "placard": [
+          [
+            "b"
+          ]
+        ],
+        "congelateur": []
+      }
+    },
+    {
+      "id": "entame-d-abord",
+      "regle": "Le premier à finir d'une ligne est l'entamé, sinon celui dont la date vient le plus tôt, sinon le plus ancien.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "confiture",
+            "nom": "confiture",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "dlc": "2027-06-01",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "b",
+            "aliment": "confiture",
+            "nom": "confiture",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "dlc": "2027-12-01",
+            "etat_dlc": "ok",
+            "entame": true,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [],
+        "placard": [
+          [
+            "b",
+            "a"
+          ]
+        ],
+        "congelateur": []
+      }
+    },
+    {
+      "id": "date-la-plus-proche",
+      "regle": "Le premier à finir d'une ligne est l'entamé, sinon celui dont la date vient le plus tôt, sinon le plus ancien.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "lait",
+            "nom": "lait",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-01",
+            "dlc": "2027-02-10",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "b",
+            "aliment": "lait",
+            "nom": "lait",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2027-01-15",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "c",
+            "aliment": "lait",
+            "nom": "lait",
+            "emplacement": "frigo",
+            "achete_le": "2026-11-01",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [
+          [
+            "b",
+            "a",
+            "c"
+          ]
+        ],
+        "placard": [],
+        "congelateur": []
+      },
+      "note": "Un paquet sans date passe après ceux qui en ont une."
+    },
+    {
+      "id": "sans-date-le-plus-ancien",
+      "regle": "Le premier à finir d'une ligne est l'entamé, sinon celui dont la date vient le plus tôt, sinon le plus ancien.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "b",
+            "aliment": "jambon",
+            "nom": "jambon",
+            "emplacement": "congelateur",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "a",
+            "aliment": "jambon",
+            "nom": "jambon",
+            "emplacement": "congelateur",
+            "achete_le": "2026-12-22",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [],
+        "placard": [],
+        "congelateur": [
+          [
+            "b",
+            "a"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ce-qui-presse-puis-le-passe",
+      "regle": "« À finir bientôt » prend toute ligne dont la date la plus proche presse, puis celles dont elle est passée, chacune par date, et ne les répète pas dessous.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "creme",
+            "aliment": "crème fraîche",
+            "nom": "crème fraîche",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2026-12-24",
+            "etat_dlc": "presse",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "salade",
+            "aliment": "salade verte",
+            "nom": "salade verte",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2026-12-20",
+            "etat_dlc": "douteux",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "yaourt",
+            "aliment": "yaourt nature",
+            "nom": "yaourt nature",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2026-12-23",
+            "etat_dlc": "presse",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "banane",
+            "aliment": "banane",
+            "nom": "banane",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "dlc": "2026-12-18",
+            "etat_dlc": "douteux",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "beurre",
+            "aliment": "beurre doux",
+            "nom": "beurre doux",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2027-01-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [
+          [
+            "yaourt"
+          ],
+          [
+            "creme"
+          ],
+          [
+            "banane"
+          ],
+          [
+            "salade"
+          ]
+        ],
+        "frigo": [
+          [
+            "beurre"
+          ]
+        ],
+        "placard": [],
+        "congelateur": []
+      }
+    },
+    {
+      "id": "un-seul-paquet-presse",
+      "regle": "« À finir bientôt » prend toute ligne dont la date la plus proche presse, puis celles dont elle est passée, chacune par date, et ne les répète pas dessous.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "lait",
+            "nom": "lait",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2027-02-10",
+            "etat_dlc": "ok",
+            "entame": true,
+            "epuise": false
+          },
+          {
+            "id": "b",
+            "aliment": "lait",
+            "nom": "lait",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2026-12-24",
+            "etat_dlc": "presse",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "frigo": [],
+        "placard": [],
+        "congelateur": []
+      },
+      "note": "Toute la ligne monte, mais le premier à finir reste l'entamé."
+    },
+    {
+      "id": "la-date-la-plus-proche-place-la-ligne",
+      "regle": "« À finir bientôt » prend toute ligne dont la date la plus proche presse, puis celles dont elle est passée, chacune par date, et ne les répète pas dessous.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "yaourt",
+            "nom": "yaourt",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2026-12-10",
+            "etat_dlc": "douteux",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "b",
+            "aliment": "yaourt",
+            "nom": "yaourt",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2026-12-24",
+            "etat_dlc": "presse",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "c",
+            "aliment": "crème",
+            "nom": "crème",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "dlc": "2026-12-25",
+            "etat_dlc": "presse",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [
+          [
+            "c"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "frigo": [],
+        "placard": [],
+        "congelateur": []
+      }
+    },
+    {
+      "id": "sans-date-n-alerte-pas",
+      "regle": "« À finir bientôt » prend toute ligne dont la date la plus proche presse, puis celles dont elle est passée, chacune par date, et ne les répète pas dessous.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "jambon blanc",
+            "nom": "jambon blanc",
+            "emplacement": "congelateur",
+            "achete_le": "2026-03-01",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [],
+        "placard": [],
+        "congelateur": [
+          [
+            "a"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "alphabetique-sans-accent",
+      "regle": "Le frigo, le placard et le congélateur se rangent par ordre alphabétique.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": [
+          {
+            "id": "a",
+            "aliment": "farine",
+            "nom": "farine",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "b",
+            "aliment": "épices",
+            "nom": "épices",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "c",
+            "aliment": "chapelure",
+            "nom": "Chapelure",
+            "emplacement": "placard",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "d",
+            "aliment": "œuf",
+            "nom": "œuf",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "e",
+            "aliment": "navet",
+            "nom": "navet",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          },
+          {
+            "id": "f",
+            "aliment": "poire",
+            "nom": "poire",
+            "emplacement": "frigo",
+            "achete_le": "2026-12-20",
+            "etat_dlc": "ok",
+            "entame": false,
+            "epuise": false
+          }
+        ]
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [
+          [
+            "e"
+          ],
+          [
+            "d"
+          ],
+          [
+            "f"
+          ]
+        ],
+        "placard": [
+          [
+            "c"
+          ],
+          [
+            "b"
+          ],
+          [
+            "a"
+          ]
+        ],
+        "congelateur": []
+      }
+    },
+    {
+      "id": "stock-vide",
+      "regle": "Le frigo, le placard et le congélateur se rangent par ordre alphabétique.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "lots": []
+      },
+      "attendu": {
+        "a_finir": [],
+        "frigo": [],
+        "placard": [],
+        "congelateur": []
+      }
+    }
+  ]
+}
