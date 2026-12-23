@@ -7,7 +7,7 @@ Open Food Facts en lecture anonyme, cache local, attribution affichée (ADR-0009
 
 ## Satisfait quand
 
-- [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- [ ] un produit déjà vu entre sans réseau
+- [x] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
+- [x] un produit déjà vu entre sans réseau
 - [ ] le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
 - [ ] la CI est verte et la PR relue

@@ -8,7 +8,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 - Le code du premier essai est dans main : ranger (L-0010), scanner (L-0011), voir et
   corriger son stock (L-0012), relus tous les trois.
 - La CI refuse un texte écrit en dur dans un écran (L-0014, ADR-0036).
-- Aucune tâche prête n'est à l'agent : la suite attend le premier essai.
+- **Développement en pause jusqu'au retour de Théo**, vers le 29 décembre (D-0067) : aucun
+  besoin de l'app ne commence d'ici là, même prêt. Seule exception, avant la pause : la mise à
+  jour du socle, quand Théo le dit prêt (B-0090).
 
 ## Prochaines étapes
 
