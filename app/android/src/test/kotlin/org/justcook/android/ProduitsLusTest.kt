@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -39,13 +40,18 @@ class ProduitsLusTest {
 
     private fun toucher(texte: String) = regle.onNodeWithText(texte).performClick()
 
+    private fun ouvrirLesReglages() {
+        regle.onNodeWithContentDescription(texte("accueil_menu")).performClick()
+        toucher(texte("reglages_titre"))
+    }
+
     private fun fiche(nom: String, vararg categories: String) = ReponseSurUnProduit.Trouve(
         Emballage(code, "Une marque", nom, Precise(250.0, UniteDeBase.GRAMME), off = FicheOpenFoodFacts(code, Instant.parse("2026-12-23T18:00:00Z"))),
         ProduitNomme(nom, categories = categories.toList()),
     )
 
     private fun lire(reponse: ReponseSurUnProduit? = null) {
-        regle.attendre("Frigo")
+        regle.attendre(texte("accueil_stock_vide"))
         if (reponse != null) app.reponses[code] = reponse
         toucher(texte("accueil_scanner"))
         montrer(code)
@@ -55,6 +61,18 @@ class ProduitsLusTest {
     private fun montrer(vararg codes: String) {
         regle.waitForIdle()
         regle.runOnUiThread { checkNotNull(app.montrer)(codes.toSet()) }
+    }
+
+    @Test
+    fun un_paquet_de_quatre_yaourts_se_compte_un_a_un() {
+        val yaourts = fiche("Yaourt nature", "Yaourts nature").let {
+            it.copy(emballage = it.emballage.copy(conditionnement = Precise(500.0, UniteDeBase.GRAMME), unitesParPaquet = 4))
+        }
+        lire(yaourts)
+        regle.attendre("Yaourt nature")
+        toucher(texte("liste_ranger.one", 1))
+        regle.attendre("4")
+        regle.onNodeWithText("Yaourt nature").assertIsDisplayed()
     }
 
     @Test
@@ -79,7 +97,7 @@ class ProduitsLusTest {
     @Test
     fun le_parcours_principal_prend_deux_appuis() {
         app.reponses[code] = fiche("Le Beurre de Baratte", "Beurres doux")
-        regle.attendre("Frigo")
+        regle.attendre(texte("accueil_stock_vide"))
 
         toucher(texte("accueil_scanner"))
         // Tenu devant la caméra : plusieurs images, un seul paquet.
@@ -132,8 +150,8 @@ class ProduitsLusTest {
 
     @Test
     fun les_reglages_disent_ce_qui_sort_et_le_coupent() {
-        regle.attendre("Frigo")
-        toucher(texte("reglages_titre"))
+        regle.attendre(texte("accueil_stock_vide"))
+        ouvrirLesReglages()
         regle.onNodeWithText(texte("reglages_open_food_facts_envoi")).assertIsDisplayed()
         regle.onNode(isToggleable()).assertIsOn().performClick()
         regle.onNode(isToggleable()).assertIsOff()

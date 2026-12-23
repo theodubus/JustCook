@@ -78,4 +78,13 @@ class RechercheTest {
         assertEquals(listOf("milk" to null), trouves("mil", "en"))
         assertEquals(listOf("steak" to null), trouves("steak", "en"))
     }
+
+    @Test
+    fun une_ligne_du_stock_se_trouve_par_le_debut_de_ses_mots() {
+        val lignes = listOf(ligne(paquet(1, aliment("œuf"))), ligne(paquet(2, aliment("lait demi-écrémé"))), ligne(paquet(3)))
+        assertEquals(listOf("lait demi-écrémé"), lignes.dontLeNom("ecr la").map { it.nom })
+        assertEquals(listOf("œuf"), lignes.dontLeNom("oe").map { it.nom })
+        assertEquals(lignes, lignes.dontLeNom(" "))
+        assertEquals(emptyList(), lignes.dontLeNom("rem"))
+    }
 }

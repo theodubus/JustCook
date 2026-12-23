@@ -279,7 +279,7 @@ private fun Corrections(ligne: LigneARanger, connu: AlimentARanger, saisie: Sais
     val rangement = ligne.rangement(connu)
     // Des pièces sans code-barres se comptent par le nombre : elles n'ont pas de contenu à dire.
     if (ligne.emballage != null || connu.aliment.dimension != Dimension.PIECE) {
-        Contenu(rangement.quantite as? Precise, connu.aliment.dimension.unite) { contenu -> corriger { it.copy(contenuCorrige = contenu) } }
+        Contenu(rangement.quantite as? Precise, connu.aliment.dimension.unite, stringResource(Res.string.fiche_contenu), auMoins = Double.MIN_VALUE) { contenu -> corriger { it.copy(contenuCorrige = contenu) } }
     }
     Nombre(ligne.nombre) { deplus -> corriger { it.compter(deplus) } }
     Emplacements(rangement.emplacement) { choisi -> corriger { it.copy(emplacementCorrige = choisi) } }
@@ -292,7 +292,7 @@ private fun Corrections(ligne: LigneARanger, connu: AlimentARanger, saisie: Sais
 }
 
 @Composable
-private fun Nombre(nombre: Int, compter: (Int) -> Unit) {
+internal fun Nombre(nombre: Int, compter: (Int) -> Unit) {
     val moins = stringResource(Res.string.fiche_un_de_moins)
     val plus = stringResource(Res.string.fiche_un_de_plus)
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -319,9 +319,13 @@ private fun Emplacements(choisi: Emplacement, choisir: (Emplacement) -> Unit) {
     }
 }
 
-/** Le contenu d'un paquet, dans l'unité de son aliment ; le toucher ouvre le clavier des chiffres, sur place. */
+/**
+ * Le contenu d'un paquet, dans l'unité de son aliment ; le toucher ouvre le
+ * clavier des chiffres, sur place. Un paquet vide ne se range pas, mais ce qu'il
+ * en reste peut être nul ([auMoins]).
+ */
 @Composable
-private fun Contenu(contenu: Precise?, unite: UniteDeBase, changer: (Precise) -> Unit) {
+internal fun Contenu(contenu: Precise?, unite: UniteDeBase, nom: String, auMoins: Double, changer: (Precise) -> Unit) {
     var ouvert by remember { mutableStateOf(false) }
     if (!ouvert) {
         TextButton(onClick = { ouvert = true }) {
@@ -332,8 +336,7 @@ private fun Contenu(contenu: Precise?, unite: UniteDeBase, changer: (Precise) ->
     var chiffres by remember { mutableStateOf("") }
     val clavier = remember { FocusRequester() }
     LaunchedEffect(Unit) { clavier.requestFocus() }
-    // Un paquet vide ne se range pas.
-    val valeur = chiffres.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
+    val valeur = chiffres.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= auMoins }
     fun valider() {
         valeur?.let { changer(Precise(it, unite)) }
         ouvert = false
@@ -343,7 +346,7 @@ private fun Contenu(contenu: Precise?, unite: UniteDeBase, changer: (Precise) ->
             value = chiffres,
             onValueChange = { chiffres = it },
             singleLine = true,
-            label = { Text(stringResource(Res.string.fiche_contenu)) },
+            label = { Text(nom) },
             suffix = { Text(stringResource(unite.nom())) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { valider() }),

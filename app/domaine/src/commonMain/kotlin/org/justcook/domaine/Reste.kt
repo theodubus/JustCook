@@ -19,7 +19,7 @@ sealed interface Reste {
     data class EnEtat(val etat: EtatDuPaquet) : Reste
 }
 
-/** Au-delà, un paquet ne se compte plus de tête. */
+/** Au-delà, un paquet ne se compte plus de tête ; une pièce seule, une salade, s'entame plutôt. */
 private const val PIECES_AU_PLUS = 12
 
 /**
@@ -28,7 +28,7 @@ private const val PIECES_AU_PLUS = 12
  */
 fun tailleDUnePiece(dimension: Dimension, range: Quantite, portions: Int?): Double? = when {
     range !is Precise -> null
-    dimension == Dimension.PIECE -> 1.0.takeIf { range.valeur <= PIECES_AU_PLUS }
+    dimension == Dimension.PIECE -> 1.0.takeIf { range.valeur > 1 && range.valeur <= PIECES_AU_PLUS }
     portions != null && portions in 2..PIECES_AU_PLUS -> range.valeur / portions
     else -> null
 }

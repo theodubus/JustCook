@@ -41,7 +41,7 @@ class EcranDeValidationTest {
 
     /** De l'accueil à la fiche de l'aliment, par la recherche. */
     private fun ajouter(cherche: String, nom: String) {
-        regle.attendre("Frigo")
+        regle.attendre(texte("accueil_stock_vide"))
         toucher(texte("accueil_ajouter"))
         regle.onNode(hasSetTextAction()).performTextInput(cherche)
         toucher(nom)
@@ -58,7 +58,8 @@ class EcranDeValidationTest {
         toucher(texte("valider"))
         toucher(texte("liste_ranger.other", 2))
 
-        regle.attendre("Beurre doux ×2")
+        regle.attendre("×2")
+        regle.onNodeWithText("Beurre doux").assertIsDisplayed()
         regle.onNodeWithText(texte("ranges.other", 2)).assertIsDisplayed()
         toucher(texte("annuler"))
 
@@ -152,7 +153,7 @@ class EcranDeValidationTest {
 
     @Test
     fun l_accueil_dit_le_temps_d_ouverture_de_la_base() {
-        regle.attendre("Frigo")
+        regle.attendre(texte("accueil_stock_vide"))
 
         val debut = catalogue.getValue("accueil_ouverture").substringBefore("%")
         assertEquals(1, regle.onAllNodesWithText(debut, substring = true).fetchSemanticsNodes().size)
@@ -220,7 +221,7 @@ class EcranDeValidationTest {
                 }
             assertEquals(emptyList<Any>(), muettes.map { it.config })
         }
-        regle.attendre("Frigo")
+        regle.attendre(texte("accueil_stock_vide"))
         assertNommees()
         ajouter("beurre dou", "Beurre doux")
         assertNommees()

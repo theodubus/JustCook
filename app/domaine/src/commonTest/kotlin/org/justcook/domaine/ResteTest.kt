@@ -21,6 +21,13 @@ class ResteTest {
     }
 
     @Test
+    fun une_salade_seule_s_entame_et_deux_se_comptent() {
+        assertNull(tailleDUnePiece(Dimension.PIECE, pieces(1.0), null))
+        assertEquals(1.0, tailleDUnePiece(Dimension.PIECE, pieces(2.0), null))
+        assertEquals(Reste.EnEtat(EtatDuPaquet.ENTAME), resteAffiche(Dimension.PIECE, pieces(1.0), pieces(0.5), ouvert = false))
+    }
+
+    @Test
     fun trente_six_oeufs_ne_se_comptent_pas_meme_en_trois_boites() {
         assertEquals(1.0, tailleDUnePiece(Dimension.PIECE, pieces(12.0), 2))
         assertNull(tailleDUnePiece(Dimension.PIECE, pieces(36.0), 3))

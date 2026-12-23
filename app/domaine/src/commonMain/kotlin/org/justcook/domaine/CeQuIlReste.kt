@@ -81,11 +81,21 @@ data class CeQuIlReste(
 private fun Reponse.memeChoix(autre: Reponse) = this == autre || this is Reponse.PlusLa && autre is Reponse.PlusLa
 
 /**
- * L'écran sur ces lignes : les réponses probables, sous celles [deja] données
- * tant que leur ligne est là.
+ * L'écran sur ces lignes : les réponses probables, sous celles déjà données
+ * [avant], tant que leur ligne est du même côté et que rien d'autre ne l'a changée.
  */
-fun ceQuIlReste(demandees: List<LigneDeStock>, parUsage: List<LigneDeStock>, deja: Map<CleDeLigne, Reponse> = emptyMap()): CeQuIlReste {
+fun ceQuIlReste(demandees: List<LigneDeStock>, parUsage: List<LigneDeStock>, avant: CeQuIlReste = CeQuIlReste()): CeQuIlReste {
     val autres = parUsage - demandees.toSet()
-    val cles = parUsage.map { it.cle }.toSet()
-    return CeQuIlReste(demandees, autres, demandees.associate { it.cle to it.reponseProbable() } + deja.filterKeys { it in cles })
+    fun List<LigneDeStock>.dejaDites(lignes: List<LigneDeStock>): Map<CleDeLigne, Reponse> {
+        val confirmations = associate { it.cle to it.confirmations() }
+        return lignes.filter { confirmations[it.cle] == it.confirmations() }.mapNotNull { ligne -> avant.reponse(ligne)?.let { ligne.cle to it } }.toMap()
+    }
+    return CeQuIlReste(
+        demandees = demandees,
+        autres = autres,
+        reponses = demandees.associate { it.cle to it.reponseProbable() } + avant.demandees.dejaDites(demandees) + avant.autres.dejaDites(autres),
+    )
 }
+
+/** Ce qui change dès qu'on touche à l'un des paquets de la ligne. */
+private fun LigneDeStock.confirmations() = paquets.map { it.lot.id to it.lot.confirmeLe }

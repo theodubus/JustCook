@@ -76,9 +76,17 @@ class CeQuIlResteTest {
     }
 
     @Test
-    fun les_reponses_deja_donnees_restent_tant_que_leur_ligne_est_la() {
-        val deja = mapOf(salade.cle to EncoreLa, beurre.cle to Entame, laits.cle to PlusLa(2))
-        val rouvert = ceQuIlReste(listOf(salade), listOf(beurre, salade), deja)
+    fun les_reponses_deja_donnees_restent_tant_que_leur_ligne_ne_change_pas() {
+        val dits = ecran.repondre(salade, EncoreLa).repondre(beurre, Entame).repondre(laits, PlusLa())
+        val rouvert = ceQuIlReste(listOf(salade), listOf(beurre, salade), dits)
         assertEquals(mapOf(salade.cle to EncoreLa, beurre.cle to Entame), rouvert.reponses)
+
+        // Le lendemain, la salade ne se demande plus : rien n'y est coché d'avance.
+        assertEquals(mapOf(beurre.cle to Entame), ceQuIlReste(emptyList(), listOf(beurre, salade), dits).reponses)
+        // Le beurre se demande à son tour : l'app répond de nouveau.
+        assertEquals(mapOf(beurre.cle to EncoreLa), ceQuIlReste(listOf(beurre), listOf(beurre), dits).reponses)
+        // Corrigé dans sa fiche, il perd ce qui s'en disait.
+        val corrige = ligne(paquet(3).let { it.copy(lot = it.lot.copy(confirmeLe = maintenant)) })
+        assertEquals(emptyMap(), ceQuIlReste(emptyList(), listOf(corrige), dits).reponses)
     }
 }

@@ -7,24 +7,36 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
 import org.justcook.domaine.Categorie
+import org.justcook.domaine.Changement
+import org.justcook.domaine.Confiance
 import org.justcook.domaine.Conservation
 import org.justcook.domaine.Dimension
+import org.justcook.domaine.Ecriture
 import org.justcook.domaine.Emballage
 import org.justcook.domaine.Emplacement
 import org.justcook.domaine.FicheOpenFoodFacts
+import org.justcook.domaine.FormeDuLot
+import org.justcook.domaine.Geste
 import org.justcook.domaine.ListeARanger
+import org.justcook.domaine.Lot
 import org.justcook.domaine.Origine
+import org.justcook.domaine.Paquet
 import org.justcook.domaine.Produit
 import org.justcook.domaine.ProduitNomme
+import org.justcook.domaine.Quantite
 import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Reglages
 import org.justcook.domaine.ReponseSurUnProduit
+import org.justcook.domaine.Source
+import org.justcook.domaine.StockDuJour
 import org.justcook.domaine.UniteDeBase
 import org.justcook.domaine.Versions
+import org.justcook.domaine.vueDuStock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -58,6 +70,20 @@ class SaisieTest {
     private val creme = aliment("crème")
     private val fromages = Categorie("fromage", mapOf("fr" to "fromage"), demiVieJours = 7.0, chere = true)
 
+    private fun paquet(rang: Int): Paquet {
+        val plein = Precise(250.0, UniteDeBase.GRAMME)
+        val lot = Lot(
+            id = Uuid.fromLongs(0, rang.toLong()),
+            versions = Versions(maintenant, maintenant),
+            alimentId = beurre.id,
+            emplacement = Emplacement.FRIGO,
+            forme = FormeDuLot.PRECIS,
+            confirmeLe = maintenant,
+            confirmePar = Source.SAISIE,
+        )
+        return Paquet(lot, beurre, range = plein, reste = plein, peremption = null, confiance = Confiance(1.0), demiVieJours = 7.0, cher = false)
+    }
+
     /** Une réserve en mémoire, qui note ce qu'on lui demande d'écrire. */
     private inner class Memoire(var gardee: ListeARanger = ListeARanger()) : Reserve {
         val ecrits = mutableListOf<ListeARanger>()
@@ -84,7 +110,55 @@ class SaisieTest {
             regles = reglages
         }
 
-        override fun stock() = List(rangements) { EnStock(beurre, Emplacement.FRIGO, 1) }
+        /** Un beurre par rangement, moins ce qui en est noté. */
+        override fun stock(langue: String): StockDuJour {
+            val paquets = List(rangements) { rang -> paquet(rang) }.map { it.copy(reste = restes[it.lot.id] ?: it.reste, lot = it.lot.copy(emplacement = lieux[it.lot.id] ?: Emplacement.FRIGO)) }
+            return StockDuJour(vue = paquets.filter { it.lot.id !in finis }.vueDuStock(langue))
+        }
+
+        val notees = mutableListOf<List<Ecriture>>()
+        val annules = mutableListOf<Changement>()
+        val dates = mutableListOf<LocalDate?>()
+        val remplaces = mutableListOf<Pair<List<Uuid>, Uuid>>()
+        private val restes = mutableMapOf<Uuid, Quantite>()
+        private val finis = mutableSetOf<Uuid>()
+        private val lieux = mutableMapOf<Uuid, Emplacement>()
+
+        override fun noter(ecritures: List<Ecriture>): Defaire {
+            notees += ecritures
+            for ((lot, geste) in ecritures) {
+                when (geste) {
+                    is Geste.Ajuster -> restes[lot] = geste.quantite
+                    is Geste.Consommer -> if (geste.quantite == null) finis += lot
+                    Geste.Confirmer -> Unit
+                }
+            }
+            return Defaire {
+                for ((lot, _) in ecritures) {
+                    restes -= lot
+                    finis -= lot
+                }
+            }
+        }
+
+        override fun annuler(changement: Changement) {
+            annules += changement
+        }
+
+        override fun deplacer(lots: List<Uuid>, vers: Emplacement): Defaire {
+            for (lot in lots) lieux[lot] = vers
+            return Defaire { for (lot in lots) lieux -= lot }
+        }
+
+        override fun dater(lots: List<Uuid>, date: LocalDate?): Defaire {
+            dates += date
+            return Defaire { dates.removeLast() }
+        }
+
+        override fun changerAliment(lots: List<Uuid>, alimentId: Uuid): Defaire {
+            remplaces += lots to alimentId
+            return Defaire { remplaces.removeLast() }
+        }
 
         override fun listeEnCours() = gardee
 

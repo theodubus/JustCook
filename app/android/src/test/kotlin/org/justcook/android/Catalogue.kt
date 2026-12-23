@@ -1,5 +1,6 @@
 package org.justcook.android
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import org.w3c.dom.Element
@@ -21,5 +22,5 @@ internal val catalogue: Map<String, String> = DocumentBuilderFactory.newInstance
 internal fun texte(cle: String, vararg valeurs: Any): String = String.format(catalogue.getValue(cle), *valeurs)
 
 /** Attend qu'un texte s'affiche : la base s'ouvre et s'écrit hors du fil de l'écran. */
-internal fun ComposeTestRule.attendre(texte: String) =
-    waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(texte)).fetchSemanticsNodes().isNotEmpty() }
+internal fun ComposeTestRule.attendre(texte: String, parSonNom: Boolean = false) =
+    waitUntil(timeoutMillis = 10_000) { onAllNodes(if (parSonNom) hasContentDescription(texte) else hasText(texte)).fetchSemanticsNodes().isNotEmpty() }

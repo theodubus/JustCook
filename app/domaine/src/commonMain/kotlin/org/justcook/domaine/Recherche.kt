@@ -15,9 +15,8 @@ fun Aliment.nom(langue: String): String = noms[langue] ?: noms.getValue("fr")
  * les synonymes, chacun par ordre alphabétique. Sans texte, tous.
  */
 fun List<Aliment>.chercher(texte: String, langue: String): List<AlimentTrouve> {
-    val cherches = texte.mots()
-    val premier = cherches.firstOrNull()
-    fun String.convient() = cherches.all { cherche -> mots().any { it.startsWith(cherche) } }
+    val premier = texte.mots().firstOrNull()
+    fun String.convient() = repondA(texte)
     return mapNotNull { aliment ->
         val nom = aliment.nom(langue)
         val synonyme = aliment.synonymes[langue].orEmpty().firstOrNull { it.convient() }
@@ -28,6 +27,12 @@ fun List<Aliment>.chercher(texte: String, langue: String): List<AlimentTrouve> {
         }
     }.sortedWith(compareBy({ it.first }, { it.second.aliment.nom(langue).sansAccent() })).map { it.second }
 }
+
+/** Les lignes du stock dont le nom répond à ce [texte], dans leur ordre. */
+fun List<LigneDeStock>.dontLeNom(texte: String): List<LigneDeStock> = filter { it.nom.repondA(texte) }
+
+/** Chaque mot de [texte] ouvre un mot de ce nom. */
+private fun String.repondA(texte: String) = texte.mots().all { cherche -> mots().any { it.startsWith(cherche) } }
 
 private val ACCENTS = mapOf(
     'à' to "a", 'â' to "a", 'ä' to "a", 'ç' to "c", 'é' to "e", 'è' to "e", 'ê' to "e", 'ë' to "e", 'î' to "i",

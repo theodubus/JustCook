@@ -22,7 +22,7 @@ class CameraDuTelephoneTest {
 
     @Test
     fun refusee_elle_garde_la_saisie_sans_code_barres_et_se_rend_par_les_reglages_d_android() {
-        regle.attendre("Frigo")
+        regle.attendre(texte("accueil_stock_vide"))
         regle.onNodeWithText(texte("accueil_scanner")).performClick()
 
         regle.onNodeWithText(texte("camera_refusee")).assertIsDisplayed()

@@ -145,7 +145,7 @@ la règle 5, dans [reste-affiche.cas.json](reste-affiche.cas.json).
 5. **Ce qu'il en reste** :
    - un nombre, pour ce qui se compte : un aliment en pièces, ou un paquet de portions
      (« 4 x 125 g », quatre yaourts), jusqu'à douze par paquet ; une pièce entamée compte
-     pour une ;
+     pour une ; une pièce rangée seule, une salade, a un état ;
    - sinon un état : pas entamé (`ferme` dans les cas), que son contenu suffit à dire
      (« 500 g ») ; entamé ; presque fini, quand il reste moins d'un tiers (32,5 %) de ce
      qui a été rangé.

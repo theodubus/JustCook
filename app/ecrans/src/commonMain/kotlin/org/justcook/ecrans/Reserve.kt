@@ -1,18 +1,19 @@
 package org.justcook.ecrans
 
+import kotlinx.datetime.LocalDate
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
 import org.justcook.domaine.Categorie
+import org.justcook.domaine.Changement
+import org.justcook.domaine.Ecriture
 import org.justcook.domaine.Emplacement
 import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.Produit
 import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Reglages
 import org.justcook.domaine.ReponseSurUnProduit
+import org.justcook.domaine.StockDuJour
 import kotlin.uuid.Uuid
-
-/** Combien de paquets d'un aliment restent à un emplacement. */
-data class EnStock(val aliment: Aliment, val emplacement: Emplacement, val paquets: Int)
 
 /** Ce que « Ranger » vient d'écrire. */
 interface Rangee {
@@ -21,6 +22,11 @@ interface Rangee {
 
     /** Défait le rangement, et rend la liste d'avant. */
     fun annuler(): ListeARanger
+}
+
+/** De quoi défaire ce qui vient de s'écrire. */
+fun interface Defaire {
+    fun defaire()
 }
 
 /**
@@ -41,7 +47,22 @@ interface Reserve {
     /** Crée un aliment que l'app n'avait pas ; [contenu] est celui du paquet qui l'a fait créer. */
     fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?): Aliment
 
-    fun stock(): List<EnStock>
+    /** Le stock du moment, nommé dans [langue], et ce que l'app demande aujourd'hui. */
+    fun stock(langue: String): StockDuJour
+
+    /** Écrit ce qui vient d'être dit du stock, d'un seul tenant. */
+    fun noter(ecritures: List<Ecriture>): Defaire
+
+    /** Annule un mouvement passé. */
+    fun annuler(changement: Changement)
+
+    fun deplacer(lots: List<Uuid>, vers: Emplacement): Defaire
+
+    /** Donne à des paquets la date de leur emballage ; sans date, l'estimation. */
+    fun dater(lots: List<Uuid>, date: LocalDate?): Defaire
+
+    /** Remplace des paquets par les mêmes, d'un autre aliment. */
+    fun changerAliment(lots: List<Uuid>, alimentId: Uuid): Defaire
 
     fun listeEnCours(): ListeARanger
 

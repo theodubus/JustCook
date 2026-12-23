@@ -6,17 +6,21 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.testTimeSource
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.justcook.connecteurs.OpenFoodFacts
 import org.justcook.connecteurs.Page
 import org.justcook.domaine.Categorie
+import org.justcook.domaine.Changement
+import org.justcook.domaine.Ecriture
+import org.justcook.domaine.Emplacement
 import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Reglages
+import org.justcook.domaine.StockDuJour
 import org.justcook.ecrans.BaseDeProduits
-import org.justcook.ecrans.EnStock
 import org.justcook.ecrans.Rangee
 import org.justcook.ecrans.Reserve
 import org.justcook.ecrans.Saisie
@@ -34,7 +38,12 @@ class VingtProduitsTest {
         override fun produitParCode(code: String) = null
         override fun categories() = emptyList<Categorie>()
         override fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?) = error("rien à créer")
-        override fun stock() = emptyList<EnStock>()
+        override fun stock(langue: String) = StockDuJour()
+        override fun noter(ecritures: List<Ecriture>) = error("rien à noter")
+        override fun annuler(changement: Changement) = error("rien à annuler")
+        override fun deplacer(lots: List<Uuid>, vers: Emplacement) = error("rien à déplacer")
+        override fun dater(lots: List<Uuid>, date: LocalDate?) = error("rien à dater")
+        override fun changerAliment(lots: List<Uuid>, alimentId: Uuid) = error("rien à changer")
         override fun listeEnCours() = liste
         override fun garder(liste: ListeARanger) {
             this.liste = liste

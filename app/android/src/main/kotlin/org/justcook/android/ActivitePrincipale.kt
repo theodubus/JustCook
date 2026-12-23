@@ -19,4 +19,14 @@ class ActivitePrincipale : ComponentActivity() {
             App(saisie, app.camera)
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        (application as JustCook).saisie.reprendre()
+    }
+
+    override fun onStop() {
+        (application as JustCook).saisie.suspendre()
+        super.onStop()
+    }
 }
