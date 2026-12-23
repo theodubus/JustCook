@@ -5,6 +5,9 @@
 
 Le lendemain, une question courte ; une réponse vocale suffit.
 
+Pour un repas fait hors de l'app, Théo veut qu'elle propose des réponses, comme demander
+si ce qui allait périmer a été mangé ou jeté (D-0062@09ae0598).
+
 ## Satisfait quand
 
 - [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code

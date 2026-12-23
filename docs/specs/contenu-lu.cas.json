@@ -1,0 +1,174 @@
+{
+  "format": 1,
+  "nom": "contenu-lu",
+  "specification": "code-barres.md",
+  "cas": [
+    {
+      "id": "grammes",
+      "regle": "Le contenu se lit au début du texte, en unités de base.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "250 g"
+      },
+      "attendu": {
+        "valeur": 250,
+        "unite": "g"
+      }
+    },
+    {
+      "id": "kilogrammes-a-virgule",
+      "regle": "Le contenu se lit au début du texte, en unités de base.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "0,25 kg"
+      },
+      "attendu": {
+        "valeur": 250,
+        "unite": "g"
+      }
+    },
+    {
+      "id": "litres-colles",
+      "regle": "Le contenu se lit au début du texte, en unités de base.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "1,5L"
+      },
+      "attendu": {
+        "valeur": 1500,
+        "unite": "ml"
+      }
+    },
+    {
+      "id": "centilitres",
+      "regle": "Le contenu se lit au début du texte, en unités de base.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "33 cl"
+      },
+      "attendu": {
+        "valeur": 330,
+        "unite": "ml"
+      }
+    },
+    {
+      "id": "pieces",
+      "regle": "Le contenu se lit au début du texte, en unités de base.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "6 œufs"
+      },
+      "attendu": {
+        "valeur": 6,
+        "unite": "piece"
+      }
+    },
+    {
+      "id": "total-avant-le-detail",
+      "regle": "Le contenu se lit au début du texte, en unités de base.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "88 g (8 x 11 g)"
+      },
+      "attendu": {
+        "valeur": 88,
+        "unite": "g"
+      }
+    },
+    {
+      "id": "poids-net-avant-egoutte",
+      "regle": "Le contenu se lit au début du texte, en unités de base.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "400 g (240 g égoutté)"
+      },
+      "attendu": {
+        "valeur": 400,
+        "unite": "g"
+      }
+    },
+    {
+      "id": "portions",
+      "regle": "Un nombre de portions multiplie leur contenu.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "4 x 125 g",
+        "valeur": 500,
+        "unite": "g"
+      },
+      "attendu": {
+        "valeur": 500,
+        "unite": "g"
+      }
+    },
+    {
+      "id": "portions-mal-comptees",
+      "regle": "Le texte passe avant le chiffre calculé par Open Food Facts.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "8 × 25g",
+        "valeur": 25,
+        "unite": "g"
+      },
+      "attendu": {
+        "valeur": 200,
+        "unite": "g"
+      },
+      "note": "Lu ainsi sur une vraie fiche, le 23 décembre 2026."
+    },
+    {
+      "id": "texte-illisible",
+      "regle": "À défaut d'un texte lisible, le chiffre d'Open Food Facts.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "1/2 L",
+        "valeur": 500,
+        "unite": "ml"
+      },
+      "attendu": {
+        "valeur": 500,
+        "unite": "ml"
+      }
+    },
+    {
+      "id": "texte-absent",
+      "regle": "À défaut d'un texte lisible, le chiffre d'Open Food Facts.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "valeur": 750,
+        "unite": "g"
+      },
+      "attendu": {
+        "valeur": 750,
+        "unite": "g"
+      }
+    },
+    {
+      "id": "rien",
+      "regle": "Sans texte lisible ni chiffre, ou à zéro, le contenu est inconnu.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {},
+      "erreur": "contenu-inconnu"
+    },
+    {
+      "id": "unite-inconnue",
+      "regle": "Sans texte lisible ni chiffre, ou à zéro, le contenu est inconnu.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "1 sachet"
+      },
+      "erreur": "contenu-inconnu"
+    },
+    {
+      "id": "zero",
+      "regle": "Sans texte lisible ni chiffre, ou à zéro, le contenu est inconnu.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "texte": "0 g",
+        "valeur": 0,
+        "unite": "g"
+      },
+      "erreur": "contenu-inconnu"
+    }
+  ]
+}

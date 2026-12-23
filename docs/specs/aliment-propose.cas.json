@@ -1,0 +1,463 @@
+{
+  "format": 1,
+  "nom": "aliment-propose",
+  "specification": "code-barres.md",
+  "cas": [
+    {
+      "id": "categorie-exacte",
+      "regle": "Un aliment convient si l'un de ses noms a exactement les mots d'une catégorie ou du nom du produit.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Dégustation 85 % cacao",
+          "categories": [
+            "Snacks sucrés",
+            "Chocolats",
+            "Chocolats noirs"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "chocolat-a-croquer",
+            "noms": [
+              "chocolat à croquer",
+              "chocolat noir",
+              "chocolat"
+            ]
+          },
+          {
+            "cle": "cacao-en-poudre",
+            "noms": [
+              "cacao en poudre",
+              "cacao"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": true,
+        "aliments": [
+          "chocolat-a-croquer"
+        ]
+      }
+    },
+    {
+      "id": "nom-du-produit-exact",
+      "regle": "Un aliment convient si l'un de ses noms a exactement les mots d'une catégorie ou du nom du produit.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Tomates pelées",
+          "categories": []
+        },
+        "aliments": [
+          {
+            "cle": "tomates-pelees",
+            "noms": [
+              "tomates pelées"
+            ]
+          },
+          {
+            "cle": "tomate",
+            "noms": [
+              "tomate"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": true,
+        "aliments": [
+          "tomates-pelees"
+        ]
+      }
+    },
+    {
+      "id": "nom-generique-exact",
+      "regle": "Un aliment convient si l'un de ses noms a exactement les mots d'une catégorie ou du nom du produit.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "La Belle Meule",
+          "nom_generique": "Farine de blé",
+          "categories": []
+        },
+        "aliments": [
+          {
+            "cle": "farine-de-ble",
+            "noms": [
+              "farine de blé",
+              "farine"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": true,
+        "aliments": [
+          "farine-de-ble"
+        ]
+      }
+    },
+    {
+      "id": "mots-sans-accent-ni-pluriel",
+      "regle": "Les textes se comparent par leurs mots, sans accent, sans chiffre, sans article ni préposition, sans la marque du pluriel.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Fine et forte",
+          "categories": [
+            "Condiments",
+            "MOUTARDES DE DIJON"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "moutarde-de-dijon",
+            "noms": [
+              "moutarde de Dijon"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": true,
+        "aliments": [
+          "moutarde-de-dijon"
+        ]
+      }
+    },
+    {
+      "id": "accents-confondus",
+      "regle": "Les textes se comparent par leurs mots, sans accent, sans chiffre, sans article ni préposition, sans la marque du pluriel.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "categories": [
+            "Pâtes"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "pates",
+            "noms": [
+              "pâtes"
+            ]
+          },
+          {
+            "cle": "pate-de-campagne",
+            "noms": [
+              "pâté de campagne",
+              "pâté"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": false,
+        "aliments": [
+          "pates",
+          "pate-de-campagne"
+        ]
+      },
+      "note": "Sans accent, « pâtes » et « pâté » se confondent : l'app demande. À égalité complète, l'ordre des aliments reste."
+    },
+    {
+      "id": "nom-precis-efface-le-large",
+      "regle": "Un nom contenu dans un autre qui convient s'efface.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Riz parfumé",
+          "categories": [
+            "Riz",
+            "Riz basmati"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "riz-blanc",
+            "noms": [
+              "riz blanc",
+              "riz"
+            ]
+          },
+          {
+            "cle": "riz-basmati",
+            "noms": [
+              "riz basmati"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": true,
+        "aliments": [
+          "riz-basmati"
+        ]
+      }
+    },
+    {
+      "id": "deux-aliments-restent",
+      "regle": "Quand plusieurs aliments restent, l'app les montre, le nom le plus long d'abord ; à égalité, celui du texte le plus précis.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Grandes tranches",
+          "categories": [
+            "Pains",
+            "Pains complets",
+            "Pains de mie"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "pain-de-campagne",
+            "noms": [
+              "pain de campagne",
+              "pain",
+              "pain complet"
+            ]
+          },
+          {
+            "cle": "pain-de-mie",
+            "noms": [
+              "pain de mie"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": false,
+        "aliments": [
+          "pain-de-mie",
+          "pain-de-campagne"
+        ]
+      }
+    },
+    {
+      "id": "debut-du-nom",
+      "regle": "Un nom d'au moins deux mots convient aussi quand il ouvre le nom du produit.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Lait frais demi-écrémé",
+          "categories": [
+            "Laits",
+            "Laits demi-écrémés"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "lait-demi-ecreme",
+            "noms": [
+              "lait demi-écrémé",
+              "lait"
+            ]
+          },
+          {
+            "cle": "lait-frais",
+            "noms": [
+              "lait frais"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": false,
+        "aliments": [
+          "lait-demi-ecreme",
+          "lait-frais"
+        ]
+      },
+      "note": "L'un se range au placard, l'autre au frigo : deviner serait une erreur coûteuse."
+    },
+    {
+      "id": "debut-du-nom-d-un-seul-mot",
+      "regle": "Un nom d'au moins deux mots convient aussi quand il ouvre le nom du produit.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Pomme noisette",
+          "categories": [
+            "Biscuits et gâteaux",
+            "Biscuits"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "pomme",
+            "noms": [
+              "pomme"
+            ]
+          },
+          {
+            "cle": "biscuits",
+            "noms": [
+              "biscuits"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": true,
+        "aliments": [
+          "biscuits"
+        ]
+      }
+    },
+    {
+      "id": "ouvre-une-categorie",
+      "regle": "Si aucun ne convient, l'app montre ceux dont le nom ouvre une catégorie ou le nom du produit.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Sauce au basilic",
+          "categories": [
+            "Sauces",
+            "Pestos au basilic"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "basilic",
+            "noms": [
+              "basilic"
+            ]
+          },
+          {
+            "cle": "pesto",
+            "noms": [
+              "pesto"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": false,
+        "aliments": [
+          "pesto"
+        ]
+      },
+      "note": "« basilic » n'ouvre aucun texte : il ne se propose pas."
+    },
+    {
+      "id": "trois-au-plus",
+      "regle": "L'app montre trois choix au plus.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Mélange apéritif",
+          "categories": [
+            "Amandes grillées",
+            "Noisettes grillées",
+            "Noix de cajou grillées",
+            "Raisins secs blonds"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "amandes",
+            "noms": [
+              "amandes"
+            ]
+          },
+          {
+            "cle": "noisettes",
+            "noms": [
+              "noisettes"
+            ]
+          },
+          {
+            "cle": "noix",
+            "noms": [
+              "noix"
+            ]
+          },
+          {
+            "cle": "noix-de-cajou",
+            "noms": [
+              "noix de cajou"
+            ]
+          },
+          {
+            "cle": "raisin",
+            "noms": [
+              "raisin"
+            ]
+          },
+          {
+            "cle": "raisins-secs",
+            "noms": [
+              "raisins secs"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": false,
+        "aliments": [
+          "raisins-secs",
+          "noix-de-cajou",
+          "noisettes"
+        ]
+      }
+    },
+    {
+      "id": "aucun-aliment",
+      "regle": "Quand rien ne convient ni n'ouvre un texte, l'app ne propose rien.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "nom": "Cheddar en tranches",
+          "categories": [
+            "Fromages",
+            "Cheddars"
+          ]
+        },
+        "aliments": [
+          {
+            "cle": "emmental",
+            "noms": [
+              "emmental",
+              "gruyère"
+            ]
+          },
+          {
+            "cle": "fromage-a-raclette",
+            "noms": [
+              "fromage à raclette",
+              "raclette"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": false,
+        "aliments": []
+      }
+    },
+    {
+      "id": "fiche-vide",
+      "regle": "Une fiche vide ne propose rien.",
+      "heure": "2026-12-23T18:00:00Z",
+      "entree": {
+        "produit": {
+          "categories": []
+        },
+        "aliments": [
+          {
+            "cle": "lait-entier",
+            "noms": [
+              "lait entier"
+            ]
+          }
+        ]
+      },
+      "attendu": {
+        "certain": false,
+        "aliments": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0059-pour-la-lecture-du-code-barres-afficher-trois-choi.md, dont l'empreinte suit.
+reponse = "valider"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "2. Ok \n3. Oui sans code barre mais dans tous les cas le mode photo lui n'utilise pas les codes barre si ? Le mode ou tu étales tous les aliments sur une table"
+empreinte = "sha256:f7fde2fc7eb05aff66ffaa58d71103ac75b70b61c56985d0d94b9803227bca4c"

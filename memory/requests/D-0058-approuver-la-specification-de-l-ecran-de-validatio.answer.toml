@@ -1,0 +1,10 @@
+# Réponse humaine donnée dans la conversation, consignée par l'agent avec
+# le texte exact de l'humain (`citation`). Relue avec le diff.
+# Elle porte sur le texte exact de D-0058-approuver-la-specification-de-l-ecran-de-validatio.md, dont l'empreinte suit.
+reponse = "ajuster"
+texte = ""
+par = "Théo"
+date = "2026-12-23"
+canal = "conversation"
+citation = "La maquette : date c'est pas intuitif, tu peux aussi laisser la possibilité de faire slider indépendamment l'année mois et jour comme un défileur plus classique \n\nValider d0058 concernant les choix non affectés par ma remarque précédente"
+empreinte = "sha256:e79b52f56d566dfa13dec846b7aac677ea96ab9d8510fdf64f1ddadacf74869a"

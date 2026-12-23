@@ -9,6 +9,6 @@ un produit scanné, sans attendre la mesure des tickets (D-0056).
 ## Satisfait quand
 
 - [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- [ ] valider écrit un mouvement par ligne, et le stock affiché suit
+- [ ] valider écrit un mouvement par paquet (D-0058), et le stock affiché suit
 - [ ] le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
 - [ ] la CI est verte et la PR relue

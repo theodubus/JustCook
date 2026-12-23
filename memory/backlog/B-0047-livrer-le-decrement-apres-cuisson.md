@@ -5,6 +5,9 @@
 
 « J'ai fait cette recette » décrémente ses ingrédients, ajustable.
 
+Théo y tient : après une recette proposée par l'app, elle propose elle-même la mise à
+jour du stock (D-0062@09ae0598).
+
 ## Satisfait quand
 
 - [ ] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
