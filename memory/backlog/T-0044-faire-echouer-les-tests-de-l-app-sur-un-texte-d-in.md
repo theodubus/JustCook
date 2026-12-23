@@ -15,6 +15,6 @@ le domaine, le ferait.
 
 ## Fait quand
 
-- [ ] un texte en dur ajouté à un écran, visible ou lu par un lecteur d'écran, fait échouer `./gradlew test`, essai à l'appui
-- [ ] les écrans existants passent, sans exception qui cache un vrai texte
-- [ ] ce que le contrôle ne voit pas est écrit dans sa décision
+- [x] un texte en dur ajouté à un écran, visible ou lu par un lecteur d'écran, fait échouer `./gradlew test`, essai à l'appui
+- [x] les écrans existants passent, sans exception qui cache un vrai texte
+- [x] ce que le contrôle ne voit pas est écrit dans sa décision

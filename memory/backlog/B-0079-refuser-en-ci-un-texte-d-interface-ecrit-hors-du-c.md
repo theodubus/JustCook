@@ -11,5 +11,5 @@ affichée vient du catalogue. À faire avant que les écrans se multiplient.
 
 ## Satisfait quand
 
-- [ ] un texte affiché, écrit en dur dans un écran, fait échouer la CI
-- [ ] les écrans existants passent le contrôle
+- [x] un texte affiché, écrit en dur dans un écran, fait échouer la CI
+- [x] les écrans existants passent le contrôle

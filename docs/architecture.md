@@ -63,7 +63,7 @@ parlent directement aux services externes.
 
 | Brique | Rôle | Décisions |
 | --- | --- | --- |
-| Application | Écrans et parcours, en Kotlin avec Compose Multiplatform ; toute saisie finit sur l'écran de validation ; textes par catalogue | [ADR-0011](../memory/decisions/ADR-0011-aucun-texte-en-dur-interface-unites-et-noms-d-alim.md), [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) |
+| Application | Écrans et parcours, en Kotlin avec Compose Multiplatform ; toute saisie finit sur l'écran de validation ; textes par catalogue | [ADR-0011](../memory/decisions/ADR-0011-aucun-texte-en-dur-interface-unites-et-noms-d-alim.md), [ADR-0036](../memory/decisions/ADR-0036-dans-les-ecrans-toute-chaine-est-tenue-pour-un-tex.md), [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) |
 | Domaine | Stock depuis le journal, conversions, péremption, confiance, score des recettes, plan et courses ; l'heure en paramètre ; un module Kotlin commun, sans dépendance vers Android | [ADR-0002](../memory/decisions/ADR-0002-le-domaine-metier-est-du-code-pur-isole-et-teste-a.md), [ADR-0003](../memory/decisions/ADR-0003-les-cas-d-essai-du-domaine-s-ecrivent-en-donnees-h.md) |
 | Stockage local | Une base SQLite : le journal en ajout seul, que la base elle-même refuse de réécrire, les autres entités datées, tout identifié par UUID | [ADR-0004](../memory/decisions/ADR-0004-le-stock-est-la-somme-d-un-journal-de-mouvements-e.md), [ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md) |
 | Fournisseur d'IA | Une interface par tâche, un schéma JSON par sortie, trois niveaux interchangeables (le téléphone, puis le cloud avec la clé de l'utilisateur, plus tard un serveur auto-hébergé), les correspondances apprises d'abord ; sur le téléphone, Gemma 4 E2B par LiteRT-LM | [ADR-0016](../memory/decisions/ADR-0016-l-ia-passe-par-une-couche-fournisseur-a-trois-nive.md), [ADR-0017](../memory/decisions/ADR-0017-l-app-s-ecrit-en-kotlin-avec-compose-multiplatform.md) |
@@ -147,7 +147,7 @@ L'app est sous app, un projet Gradle dont la commande est à la racine
 | `app/domaine` | les règles et les entités, en code pur ; ses tests rejouent les cas de docs/specs | la bibliothèque standard de Kotlin et ses dates civiles, rien d'autre : la CI le vérifie |
 | `app/stockage` | la base de l'appareil : le journal, les entités, les migrations, les aliments livrés avec l'app | le domaine, SQLDelight |
 | `app/connecteurs` | les services hors de l'appareil, chacun optionnel ; aujourd'hui, Open Food Facts | le domaine |
-| `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes ; elle demande ses données par deux interfaces, `Reserve` et `BaseDeProduits` | le domaine, Compose |
+| `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes ; elle demande ses données par deux interfaces, `Reserve` et `BaseDeProduits` ; un texte écrit ailleurs qu'au catalogue fait échouer la CI | le domaine, Compose |
 | `app/android` | l'activité, l'APK, la caméra, et ce qui remplit ces deux interfaces : la base de l'appareil et Open Food Facts | les écrans, le stockage, les connecteurs, Android |
 
 Le serveur optionnel viendra en phase 4 (ADR-0019).
@@ -204,3 +204,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0033](../memory/decisions/ADR-0033-les-codes-barres-se-lisent-par-zxing-cpp-sur-les-i.md) | Les codes-barres se lisent par zxing-cpp sur les images de CameraX, et la construction refuse toute bibliothèque qui envoie des mesures d'usage |
 | [ADR-0034](../memory/decisions/ADR-0034-l-ouverture-et-la-confiance-d-un-lot-se-relisent-d.md) | L'ouverture et la confiance d'un lot se relisent de son journal, à chaque mouvement écrit ou annulé |
 | [ADR-0035](../memory/decisions/ADR-0035-les-versions-de-developpement-portent-une-cle-du-d.md) | Les versions de développement portent une clé du dépôt, publique, qui ne signe jamais une version publiée |
+| [ADR-0036](../memory/decisions/ADR-0036-dans-les-ecrans-toute-chaine-est-tenue-pour-un-tex.md) | Dans les écrans, toute chaîne est tenue pour un texte affiché, et refusée, sauf celles qu'une liste nomme |
