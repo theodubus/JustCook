@@ -1,0 +1,1006 @@
+From e38b51a9c23aacd3e59f855c2a18670e063d0343 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:01:54 +0000
+Subject: [PATCH 3/4] =?UTF-8?q?Nommer=20un=20produit=20scann=C3=A9=20:=20t?=
+ =?UTF-8?q?rois=20choix,=20une=20recherche,=20ou=20un=20aliment=20=C3=A0?=
+ =?UTF-8?q?=20cr=C3=A9er=20(T-0032)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Un aliment créé prend le rayon et les durées de sa catégorie. « Annuler » garde
+désormais ce qui est arrivé entre-temps à une ligne restée en cours.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JeB7oWJGV4grwZBvhoo2UB
+Socle-Agent: claude-code
+Socle-Hooks: SessionStart=1 PreToolUse=65 Stop=0
+Socle-Hooks-Since-Commit: PreToolUse=5
+---
+ .socle/guardrails.toml                        |   1 +
+ .../justcook/android/ReserveDeLAppareil.kt    |   7 ++
+ .../org/justcook/android/ProduitsLusTest.kt   |  33 ++++++
+ .../org/justcook/android/VingtProduitsTest.kt |   4 +
+ .../org/justcook/domaine/AlimentCree.kt       |  30 +++++
+ .../kotlin/org/justcook/domaine/Entites.kt    |   3 +
+ .../org/justcook/domaine/ListeARanger.kt      |  22 ++++
+ .../org/justcook/domaine/AlimentCreeTest.kt   |  65 +++++++++++
+ .../org/justcook/domaine/ListeARangerTest.kt  |  25 +++++
+ .../kotlin/org/justcook/ecrans/SaisieTest.kt  | 103 +++++++++++++++++-
+ .../composeResources/values/strings.xml       |   3 +
+ .../kotlin/org/justcook/ecrans/App.kt         |   5 +-
+ .../kotlin/org/justcook/ecrans/ListeEcran.kt  |  21 +++-
+ .../org/justcook/ecrans/RechercheEcran.kt     |  47 +++++++-
+ .../kotlin/org/justcook/ecrans/Reserve.kt     |   7 ++
+ .../kotlin/org/justcook/ecrans/Saisie.kt      |  54 +++++++--
+ .../org/justcook/stockage/RangementTest.kt    |  14 +++
+ .../org/justcook/stockage/ReferentielTest.kt  |  19 ++++
+ .../kotlin/org/justcook/stockage/Rangement.kt |   4 +-
+ .../org/justcook/stockage/Referentiel.kt      |   8 +-
+ .../kotlin/org/justcook/stockage/Stockage.kt  |  12 ++
+ docs/specs/code-barres.md                     |   1 +
+ ...produit-trois-choix-une-recherche-ou-un.md |   8 +-
+ 23 files changed, 472 insertions(+), 24 deletions(-)
+ create mode 100644 app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentCree.kt
+ create mode 100644 app/domaine/src/commonTest/kotlin/org/justcook/domaine/AlimentCreeTest.kt
+ rename memory/backlog/{ => closed}/T-0032-nommer-un-produit-trois-choix-une-recherche-ou-un.md (62%)
+
+diff --git a/.socle/guardrails.toml b/.socle/guardrails.toml
+index a4b9132..816e1ac 100644
+--- a/.socle/guardrails.toml
++++ b/.socle/guardrails.toml
+@@ -122,6 +122,7 @@ paths = ["docs/specs/*.md"]
+ # hebdomadaire l'imprime, à recopier) ;
+ # un plafond non nul écrit sans sa raison de mesure assouplit le cliquet.
+ # "src/lib.rs" = { max = 0 }
++"app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentCree.kt" = { max = 0 }
+ "app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentPropose.kt" = { max = 0 }
+ "app/domaine/src/commonMain/kotlin/org/justcook/domaine/CodeBarres.kt" = { max = 0 }
+ "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Confiance.kt" = { max = 0 }
+diff --git a/app/android/src/main/kotlin/org/justcook/android/ReserveDeLAppareil.kt b/app/android/src/main/kotlin/org/justcook/android/ReserveDeLAppareil.kt
+index 804e9e1..5212d5f 100644
+--- a/app/android/src/main/kotlin/org/justcook/android/ReserveDeLAppareil.kt
++++ b/app/android/src/main/kotlin/org/justcook/android/ReserveDeLAppareil.kt
+@@ -1,6 +1,8 @@
+ package org.justcook.android
+ 
++import org.justcook.domaine.Categorie
+ import org.justcook.domaine.ListeARanger
++import org.justcook.domaine.Quantite.Precise
+ import org.justcook.domaine.Reglages
+ import org.justcook.domaine.Resultat
+ import org.justcook.ecrans.EnStock
+@@ -24,6 +26,11 @@ class ReserveDeLAppareil(private val stockage: Stockage, private val horloge: Cl
+ 
+     override fun produitParCode(code: String) = stockage.produitParCode(code)
+ 
++    override fun categories() = stockage.categories()
++
++    override fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?) =
++        stockage.creerAliment(nom, langue, categorie, contenu, horloge.now())
++
+     override fun stock(): List<EnStock> {
+         val heure = horloge.now()
+         return stockage.lots()
+diff --git a/app/android/src/test/kotlin/org/justcook/android/ProduitsLusTest.kt b/app/android/src/test/kotlin/org/justcook/android/ProduitsLusTest.kt
+index f9506d3..5a2820f 100644
+--- a/app/android/src/test/kotlin/org/justcook/android/ProduitsLusTest.kt
++++ b/app/android/src/test/kotlin/org/justcook/android/ProduitsLusTest.kt
+@@ -4,11 +4,14 @@ import android.content.Intent
+ import androidx.compose.ui.test.assertIsDisplayed
+ import androidx.compose.ui.test.assertIsOff
+ import androidx.compose.ui.test.assertIsOn
++import androidx.compose.ui.test.assertIsSelected
++import androidx.compose.ui.test.hasSetTextAction
+ import androidx.compose.ui.test.isToggleable
+ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+ import androidx.compose.ui.test.onNodeWithText
+ import androidx.compose.ui.test.performClick
+ import androidx.compose.ui.test.performScrollTo
++import androidx.compose.ui.test.performTextInput
+ import org.junit.Assert.assertEquals
+ import org.junit.Rule
+ import org.junit.Test
+@@ -68,6 +71,36 @@ class ProduitsLusTest {
+         )
+     }
+ 
++    @Test
++    fun un_produit_hesitant_se_nomme_d_un_appui() {
++        lire(fiche("Tartine du matin", "Beurres doux", "Beurres demi-sel"))
++
++        regle.attendre(texte("fiche_quel_aliment"))
++        regle.onNodeWithText("Tartine du matin").assertIsDisplayed()
++        regle.onNodeWithText("Beurre demi-sel").assertIsDisplayed()
++        toucher("Beurre doux")
++
++        regle.attendre(texte("liste_ranger.one", 1))
++        regle.onNodeWithText("Beurre demi-sel").assertDoesNotExist()
++        regle.onNodeWithText("Tartine du matin · Une marque").assertIsDisplayed()
++    }
++
++    @Test
++    fun un_aliment_que_l_app_n_a_pas_se_cree_en_deux_appuis() {
++        lire(fiche("Cheddar en tranches", "Cheddars"))
++        regle.attendre(texte("fiche_quel_aliment"))
++        toucher(texte("recherche_aliment"))
++        regle.onNode(hasSetTextAction()).performTextInput("cheddar")
++
++        toucher(texte("recherche_creer", "cheddar"))
++        regle.onNodeWithText("Fromages").performScrollTo().performClick()
++
++        regle.attendre(texte("liste_ranger.one", 1))
++        regle.onNodeWithText("Cheddar").assertIsDisplayed()
++        regle.onNodeWithText("Frigo").assertIsSelected()
++        regle.onNodeWithText("250 g").assertIsDisplayed()
++    }
++
+     @Test
+     fun sans_reseau_la_ligne_le_dit_et_ne_se_range_pas() {
+         lire()
+diff --git a/app/android/src/test/kotlin/org/justcook/android/VingtProduitsTest.kt b/app/android/src/test/kotlin/org/justcook/android/VingtProduitsTest.kt
+index 8cd5d41..6e642dc 100644
+--- a/app/android/src/test/kotlin/org/justcook/android/VingtProduitsTest.kt
++++ b/app/android/src/test/kotlin/org/justcook/android/VingtProduitsTest.kt
+@@ -11,7 +11,9 @@ import org.junit.Assert.assertTrue
+ import org.junit.Test
+ import org.justcook.connecteurs.OpenFoodFacts
+ import org.justcook.connecteurs.Page
++import org.justcook.domaine.Categorie
+ import org.justcook.domaine.ListeARanger
++import org.justcook.domaine.Quantite.Precise
+ import org.justcook.domaine.Reglages
+ import org.justcook.ecrans.BaseDeProduits
+ import org.justcook.ecrans.EnStock
+@@ -30,6 +32,8 @@ class VingtProduitsTest {
+         override fun aliments() = emptyList<Nothing>()
+         override fun alimentARanger(id: Uuid) = null
+         override fun produitParCode(code: String) = null
++        override fun categories() = emptyList<Categorie>()
++        override fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?) = error("rien à créer")
+         override fun stock() = emptyList<EnStock>()
+         override fun listeEnCours() = liste
+         override fun garder(liste: ListeARanger) {
+diff --git a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentCree.kt b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentCree.kt
+new file mode 100644
+index 0000000..094058a
+--- /dev/null
++++ b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentCree.kt
+@@ -0,0 +1,30 @@
++package org.justcook.domaine
++
++import org.justcook.domaine.Quantite.Precise
++import kotlin.uuid.Uuid
++
++// L'aliment que l'utilisateur crée quand aucun ne va
++// (docs/specs/code-barres.md, règle 18).
++
++/** Vrai si un aliment porte déjà ce [nom], ou l'a pour synonyme : en créer un autre ferait un doublon. */
++fun List<Aliment>.portentDeja(nom: String, langue: String): Boolean =
++    flatMap { it.synonymes[langue].orEmpty() + it.nom(langue) }.firstOrNull { it.equals(nom.trim(), ignoreCase = true) } != null
++
++/**
++ * Un aliment de la catégorie d'[alimentType], dont il prend le rayon ; il se
++ * conserve comme lui ([durees]). Il se compte dans l'unité du [contenu] lu sur
++ * le paquet, à défaut comme lui.
++ */
++fun creerAliment(id: Uuid, versions: Versions, nom: String, langue: String, alimentType: Aliment, contenu: Precise?): Aliment {
++    val affiche = nom.trim()
++    return Aliment(
++        id = id,
++        versions = versions,
++        cle = null,
++        noms = mapOf("fr" to affiche, langue to affiche),
++        categorie = alimentType.categorie,
++        rayon = alimentType.rayon,
++        dimension = Dimension.entries.firstOrNull { it.unite == contenu?.unite } ?: alimentType.dimension,
++        origine = Origine.UTILISATEUR,
++    )
++}
+diff --git a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/Entites.kt b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/Entites.kt
+index 1240612..e2406e7 100644
+--- a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/Entites.kt
++++ b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/Entites.kt
+@@ -78,6 +78,9 @@ data class Aliment(
+     }
+ }
+ 
++/** Une famille d'aliments du référentiel, par sa clé et ses noms par code de langue. */
++data class Categorie(val cle: String, val noms: Map<String, String>)
++
+ /** Le lien vers une fiche d'Open Food Facts, pour l'attribution. */
+ data class FicheOpenFoodFacts(val code: String, val luLe: Instant)
+ 
+diff --git a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ListeARanger.kt b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ListeARanger.kt
+index a93749e..2c98933 100644
+--- a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ListeARanger.kt
++++ b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ListeARanger.kt
+@@ -144,6 +144,17 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
+     private fun repondre(code: String, reponse: (LigneARanger) -> LigneARanger): ListeARanger =
+         copy(lignes = lignes.map { if (it.aChercher && it.emballage?.codeBarres == code) reponse(it).copy(aChercher = false) else it })
+ 
++    /** Donne son aliment à une ligne, et à celles du même code qui en attendent un. */
++    fun nommer(id: Uuid, alimentId: Uuid): ListeARanger {
++        val nommee = lignes.firstOrNull { it.id == id } ?: return this
++        return copy(
++            lignes = lignes.map {
++                val attend = it.alimentId == null && it.memeProduit(nommee)
++                if (it.id == id || attend) it.copy(alimentId = alimentId) else it
++            },
++        )
++    }
++
+     fun ouvrir(id: Uuid): ListeARanger = copy(ouverte = id)
+ 
+     fun retirer(id: Uuid): ListeARanger =
+@@ -151,6 +162,17 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
+ 
+     /** Ce qui reste une fois les lignes [pretes] rangées. */
+     fun rangee(): ListeARanger = ListeARanger(lignes - pretes.toSet())
++
++    /**
++     * Rend la liste d'[avant] un rangement annulé, sous ce qui a été lu depuis.
++     * Une ligne restée en cours garde ce qui lui est arrivé entre-temps, et une
++     * ligne retirée ne revient pas.
++     */
++    fun reprendre(avant: ListeARanger): ListeARanger {
++        val actuelles = lignes.associateBy { it.id }
++        val rendues = avant.lignes.mapNotNull { actuelles[it.id] ?: it.takeIf { it.alimentId != null } }
++        return avant.copy(lignes = lignes - rendues.toSet() + rendues)
++    }
+ }
+ 
+ private fun List<LigneARanger>.sans(id: Uuid) = filter { it.id != id }
+diff --git a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/AlimentCreeTest.kt b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/AlimentCreeTest.kt
+new file mode 100644
+index 0000000..ba2ce06
+--- /dev/null
++++ b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/AlimentCreeTest.kt
+@@ -0,0 +1,65 @@
++package org.justcook.domaine
++
++import org.justcook.domaine.Quantite.Precise
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertFalse
++import kotlin.test.assertTrue
++import kotlin.time.Instant
++import kotlin.uuid.Uuid
++
++class AlimentCreeTest {
++    private val hier = Instant.parse("2026-12-22T18:00:00Z")
++    private val versions = Versions(hier, hier)
++    private val auFrigo = mapOf(Emplacement.FRIGO to Conservation(28, 42, 21))
++
++    private val emmental = Aliment(
++        id = Uuid.fromLongs(0, 1),
++        versions = versions,
++        cle = "emmental",
++        noms = mapOf("fr" to "emmental", "en" to "Swiss cheese"),
++        synonymes = mapOf("fr" to listOf("gruyère")),
++        categorie = "fromage",
++        rayon = "cremerie",
++        dimension = Dimension.MASSE,
++        conservation = auFrigo,
++        allergenes = setOf(Allergene.LAIT),
++        origine = Origine.REFERENTIEL,
++    )
++
++    private fun creer(contenu: Precise? = null, type: Aliment = emmental, langue: String = "fr") =
++        creerAliment(Uuid.fromLongs(0, 2), versions, " cheddar ", langue, type, contenu)
++
++    @Test
++    fun un_aliment_cree_se_range_et_se_conserve_comme_ceux_de_sa_categorie() {
++        val cheddar = creer()
++
++        assertEquals(mapOf("fr" to "cheddar"), cheddar.noms)
++        assertEquals("fromage" to "cremerie", cheddar.categorie to cheddar.rayon)
++        assertEquals(auFrigo, cheddar.durees(emmental))
++        assertEquals(Origine.UTILISATEUR, cheddar.origine)
++        // L'app n'affirme rien d'un aliment qu'elle ne connaît pas.
++        assertEquals(emptySet(), cheddar.allergenes)
++    }
++
++    @Test
++    fun il_se_compte_comme_son_paquet_sinon_comme_sa_categorie() {
++        assertEquals(Dimension.MASSE, creer().dimension)
++        assertEquals(Dimension.VOLUME, creer(Precise(500.0, UniteDeBase.MILLILITRE)).dimension)
++        assertEquals(Dimension.PIECE, creer(type = emmental.copy(dimension = Dimension.PIECE)).dimension)
++    }
++
++    @Test
++    fun il_a_toujours_un_nom_francais() {
++        assertEquals(mapOf("fr" to "cheddar", "en" to "cheddar"), creer(langue = "en").noms)
++    }
++
++    @Test
++    fun un_nom_ou_un_synonyme_deja_porte_ne_se_cree_pas() {
++        val aliments = listOf(emmental)
++
++        for (pris in listOf("emmental", " Emmental ", "GRUYÈRE")) assertTrue(aliments.portentDeja(pris, "fr"), pris)
++        for (libre in listOf("emment", "gruyere", "swiss cheese")) assertFalse(aliments.portentDeja(libre, "fr"), libre)
++        assertTrue(aliments.portentDeja("swiss cheese", "en"))
++    }
++}
+diff --git a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ListeARangerTest.kt b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ListeARangerTest.kt
+index 04e814c..3382073 100644
+--- a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ListeARangerTest.kt
++++ b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ListeARangerTest.kt
+@@ -171,6 +171,31 @@ class ListeARangerTest {
+         assertEquals(plaquette(11).copy(choix = listOf(lait.aliment.id)), seconde)
+     }
+ 
++    @Test
++    fun nommer_une_ligne_nomme_celles_du_meme_code_qui_attendent() {
++        val pesee = LigneARanger(id(14), alimentId = null, acheteLe = aujourdhui)
++        val liste = ListeARanger(listOf(neuve(11, "1"), neuve(12, "1"), plaquette(13, "1"), neuve(15, "2"), pesee, pesee.copy(id = id(16))))
++
++        fun nommes(id: Int) = liste.nommer(id(id), lait.aliment.id).lignes.map { it.alimentId }
++        val (l, b) = lait.aliment.id to beurre.aliment.id
++        assertEquals(listOf(l, l, b, null, null, null), nommes(11))
++        assertEquals(listOf(l, l, l, null, null, null), nommes(13))
++        assertEquals(listOf(null, null, b, null, l, null), nommes(14))
++        assertEquals(liste, liste.nommer(id(99), lait.aliment.id))
++    }
++
++    @Test
++    fun annuler_garde_le_nom_donne_entre_temps_et_ne_rend_pas_une_ligne_retiree() {
++        val rangee = plaquette(10)
++        val avant = ListeARanger(listOf(neuve(11, "1"), rangee, neuve(12, "2")), ouverte = id(10))
++        val depuis = avant.rangee().nommer(id(11), lait.aliment.id).retirer(id(12)).lire(neuve(13, "3"))
++
++        val rendue = depuis.reprendre(avant)
++
++        assertEquals(listOf(neuve(13, "3"), neuve(11, "1").copy(alimentId = lait.aliment.id), rangee), rendue.lignes)
++        assertEquals(id(10), rendue.ouverte)
++    }
++
+     @Test
+     fun un_produit_range_rend_son_emballage() {
+         val versions = Versions(hier, hier)
+diff --git a/app/ecrans/src/androidHostTest/kotlin/org/justcook/ecrans/SaisieTest.kt b/app/ecrans/src/androidHostTest/kotlin/org/justcook/ecrans/SaisieTest.kt
+index 1f672bb..b24ddd1 100644
+--- a/app/ecrans/src/androidHostTest/kotlin/org/justcook/ecrans/SaisieTest.kt
++++ b/app/ecrans/src/androidHostTest/kotlin/org/justcook/ecrans/SaisieTest.kt
+@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
+ import kotlinx.datetime.TimeZone
+ import org.justcook.domaine.Aliment
+ import org.justcook.domaine.AlimentARanger
++import org.justcook.domaine.Categorie
+ import org.justcook.domaine.Conservation
+ import org.justcook.domaine.Dimension
+ import org.justcook.domaine.Emballage
+@@ -18,8 +19,10 @@ import org.justcook.domaine.ListeARanger
+ import org.justcook.domaine.Origine
+ import org.justcook.domaine.Produit
+ import org.justcook.domaine.ProduitNomme
++import org.justcook.domaine.Quantite.Precise
+ import org.justcook.domaine.Reglages
+ import org.justcook.domaine.ReponseSurUnProduit
++import org.justcook.domaine.UniteDeBase
+ import org.justcook.domaine.Versions
+ import kotlin.test.Test
+ import kotlin.test.assertEquals
+@@ -52,6 +55,7 @@ class SaisieTest {
+ 
+     private val beurre = aliment("beurre")
+     private val creme = aliment("crème")
++    private val fromages = Categorie("fromage", mapOf("fr" to "fromage"))
+ 
+     /** Une réserve en mémoire, qui note ce qu'on lui demande d'écrire. */
+     private inner class Memoire(var gardee: ListeARanger = ListeARanger()) : Reserve {
+@@ -60,7 +64,14 @@ class SaisieTest {
+         val produits = mutableMapOf<String, Produit>()
+         var regles = Reglages()
+ 
+-        override fun aliments() = listOf(beurre, creme)
++        val crees = mutableListOf<Aliment>()
++
++        override fun aliments() = listOf(beurre, creme) + crees
++
++        override fun categories() = listOf(fromages)
++
++        override fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?) =
++            aliment(nom).copy(categorie = categorie.cle, dimension = if (contenu == null) Dimension.PIECE else Dimension.MASSE).also { crees += it }
+ 
+         override fun alimentARanger(id: Uuid) = aliments().firstOrNull { it.id == id }?.let { AlimentARanger(it, it.conservation) }
+ 
+@@ -453,4 +464,94 @@ class SaisieTest {
+             assertEquals(listOf(code), base.demandes)
+         }
+     }
++
++    @Test
++    fun un_appui_tranche_entre_les_aliments_proposes() {
++        runTest {
++            val base = Base().apply {
++                reponses[code] = ReponseSurUnProduit.Trouve(Emballage(code, libelle = "Tartine"), ProduitNomme(categories = listOf("Beurre", "Crème")))
++            }
++            val saisie = saisie(Memoire(), base)
++            lire(saisie, code)
++            val ligne = saisie.lignes.single()
++            assertEquals(null to listOf(creme.id, beurre.id), ligne.alimentId to ligne.choix)
++            assertEquals(0, saisie.paquetsPrets)
++
++            saisie.trancher(ligne.id, creme)
++            runCurrent()
++
++            // Un second paquet ne redemande rien.
++            lire(saisie, code)
++            assertEquals(creme.id, saisie.lignes.single().alimentId)
++            assertEquals(2, saisie.paquetsPrets)
++        }
++    }
++
++    @Test
++    fun un_aliment_absent_se_cree_en_disant_sa_famille() {
++        runTest {
++            val base = Base().apply {
++                reponses[code] = ReponseSurUnProduit.Trouve(
++                    Emballage(code, libelle = "Cheddar", conditionnement = Precise(200.0, UniteDeBase.GRAMME)),
++                    ProduitNomme("Cheddar"),
++                )
++            }
++            val reserve = Memoire()
++            val saisie = saisie(reserve, base)
++            lire(saisie, code)
++            saisie.chercher(saisie.lignes.single().id)
++
++            saisie.creer("cheddar")
++            assertEquals(Ecran.Creation("cheddar", Ecran.Recherche(saisie.lignes.single().id, "cheddar")), saisie.ecran)
++            saisie.revenir()
++            assertEquals(Ecran.Recherche(saisie.lignes.single().id, "cheddar"), saisie.ecran)
++            saisie.creer("cheddar")
++            saisie.creerDans(saisie.categories.single())
++            assertEquals(Ecran.Liste, saisie.ecran)
++            runCurrent()
++
++            val cheddar = reserve.crees.single()
++            assertEquals("fromage" to Dimension.MASSE, cheddar.categorie to cheddar.dimension)
++            assertEquals(cheddar.id, saisie.lignes.single().alimentId)
++            assertEquals(1, saisie.paquetsPrets)
++            assertTrue(cheddar in saisie.aliments)
++        }
++    }
++
++    @Test
++    fun un_aliment_se_cree_aussi_sans_code_barres() {
++        runTest {
++            val reserve = Memoire()
++            val saisie = saisie(reserve)
++            saisie.chercher()
++            saisie.creer("panais")
++            saisie.creerDans(fromages)
++            runCurrent()
++
++            assertEquals(reserve.crees.single().id, saisie.lignes.single().alimentId)
++            assertNull(saisie.lignes.single().emballage)
++        }
++    }
++
++    @Test
++    fun une_fiche_arrivee_pendant_l_annulation_ne_se_perd_pas() {
++        runTest {
++            val base = Base()
++            val reserve = Memoire()
++            val saisie = saisie(reserve, base)
++            ajouter(saisie, beurre)
++            lire(saisie, code)
++            saisie.ranger()
++            runCurrent()
++            val inconnue = saisie.lignes.single().id
++
++            // Nommée pendant que l'annulation s'écrit.
++            saisie.annuler(checkNotNull(saisie.rangee))
++            saisie.corriger(inconnue) { it.copy(alimentId = creme.id) }
++            runCurrent()
++
++            assertEquals(setOf(beurre.id, creme.id), saisie.lignes.map { it.alimentId }.toSet())
++            assertEquals(saisie.liste, reserve.gardee)
++        }
++    }
+ }
+diff --git a/app/ecrans/src/commonMain/composeResources/values/strings.xml b/app/ecrans/src/commonMain/composeResources/values/strings.xml
+index fe7b38c..9683d83 100644
+--- a/app/ecrans/src/commonMain/composeResources/values/strings.xml
++++ b/app/ecrans/src/commonMain/composeResources/values/strings.xml
+@@ -40,6 +40,7 @@
+ 
+     <string name="fiche_corriger">Corriger</string>
+     <string name="fiche_quel_aliment">Quel aliment ?</string>
++    <string name="fiche_autre_aliment">Un autre aliment</string>
+     <string name="fiche_changer_aliment">Changer l’aliment</string>
+     <string name="fiche_retirer">Retirer</string>
+     <string name="fiche_contenu_inconnu">Ajouter le contenu</string>
+@@ -67,6 +68,8 @@
+ 
+     <string name="recherche_aliment">Chercher un aliment</string>
+     <string name="recherche_rien">Aucun aliment de ce nom.</string>
++    <string name="recherche_creer">Créer « %1$s »</string>
++    <string name="creation_titre">« %1$s », c’est quoi ?</string>
+ 
+     <string name="deux_details">%1$s · %2$s</string>
+     <string name="nombre_virgule">,</string>
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/App.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/App.kt
+index 62e48dc..fcba76a 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/App.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/App.kt
+@@ -10,10 +10,11 @@ import androidx.compose.runtime.Composable
+ @Composable
+ fun App(saisie: Saisie) {
+     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+-        when (saisie.ecran) {
++        when (val ecran = saisie.ecran) {
+             Ecran.Accueil -> Accueil(saisie)
+             Ecran.Liste -> ListeEcran(saisie)
+-            is Ecran.Recherche -> RechercheEcran(saisie.aliments, saisie::choisir, saisie::revenir)
++            is Ecran.Recherche -> RechercheEcran(saisie.aliments, ecran.texte, saisie::choisir, saisie::creer, saisie::revenir)
++            is Ecran.Creation -> CreationEcran(ecran.nom, saisie.categories, saisie::creerDans, saisie::revenir)
+             Ecran.Reglages -> ReglagesEcran(saisie.reglages, saisie::regler, saisie::revenir)
+         }
+     }
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ListeEcran.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ListeEcran.kt
+index 3e9d8f6..43b6bb0 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ListeEcran.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ListeEcran.kt
+@@ -62,6 +62,7 @@ import org.justcook.ecrans.ressources.annuler
+ import org.justcook.ecrans.ressources.deux_details
+ import org.justcook.ecrans.ressources.fermer
+ import org.justcook.ecrans.ressources.fiche_attente_du_reseau
++import org.justcook.ecrans.ressources.fiche_autre_aliment
+ import org.justcook.ecrans.ressources.fiche_changer_aliment
+ import org.justcook.ecrans.ressources.fiche_contenu
+ import org.justcook.ecrans.ressources.fiche_contenu_inconnu
+@@ -85,6 +86,7 @@ import org.justcook.ecrans.ressources.liste_vide
+ import org.justcook.ecrans.ressources.liste_vider
+ import org.justcook.ecrans.ressources.liste_vider_effet
+ import org.justcook.ecrans.ressources.liste_vider_question
++import org.justcook.ecrans.ressources.recherche_aliment
+ import org.justcook.ecrans.ressources.unite_g
+ import org.justcook.ecrans.ressources.unite_ml
+ import org.justcook.ecrans.ressources.unite_piece
+@@ -167,6 +169,7 @@ private fun LigneFermee(ligne: LigneARanger, connu: AlimentARanger?, saisie: Sai
+         supportingContent = when {
+             rangement != null -> ({ Details(rangement.quantite.texte(), stringResource(rangement.emplacement.nom())) })
+             attente != null -> ({ Text(attente) })
++            ligne.emballage?.libelle != null -> ({ Text(stringResource(Res.string.fiche_quel_aliment)) })
+             else -> null
+         },
+         modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.fiche_corriger)) { saisie.ouvrir(ligne.id) },
+@@ -214,13 +217,27 @@ private fun Fiche(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
+                 // Sans aliment, le libellé sert déjà de titre.
+                 Details(emballage.libelle.takeIf { connu != null }, emballage.marque)
+             }
+-            ligne.attente(saisie)?.let { Text(it) }
+-            if (connu != null) Corrections(ligne, connu, saisie)
++            if (connu != null) Corrections(ligne, connu, saisie) else ANommer(ligne, saisie)
+             ligne.emballage?.off?.let { Citation(it) }
+         }
+     }
+ }
+ 
++/** Une ligne que personne n'a nommée : un appui sur un choix, ou la recherche. */
++@Composable
++private fun ANommer(ligne: LigneARanger, saisie: Saisie) {
++    ligne.attente(saisie)?.let { Text(it) }
++    // Sans libellé, la question sert déjà de titre.
++    if (ligne.emballage?.libelle != null) Text(stringResource(Res.string.fiche_quel_aliment), style = MaterialTheme.typography.titleMedium)
++    val choix = ligne.choix.mapNotNull { id -> saisie.aliments.firstOrNull { it.id == id } }
++    for (aliment in choix) {
++        FilledTonalButton(onClick = { saisie.trancher(ligne.id, aliment) }, Modifier.fillMaxWidth()) { Text(aliment.titre()) }
++    }
++    TextButton(onClick = { saisie.chercher(ligne.id) }) {
++        Text(stringResource(if (choix.isEmpty()) Res.string.recherche_aliment else Res.string.fiche_autre_aliment))
++    }
++}
++
+ @Composable
+ private fun Corrections(ligne: LigneARanger, connu: AlimentARanger, saisie: Saisie) {
+     fun corriger(correction: (LigneARanger) -> LigneARanger) = saisie.corriger(ligne.id, correction)
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/RechercheEcran.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/RechercheEcran.kt
+index 27ae0be..4c5a456 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/RechercheEcran.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/RechercheEcran.kt
+@@ -28,17 +28,27 @@ import androidx.compose.ui.focus.focusRequester
+ import androidx.compose.ui.unit.dp
+ import org.jetbrains.compose.resources.stringResource
+ import org.justcook.domaine.Aliment
++import org.justcook.domaine.Categorie
+ import org.justcook.domaine.chercher
++import org.justcook.domaine.portentDeja
+ import org.justcook.ecrans.ressources.Res
++import org.justcook.ecrans.ressources.creation_titre
+ import org.justcook.ecrans.ressources.fermer
+ import org.justcook.ecrans.ressources.recherche_aliment
++import org.justcook.ecrans.ressources.recherche_creer
+ import org.justcook.ecrans.ressources.recherche_rien
+ 
+ /** Choisir un aliment par son nom ou un synonyme, pendant que les lettres se tapent. */
+ @OptIn(ExperimentalMaterial3Api::class)
+ @Composable
+-internal fun RechercheEcran(aliments: List<Aliment>, choisir: (Aliment) -> Unit, fermer: () -> Unit) {
+-    var texte by rememberSaveable { mutableStateOf("") }
++internal fun RechercheEcran(
++    aliments: List<Aliment>,
++    depart: String,
++    choisir: (Aliment) -> Unit,
++    creer: (String) -> Unit,
++    fermer: () -> Unit,
++) {
++    var texte by rememberSaveable { mutableStateOf(depart) }
+     val langue = langue()
+     val trouves = remember(aliments, texte, langue) { aliments.chercher(texte, langue) }
+     val clavier = remember { FocusRequester() }
+@@ -69,6 +79,39 @@ internal fun RechercheEcran(aliments: List<Aliment>, choisir: (Aliment) -> Unit,
+                         modifier = Modifier.clickable { choisir(aliment) },
+                     )
+                 }
++                if (texte.isNotBlank() && !aliments.portentDeja(texte, langue)) {
++                    item {
++                        ListItem(
++                            headlineContent = { Text(stringResource(Res.string.recherche_creer, texte.trim())) },
++                            modifier = Modifier.clickable { creer(texte.trim()) },
++                        )
++                    }
++                }
++            }
++        }
++    }
++}
++
++/** Dire de quelle famille est un aliment neuf : l'app en tire son rayon et ses durées. */
++@OptIn(ExperimentalMaterial3Api::class)
++@Composable
++internal fun CreationEcran(nom: String, categories: List<Categorie>, choisir: (Categorie) -> Unit, fermer: () -> Unit) {
++    val langue = langue()
++    val nommees = remember(categories, langue) { categories.map { it to (it.noms[langue] ?: it.noms.getValue("fr")) }.sortedBy { it.second } }
++    Scaffold(
++        topBar = {
++            TopAppBar(
++                title = { Text(stringResource(Res.string.creation_titre, nom)) },
++                actions = { TextButton(onClick = fermer) { Text(stringResource(Res.string.fermer)) } },
++            )
++        },
++    ) { marges ->
++        LazyColumn(Modifier.fillMaxSize().padding(marges)) {
++            items(nommees, key = { it.first.cle }) { (categorie, titre) ->
++                ListItem(
++                    headlineContent = { Text(titre.replaceFirstChar { it.uppercase() }) },
++                    modifier = Modifier.clickable { choisir(categorie) },
++                )
+             }
+         }
+     }
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Reserve.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Reserve.kt
+index dae95fa..9e07d29 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Reserve.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Reserve.kt
+@@ -2,9 +2,11 @@ package org.justcook.ecrans
+ 
+ import org.justcook.domaine.Aliment
+ import org.justcook.domaine.AlimentARanger
++import org.justcook.domaine.Categorie
+ import org.justcook.domaine.Emplacement
+ import org.justcook.domaine.ListeARanger
+ import org.justcook.domaine.Produit
++import org.justcook.domaine.Quantite.Precise
+ import org.justcook.domaine.Reglages
+ import org.justcook.domaine.ReponseSurUnProduit
+ import kotlin.uuid.Uuid
+@@ -34,6 +36,11 @@ interface Reserve {
+     /** Le produit déjà rangé sous ce code-barres, avec l'aliment que l'utilisateur lui a donné. */
+     fun produitParCode(code: String): Produit?
+ 
++    fun categories(): List<Categorie>
++
++    /** Crée un aliment que l'app n'avait pas ; [contenu] est celui du paquet qui l'a fait créer. */
++    fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?): Aliment
++
+     fun stock(): List<EnStock>
+ 
+     fun listeEnCours(): ListeARanger
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Saisie.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Saisie.kt
+index 894906f..bcf6c0d 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Saisie.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Saisie.kt
+@@ -18,6 +18,7 @@ import kotlinx.datetime.todayIn
+ import org.jetbrains.compose.resources.getString
+ import org.justcook.domaine.Aliment
+ import org.justcook.domaine.AlimentARanger
++import org.justcook.domaine.Categorie
+ import org.justcook.domaine.Emballage
+ import org.justcook.domaine.LigneARanger
+ import org.justcook.domaine.ListeARanger
+@@ -43,7 +44,10 @@ internal sealed interface Ecran {
+     data object Liste : Ecran
+ 
+     /** Choisir l'aliment de [ligne], ou d'une ligne neuve. */
+-    data class Recherche(val ligne: Uuid? = null) : Ecran
++    data class Recherche(val ligne: Uuid? = null, val texte: String = "") : Ecran
++
++    /** Dire de quelle famille est l'aliment que [recherche] n'a pas trouvé. */
++    data class Creation(val nom: String, val recherche: Recherche) : Ecran
+ 
+     data object Reglages : Ecran
+ }
+@@ -86,6 +90,8 @@ class Saisie(
+         private set
+     internal var aliments by mutableStateOf<List<Aliment>>(emptyList())
+         private set
++    internal var categories by mutableStateOf<List<Categorie>>(emptyList())
++        private set
+     internal var stock by mutableStateOf<List<EnStock>>(emptyList())
+         private set
+     internal var liste by mutableStateOf(ListeARanger())
+@@ -117,9 +123,10 @@ class Saisie(
+             val (tous, duree) = measureTimedValue { aliments() }
+             val enCours = listeEnCours()
+             val connus = enCours.pretes.mapNotNull { it.alimentId }.distinct().mapNotNull { alimentARanger(it) }
+-            Depart(duree, tous, stock(), enCours, connus.associateBy { it.aliment.id }, reglages())
++            Depart(duree, tous, categories(), stock(), enCours, connus.associateBy { it.aliment.id }, reglages())
+         }) { depart ->
+             aliments = depart.aliments
++            categories = depart.categories
+             stock = depart.stock
+             connus = depart.connus
+             // Un aliment qui n'existe plus se redemande : sa ligne ne se rangerait pas.
+@@ -133,6 +140,7 @@ class Saisie(
+     private class Depart(
+         val duree: Duration,
+         val aliments: List<Aliment>,
++        val categories: List<Categorie>,
+         val stock: List<EnStock>,
+         val liste: ListeARanger,
+         val connus: Map<Uuid, AlimentARanger>,
+@@ -160,20 +168,49 @@ class Saisie(
+     val peutRevenir: Boolean get() = ecran != Ecran.Accueil
+ 
+     fun revenir() {
+-        ecran = if (ecran is Ecran.Recherche && liste.lignes.isNotEmpty()) Ecran.Liste else Ecran.Accueil
++        val quitte = ecran
++        ecran = when {
++            quitte is Ecran.Creation -> quitte.recherche
++            quitte is Ecran.Recherche && liste.lignes.isNotEmpty() -> Ecran.Liste
++            else -> Ecran.Accueil
++        }
+     }
+ 
+     /** Donne [aliment] à la ligne cherchée, ou à une ligne neuve. */
+     internal fun choisir(aliment: Aliment) {
+-        val ligne = (ecran as? Ecran.Recherche)?.ligne
++        nommer((ecran as? Ecran.Recherche)?.ligne) { aliment }
++        ecran = Ecran.Liste
++    }
++
++    /** Donne à cette ligne l'un des aliments entre lesquels l'app hésite. */
++    internal fun trancher(ligne: Uuid, aliment: Aliment) = nommer(ligne) { aliment }
++
++    /** Aucun aliment ne va : celui de ce [nom] se crée, une fois sa famille dite. */
++    internal fun creer(nom: String) {
++        val recherche = ecran as? Ecran.Recherche ?: return
++        ecran = Ecran.Creation(nom, recherche.copy(texte = nom))
++    }
++
++    /** Crée l'aliment, et le donne à la ligne cherchée. */
++    internal fun creerDans(categorie: Categorie) {
++        val (nom, recherche) = ecran as? Ecran.Creation ?: return
++        val contenu = liste.lignes.firstOrNull { it.id == recherche.ligne }?.let { it.contenuCorrige ?: it.emballage?.conditionnement }
++        portee.launch {
++            val langue = langue()
++            nommer(recherche.ligne) { creerAliment(nom, langue, categorie, contenu) }
++        }
+         ecran = Ecran.Liste
+-        enFond({ alimentARanger(aliment.id) }) { connu ->
++    }
++
++    private fun nommer(ligne: Uuid?, aliment: Reserve.() -> Aliment) {
++        enFond({ aliment().let { it to alimentARanger(it.id) } }) { (choisi, connu) ->
+             if (connu == null) return@enFond
+             connaitre(connu)
++            if (aliments.none { it.id == choisi.id }) aliments = aliments + choisi
+             changer(
+                 when (ligne) {
+-                    null -> liste.lire(LigneARanger(Uuid.generateV7(), aliment.id, acheteLe = aujourdhui))
+-                    else -> liste.corriger(ligne) { it.copy(alimentId = aliment.id) }
++                    null -> liste.lire(LigneARanger(Uuid.generateV7(), choisi.id, acheteLe = aujourdhui))
++                    else -> liste.nommer(ligne, choisi.id)
+                 },
+             )
+         }
+@@ -269,7 +306,8 @@ class Saisie(
+         rangee = null
+         ecran = Ecran.Liste
+         enFond({ faite.annuler() to stock() }) { (rendue, enStock) ->
+-            liste = rendue
++            // Une fiche peut être arrivée pendant l'annulation.
++            changer(liste.reprendre(rendue))
+             stock = enStock
+         }
+     }
+diff --git a/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/RangementTest.kt b/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/RangementTest.kt
+index a808829..f50852c 100644
+--- a/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/RangementTest.kt
++++ b/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/RangementTest.kt
+@@ -138,6 +138,20 @@ class RangementTest {
+         }
+     }
+ 
++    @Test
++    fun annuler_garde_l_aliment_donne_entre_temps_a_une_ligne_restee_en_cours() {
++        avecStockage {
++            enregistrer(creme)
++            val fait = ranger(liste, mardi)
++            garder(listeEnCours().nommer(inconnue.id, creme.id))
++
++            val rendue = annuler(fait, mardiSoir)
++
++            assertEquals(listOf(troisPots, inconnue.copy(alimentId = creme.id)), rendue.lignes)
++            assertEquals(rendue, listeEnCours())
++        }
++    }
++
+     @Test
+     fun une_liste_en_cours_survit_a_la_fermeture_de_l_app() {
+         val nue = LigneARanger(uuid(34), creme.id, acheteLe = jour)
+diff --git a/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/ReferentielTest.kt b/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/ReferentielTest.kt
+index f04c039..7ac99b9 100644
+--- a/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/ReferentielTest.kt
++++ b/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/ReferentielTest.kt
+@@ -132,6 +132,25 @@ class ReferentielTest {
+         }
+     }
+ 
++    @Test
++    fun un_aliment_cree_se_garde_et_se_conserve_comme_ceux_de_sa_categorie() {
++        val cree = ouvrirStockage(contexte, lundi).run {
++            assertEquals(27, categories().size)
++            val fromage = categories().single { it.cle == "fromage" }
++            assertEquals("fromages", fromage.noms["fr"])
++            creerAliment("cheddar", "fr", fromage, Precise(200.0, UniteDeBase.GRAMME), mardi)
++        }
++
++        // Une ouverture de plus remet le référentiel à jour, et ne touche pas à cet aliment.
++        ouvrirStockage(contexte, mardiSoir).run {
++            assertEquals(cree, aliment(cree.id))
++            assertEquals(Versions(mardi, mardi), cree.versions)
++            val type = duReferentiel("camembert")
++            assertEquals(conservation(type, Emplacement.FRIGO), conservation(cree, Emplacement.FRIGO))
++            assertEquals(type.conservation, alimentARanger(cree.id)?.durees)
++        }
++    }
++
+     @Test
+     fun une_version_plus_recente_change_ses_aliments_et_pas_ceux_de_l_utilisateur() {
+         avecStockage(referentiel("tomate" to "tomate", "radis" to "radis")) {
+diff --git a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Rangement.kt b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Rangement.kt
+index 5f05a8b..04c40ca 100644
+--- a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Rangement.kt
++++ b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Rangement.kt
+@@ -116,9 +116,7 @@ fun Stockage.annuler(fait: RangementFait, heure: Instant): ListeARanger = base.t
+         ecrire(Mouvement.Annulation(Uuid.generateV7().toString(), heure, ajoutId), lotId, lot.confirmePar, auteur, heure)
+         enregistrer(lot.copy(versions = lot.versions.copy(modifieLe = heure, supprimeLe = heure)))
+     }
+-    val rendues = fait.liste.lignes.map { it.id }.toSet()
+-    val lues = listeEnCours().lignes.filter { it.id !in rendues }
+-    fait.liste.copy(lignes = lues + fait.liste.lignes).also(::garder)
++    listeEnCours().reprendre(fait.liste).also(::garder)
+ }
+ 
+ private fun Stockage.ecrire(mouvement: Mouvement, lotId: Uuid, source: Source, auteur: Auteur, heure: Instant) {
+diff --git a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Referentiel.kt b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Referentiel.kt
+index 1687f53..cc9e9bb 100644
+--- a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Referentiel.kt
++++ b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Referentiel.kt
+@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
+ import kotlinx.serialization.json.Json
+ import org.justcook.domaine.Aliment
+ import org.justcook.domaine.Allergene
++import org.justcook.domaine.Categorie
+ import org.justcook.domaine.Dimension
+ import org.justcook.domaine.MesuresDeLAliment
+ import org.justcook.domaine.Origine
+@@ -24,14 +25,17 @@ private val lecture = Json { ignoreUnknownKeys = true }
+ /** Le référentiel, depuis le contenu de `aliments.json` et de `categories.json`. */
+ class Referentiel(aliments: String, categories: String) {
+     internal val aliments = lecture.decodeFromString<List<AlimentLivre>>(aliments)
+-    private val alimentsTypes = lecture.decodeFromString<List<CategorieLivree>>(categories).associate { it.cle to it.alimentType }
++    private val categoriesLivrees = lecture.decodeFromString<List<CategorieLivree>>(categories)
++    private val alimentsTypes = categoriesLivrees.associate { it.cle to it.alimentType }
++
++    val categories: List<Categorie> = categoriesLivrees.map { Categorie(it.cle, it.noms) }
+ 
+     /** L'aliment dont la conservation vaut pour ceux que l'utilisateur crée dans [categorie]. */
+     internal fun alimentType(categorie: String): Uuid? = alimentsTypes[categorie]?.let(::idDuReferentiel)
+ }
+ 
+ @Serializable
+-private data class CategorieLivree(val cle: String, @SerialName("aliment_type") val alimentType: String)
++private data class CategorieLivree(val cle: String, val noms: Map<String, String>, @SerialName("aliment_type") val alimentType: String)
+ 
+ @Serializable
+ internal data class MesureLivree(val valeur: Double)
+diff --git a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Stockage.kt b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Stockage.kt
+index 22c33b2..ee3b679 100644
+--- a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Stockage.kt
++++ b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Stockage.kt
+@@ -3,6 +3,7 @@ package org.justcook.stockage
+ import app.cash.sqldelight.db.SqlDriver
+ import kotlinx.datetime.TimeZone
+ import org.justcook.domaine.Aliment
++import org.justcook.domaine.Categorie
+ import org.justcook.domaine.Conservation
+ import org.justcook.domaine.Emplacement
+ import org.justcook.domaine.Foyer
+@@ -14,6 +15,7 @@ import org.justcook.domaine.MouvementDuJournal
+ import org.justcook.domaine.Origine
+ import org.justcook.domaine.Peremption
+ import org.justcook.domaine.Produit
++import org.justcook.domaine.Quantite.Precise
+ import org.justcook.domaine.Refus
+ import org.justcook.domaine.Reglages
+ import org.justcook.domaine.Resultat
+@@ -21,6 +23,7 @@ import org.justcook.domaine.Stock
+ import org.justcook.domaine.Versions
+ import org.justcook.domaine.calculerStock
+ import org.justcook.domaine.conservationA
++import org.justcook.domaine.creerAliment
+ import org.justcook.domaine.mode
+ import org.justcook.domaine.peremption
+ import org.justcook.stockage.base.Appareil
+@@ -68,6 +71,15 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
+     /** L'aliment type de la catégorie de [aliment], dont un aliment créé prend les durées. */
+     internal fun alimentType(aliment: Aliment): Aliment? = referentiel.alimentType(aliment.categorie)?.let(::aliment)
+ 
++    /** Les familles d'aliments, entre lesquelles l'utilisateur range ceux qu'il crée. */
++    fun categories(): List<Categorie> = referentiel.categories
++
++    /** Crée un aliment de cette [categorie], que [contenu] dit comment compter. */
++    fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?, heure: Instant): Aliment {
++        val type = checkNotNull(referentiel.alimentType(categorie.cle)?.let(::aliment)) { "catégorie sans aliment type : ${categorie.cle}" }
++        return creerAliment(Uuid.generateV7(), Versions(heure, heure), nom, langue, type, contenu).also(::enregistrer)
++    }
++
+     /** L'auteur des saisies de cet appareil ; le premier appel crée son foyer, son membre et l'appareil. */
+     fun auteur(heure: Instant): Auteur = base.transactionWithResult {
+         val connu = base.foyerQueries.cetAppareil().executeAsOneOrNull()
+diff --git a/docs/specs/code-barres.md b/docs/specs/code-barres.md
+index 1fb366e..181e2a2 100644
+--- a/docs/specs/code-barres.md
++++ b/docs/specs/code-barres.md
+@@ -50,6 +50,7 @@ l'écran garde « Sans code-barres ».
+    l'aliment sans attendre, et la fiche qui arrive ensuite ne le change pas.
+ 8. **Inconnu**, sans fiche ou avec une fiche vide : la ligne demande « Quel
+    aliment ? ». L'app retient la réponse avec le code, et le prochain scan est direct.
++   Dans la liste, elle vaut aussitôt pour les autres lignes du même code.
+ 9. Une ligne sans aliment ne se range pas (règle 6 de l'écran). Elle garde le jour de
+    sa lecture comme date d'achat, même rangée plus tard, et l'accueil dit combien
+    attendent.
+diff --git a/memory/backlog/T-0032-nommer-un-produit-trois-choix-une-recherche-ou-un.md b/memory/backlog/closed/T-0032-nommer-un-produit-trois-choix-une-recherche-ou-un.md
+similarity index 62%
+rename from memory/backlog/T-0032-nommer-un-produit-trois-choix-une-recherche-ou-un.md
+rename to memory/backlog/closed/T-0032-nommer-un-produit-trois-choix-une-recherche-ou-un.md
+index 482e393..6f394f6 100644
+--- a/memory/backlog/T-0032-nommer-un-produit-trois-choix-une-recherche-ou-un.md
++++ b/memory/backlog/closed/T-0032-nommer-un-produit-trois-choix-une-recherche-ou-un.md
+@@ -1,7 +1,7 @@
+ <!-- socle: couche=backlog zone=publique -->
+ # T-0032 — Nommer un produit : trois choix, une recherche, ou un aliment à créer
+ 
+-> statut : ouvert · origine : D-0060@1e272ed2 · besoin : B-0032 · après : T-0031 · lu : backlog@0ca248ba
++> statut : fait · origine : D-0060@1e272ed2 · besoin : B-0032 · après : T-0031 · lu : backlog@0ca248ba · ref : ce commit
+ 
+ Les règles 8, 13, 14, 16 et 18 : trois choix à toucher, « Quel aliment ? », et créer un
+ aliment absent. « Sans code-barres » et la recherche sont déjà là (L-0010).
+@@ -11,6 +11,6 @@ l'aliment qu'on lui a donné entre-temps (revue de L-0010).
+ 
+ ## Fait quand
+ 
+-- [ ] un appui choisit l'un des trois aliments, et l'app ne le redemande plus pour ce code
+-- [ ] « Créer « cheddar » », puis sa catégorie, donne un aliment qui se conserve comme elle
+-- [ ] nommer une ligne, puis annuler un rangement fait avant, garde le nom
++- [x] un appui choisit l'un des trois aliments, et l'app ne le redemande plus pour ce code
++- [x] « Créer « cheddar » », puis sa catégorie, donne un aliment qui se conserve comme elle
++- [x] nommer une ligne, puis annuler un rangement fait avant, garde le nom
+-- 
+2.43.0
+

@@ -1,0 +1,2531 @@
+From 195da08456ff98918fd79ac601704aab0c5af0ba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:57:43 +0000
+Subject: [PATCH 2/4] =?UTF-8?q?Trouver=20un=20produit=20scann=C3=A9=20:=20?=
+ =?UTF-8?q?l'appareil=20d'abord,=20puis=20Open=20Food=20Facts,=20sans=20d?=
+ =?UTF-8?q?=C3=A9passer=20sa=20limite=20(T-0031)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Un module neuf, app/connecteurs, lit la base sans compte ; seul le code-barres
+sort du téléphone, et les réglages le coupent (ADR-0032). Sans réponse, la ligne
+attend, se complète seule et garde son jour de lecture. La base de l'appareil
+passe à la version 3, pour les réglages.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JeB7oWJGV4grwZBvhoo2UB
+Socle-Agent: claude-code
+Socle-Hooks: SessionStart=1 PreToolUse=60 Stop=0
+Socle-Hooks-Since-Commit: PreToolUse=14
+---
+ .socle/guardrails.toml                        |   1 +
+ AGENTS.md                                     |   3 +-
+ app/android/build.gradle.kts                  |   2 +
+ app/android/src/main/AndroidManifest.xml      |   5 +-
+ .../kotlin/org/justcook/android/JustCook.kt   |  12 +-
+ .../justcook/android/ReserveDeLAppareil.kt    |   8 +
+ .../kotlin/org/justcook/android/AppDEssai.kt  |  11 +
+ .../org/justcook/android/ProduitsLusTest.kt   |  94 ++++++++
+ .../org/justcook/android/VingtProduitsTest.kt |  81 +++++++
+ app/connecteurs/build.gradle.kts              |  32 +++
+ .../justcook/connecteurs/OpenFoodFactsTest.kt | 144 ++++++++++++
+ .../connecteurs/TelechargementTest.kt         |  66 ++++++
+ .../connecteurs/TelechargementAndroid.kt      |  35 +++
+ .../org/justcook/connecteurs/OpenFoodFacts.kt | 117 ++++++++++
+ .../kotlin/org/justcook/connecteurs/Quota.kt  |  21 ++
+ .../org/justcook/domaine/AlimentPropose.kt    |   5 +-
+ .../org/justcook/domaine/ListeARanger.kt      |  37 ++-
+ .../org/justcook/domaine/ProduitCherche.kt    |  15 ++
+ .../kotlin/org/justcook/domaine/Reglages.kt   |   7 +
+ .../justcook/domaine/AlimentProposeTest.kt    |   8 +
+ .../org/justcook/domaine/CodeBarresTest.kt    |   2 +-
+ .../org/justcook/domaine/ListeARangerTest.kt  |  70 ++++++
+ .../org/justcook/domaine/ReglagesTest.kt      |  13 ++
+ .../kotlin/org/justcook/ecrans/SaisieTest.kt  | 214 +++++++++++++++++-
+ .../composeResources/values/strings.xml       |  12 +
+ .../kotlin/org/justcook/ecrans/Accueil.kt     |   9 +-
+ .../kotlin/org/justcook/ecrans/App.kt         |   1 +
+ .../kotlin/org/justcook/ecrans/ListeEcran.kt  |  79 +++++--
+ .../org/justcook/ecrans/ReglagesEcran.kt      |  64 ++++++
+ .../kotlin/org/justcook/ecrans/Reserve.kt     |  16 ++
+ .../kotlin/org/justcook/ecrans/Saisie.kt      | 111 ++++++++-
+ .../kotlin/org/justcook/stockage/Exemples.kt  |   5 +
+ .../org/justcook/stockage/MigrationTest.kt    |  26 ++-
+ .../src/androidHostTest/resources/base-v3.sql | 155 +++++++++++++
+ .../org/justcook/stockage/Adaptateurs.kt      |  14 ++
+ .../kotlin/org/justcook/stockage/Stockage.kt  |   8 +
+ .../src/commonMain/sqldelight/databases/3.db  | Bin 0 -> 73728 bytes
+ .../commonMain/sqldelight/migrations/2.sqm    |   6 +
+ .../org/justcook/stockage/base/Reglages.sq    |  15 ++
+ build.gradle.kts                              |   2 +
+ docs/architecture.md                          |   9 +-
+ docs/specs/code-barres.md                     |   5 +-
+ gradle/libs.versions.toml                     |   1 +
+ ...produit-l-appareil-d-abord-puis-open-fo.md |  12 +-
+ ...acts-se-lit-par-un-module-a-part-app-co.md |  49 ++++
+ settings.gradle.kts                           |   1 +
+ 46 files changed, 1555 insertions(+), 48 deletions(-)
+ create mode 100644 app/android/src/test/kotlin/org/justcook/android/AppDEssai.kt
+ create mode 100644 app/android/src/test/kotlin/org/justcook/android/ProduitsLusTest.kt
+ create mode 100644 app/android/src/test/kotlin/org/justcook/android/VingtProduitsTest.kt
+ create mode 100644 app/connecteurs/build.gradle.kts
+ create mode 100644 app/connecteurs/src/androidHostTest/kotlin/org/justcook/connecteurs/OpenFoodFactsTest.kt
+ create mode 100644 app/connecteurs/src/androidHostTest/kotlin/org/justcook/connecteurs/TelechargementTest.kt
+ create mode 100644 app/connecteurs/src/androidMain/kotlin/org/justcook/connecteurs/TelechargementAndroid.kt
+ create mode 100644 app/connecteurs/src/commonMain/kotlin/org/justcook/connecteurs/OpenFoodFacts.kt
+ create mode 100644 app/connecteurs/src/commonMain/kotlin/org/justcook/connecteurs/Quota.kt
+ create mode 100644 app/domaine/src/commonMain/kotlin/org/justcook/domaine/ProduitCherche.kt
+ create mode 100644 app/domaine/src/commonMain/kotlin/org/justcook/domaine/Reglages.kt
+ create mode 100644 app/domaine/src/commonTest/kotlin/org/justcook/domaine/ReglagesTest.kt
+ create mode 100644 app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ReglagesEcran.kt
+ create mode 100644 app/stockage/src/androidHostTest/resources/base-v3.sql
+ create mode 100644 app/stockage/src/commonMain/sqldelight/databases/3.db
+ create mode 100644 app/stockage/src/commonMain/sqldelight/migrations/2.sqm
+ create mode 100644 app/stockage/src/commonMain/sqldelight/org/justcook/stockage/base/Reglages.sq
+ rename memory/backlog/{ => closed}/T-0031-trouver-le-produit-l-appareil-d-abord-puis-open-fo.md (53%)
+ create mode 100644 memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md
+
+diff --git a/.socle/guardrails.toml b/.socle/guardrails.toml
+index c7515b6..a4b9132 100644
+--- a/.socle/guardrails.toml
++++ b/.socle/guardrails.toml
+@@ -137,6 +137,7 @@ paths = ["docs/specs/*.md"]
+ "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Quantite.kt" = { max = 0 }
+ "app/domaine/src/commonMain/kotlin/org/justcook/domaine/QuestionsDuJour.kt" = { max = 0 }
+ "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Recherche.kt" = { max = 0 }
++"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Reglages.kt" = { max = 0 }
+ "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Resultat.kt" = { max = 0 }
+ "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Stock.kt" = { max = 0 }
+ "src/cas_essai/verificateur.py" = { max = 0 }
+diff --git a/AGENTS.md b/AGENTS.md
+index 2cfbc33..2ae7616 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -11,7 +11,8 @@ Où est quoi :
+   briques, ses choix, le dépôt ; `docs/specs/` : une spécification par
+   fonction, approuvée avant son code.
+ - `app/` : l'app, en Kotlin (ADR-0018) : `domaine`, les règles, en code pur ;
+-  `stockage`, la base de l'appareil ; `ecrans`, l'interface et son catalogue
++  `stockage`, la base de l'appareil ; `connecteurs`, les services au-dehors
++  (ADR-0032) ; `ecrans`, l'interface et son catalogue
+   de textes ; `android`, l'APK.
+ - `src/` et `tests/` : les outils Python (ADR-0013), `cas_essai` (forme des
+   cas d'essai), `banc_ia` (banc de l'IA) et `referentiel` (contrôle des
+diff --git a/app/android/build.gradle.kts b/app/android/build.gradle.kts
+index 3fe39b9..fdb1fcc 100644
+--- a/app/android/build.gradle.kts
++++ b/app/android/build.gradle.kts
+@@ -28,10 +28,12 @@ android {
+ dependencies {
+     implementation(project(":app:ecrans"))
+     implementation(project(":app:stockage"))
++    implementation(project(":app:connecteurs"))
+     implementation(libs.androidx.activity.compose)
+ 
+     testImplementation(libs.junit4)
+     testImplementation(libs.robolectric)
+     testImplementation(libs.androidx.test.core)
+     testImplementation(libs.compose.ui.test.junit4)
++    testImplementation(libs.kotlinx.coroutines.test)
+ }
+diff --git a/app/android/src/main/AndroidManifest.xml b/app/android/src/main/AndroidManifest.xml
+index 447c048..bfc78ee 100644
+--- a/app/android/src/main/AndroidManifest.xml
++++ b/app/android/src/main/AndroidManifest.xml
+@@ -1,8 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Aucune permission, réseau compris, tant qu'aucune fonction n'en a besoin.
++<!-- Une permission n'entre qu'avec la fonction qui en a besoin.
+      Pas de sauvegarde par Google : les données restent sur l'appareil
+      (ADR-0010). -->
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
++    <!-- Chercher un produit scanné dans Open Food Facts. -->
++    <uses-permission android:name="android.permission.INTERNET" />
++
+     <application
+         android:name=".JustCook"
+         android:allowBackup="false"
+diff --git a/app/android/src/main/kotlin/org/justcook/android/JustCook.kt b/app/android/src/main/kotlin/org/justcook/android/JustCook.kt
+index 3b9b137..48c0181 100644
+--- a/app/android/src/main/kotlin/org/justcook/android/JustCook.kt
++++ b/app/android/src/main/kotlin/org/justcook/android/JustCook.kt
+@@ -3,15 +3,25 @@ package org.justcook.android
+ import android.app.Application
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.MainScope
++import org.justcook.connecteurs.OpenFoodFacts
++import org.justcook.connecteurs.telecharger
++import org.justcook.ecrans.BaseDeProduits
+ import org.justcook.ecrans.Saisie
+ import org.justcook.stockage.ouvrirStockage
+ import kotlin.time.Clock
+ 
+ /** L'app sur Android. Elle garde la saisie en cours : tourner le téléphone recrée l'activité, pas elle. */
+-class JustCook : Application() {
++open class JustCook : Application() {
++    /** La base de produits, que les essais remplacent. */
++    protected open fun baseDeProduits(): BaseDeProduits {
++        val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
++        return BaseDeProduits(OpenFoodFacts(version, ::telecharger)::chercher)
++    }
++
+     val saisie by lazy {
+         Saisie(
+             ouvrir = { ReserveDeLAppareil(ouvrirStockage(this, Clock.System.now()), Clock.System) },
++            base = baseDeProduits(),
+             portee = MainScope(),
+             fond = Dispatchers.IO,
+         ).apply { demarrer() }
+diff --git a/app/android/src/main/kotlin/org/justcook/android/ReserveDeLAppareil.kt b/app/android/src/main/kotlin/org/justcook/android/ReserveDeLAppareil.kt
+index cdad00f..804e9e1 100644
+--- a/app/android/src/main/kotlin/org/justcook/android/ReserveDeLAppareil.kt
++++ b/app/android/src/main/kotlin/org/justcook/android/ReserveDeLAppareil.kt
+@@ -1,6 +1,7 @@
+ package org.justcook.android
+ 
+ import org.justcook.domaine.ListeARanger
++import org.justcook.domaine.Reglages
+ import org.justcook.domaine.Resultat
+ import org.justcook.ecrans.EnStock
+ import org.justcook.ecrans.Rangee
+@@ -10,6 +11,7 @@ import org.justcook.stockage.alimentARanger
+ import org.justcook.stockage.annuler
+ import org.justcook.stockage.garder
+ import org.justcook.stockage.listeEnCours
++import org.justcook.stockage.produitParCode
+ import org.justcook.stockage.ranger
+ import kotlin.time.Clock
+ import kotlin.uuid.Uuid
+@@ -20,6 +22,8 @@ class ReserveDeLAppareil(private val stockage: Stockage, private val horloge: Cl
+ 
+     override fun alimentARanger(id: Uuid) = stockage.alimentARanger(id)
+ 
++    override fun produitParCode(code: String) = stockage.produitParCode(code)
++
+     override fun stock(): List<EnStock> {
+         val heure = horloge.now()
+         return stockage.lots()
+@@ -32,6 +36,10 @@ class ReserveDeLAppareil(private val stockage: Stockage, private val horloge: Cl
+ 
+     override fun garder(liste: ListeARanger) = stockage.garder(liste)
+ 
++    override fun reglages() = stockage.reglages()
++
++    override fun regler(reglages: Reglages) = stockage.regler(reglages)
++
+     override fun ranger(liste: ListeARanger): Rangee {
+         val fait = stockage.ranger(liste, horloge.now())
+         return object : Rangee {
+diff --git a/app/android/src/test/kotlin/org/justcook/android/AppDEssai.kt b/app/android/src/test/kotlin/org/justcook/android/AppDEssai.kt
+new file mode 100644
+index 0000000..78ea077
+--- /dev/null
++++ b/app/android/src/test/kotlin/org/justcook/android/AppDEssai.kt
+@@ -0,0 +1,11 @@
++package org.justcook.android
++
++import org.justcook.domaine.ReponseSurUnProduit
++import org.justcook.ecrans.BaseDeProduits
++
++/** L'app, dont la base de produits répond ce que l'essai lui a dit, et rien au-dehors. */
++class AppDEssai : JustCook() {
++    val reponses = mutableMapOf<String, ReponseSurUnProduit>()
++
++    override fun baseDeProduits() = BaseDeProduits { code, _ -> reponses[code] ?: ReponseSurUnProduit.SansReponse }
++}
+diff --git a/app/android/src/test/kotlin/org/justcook/android/ProduitsLusTest.kt b/app/android/src/test/kotlin/org/justcook/android/ProduitsLusTest.kt
+new file mode 100644
+index 0000000..f9506d3
+--- /dev/null
++++ b/app/android/src/test/kotlin/org/justcook/android/ProduitsLusTest.kt
+@@ -0,0 +1,94 @@
++package org.justcook.android
++
++import android.content.Intent
++import androidx.compose.ui.test.assertIsDisplayed
++import androidx.compose.ui.test.assertIsOff
++import androidx.compose.ui.test.assertIsOn
++import androidx.compose.ui.test.isToggleable
++import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
++import androidx.compose.ui.test.onNodeWithText
++import androidx.compose.ui.test.performClick
++import androidx.compose.ui.test.performScrollTo
++import org.junit.Assert.assertEquals
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.justcook.domaine.Emballage
++import org.justcook.domaine.FicheOpenFoodFacts
++import org.justcook.domaine.ProduitNomme
++import org.justcook.domaine.Quantite.Precise
++import org.justcook.domaine.ReponseSurUnProduit
++import org.justcook.domaine.UniteDeBase
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.annotation.Config
++import kotlin.time.Instant
++
++/** Un produit scanné, de sa lecture à sa fiche, sur la vraie base et les vrais aliments. */
++@RunWith(RobolectricTestRunner::class)
++@Config(application = AppDEssai::class, qualifiers = "w400dp-h900dp")
++class ProduitsLusTest {
++    @get:Rule
++    val regle = createAndroidComposeRule<ActivitePrincipale>()
++
++    private val app get() = regle.activity.application as AppDEssai
++    private val code = "3017620422003"
++
++    private fun toucher(texte: String) = regle.onNodeWithText(texte).performClick()
++
++    private fun fiche(nom: String, vararg categories: String) = ReponseSurUnProduit.Trouve(
++        Emballage(code, "Une marque", nom, Precise(250.0, UniteDeBase.GRAMME), off = FicheOpenFoodFacts(code, Instant.parse("2026-12-23T18:00:00Z"))),
++        ProduitNomme(nom, categories = categories.toList()),
++    )
++
++    private fun lire(reponse: ReponseSurUnProduit? = null) {
++        regle.attendre("Frigo")
++        if (reponse != null) app.reponses[code] = reponse
++        regle.runOnUiThread { app.saisie.lire(code) }
++        regle.attendre(texte("accueil_reprendre.one", 1))
++        toucher(texte("accueil_reprendre.one", 1))
++    }
++
++    @Test
++    fun une_fiche_dit_ce_qui_a_ete_lu_et_cite_sa_source() {
++        lire(fiche("Le Beurre de Baratte", "Beurres", "Beurres doux"))
++
++        regle.attendre("Beurre doux")
++        regle.onNodeWithText("Le Beurre de Baratte · Une marque").assertIsDisplayed()
++        regle.onNodeWithText("250 g").assertIsDisplayed()
++        regle.onNodeWithText(texte("fiche_source")).performScrollTo().assertIsDisplayed()
++
++        regle.onNodeWithText(texte("fiche_source_page")).performScrollTo().performClick()
++        regle.onNodeWithText(texte("fiche_source_licence")).performScrollTo().performClick()
++        val ouvertes = List(2) { shadowOf(regle.activity).nextStartedActivity }
++        assertEquals(List(2) { Intent.ACTION_VIEW }, ouvertes.map { it.action })
++        assertEquals(
++            setOf("https://world.openfoodfacts.org/product/$code", "https://opendatacommons.org/licenses/odbl/1-0/"),
++            ouvertes.map { it.dataString }.toSet(),
++        )
++    }
++
++    @Test
++    fun sans_reseau_la_ligne_le_dit_et_ne_se_range_pas() {
++        lire()
++
++        regle.attendre(texte("fiche_attente_du_reseau"))
++        regle.onNodeWithText(texte("fiche_quel_aliment")).assertIsDisplayed()
++        regle.onNodeWithText(texte("liste_ranger.other", 0)).assertIsDisplayed()
++    }
++
++    @Test
++    fun les_reglages_disent_ce_qui_sort_et_le_coupent() {
++        regle.attendre("Frigo")
++        toucher(texte("reglages_titre"))
++        regle.onNodeWithText(texte("reglages_open_food_facts_envoi")).assertIsDisplayed()
++        regle.onNode(isToggleable()).assertIsOn().performClick()
++        regle.onNode(isToggleable()).assertIsOff()
++        toucher(texte("fermer"))
++
++        lire(fiche("Le Beurre de Baratte", "Beurres doux"))
++
++        regle.onNodeWithText(texte("fiche_quel_aliment")).assertIsDisplayed()
++        regle.onNodeWithText("Beurre doux").assertDoesNotExist()
++    }
++}
+diff --git a/app/android/src/test/kotlin/org/justcook/android/VingtProduitsTest.kt b/app/android/src/test/kotlin/org/justcook/android/VingtProduitsTest.kt
+new file mode 100644
+index 0000000..8cd5d41
+--- /dev/null
++++ b/app/android/src/test/kotlin/org/justcook/android/VingtProduitsTest.kt
+@@ -0,0 +1,81 @@
++package org.justcook.android
++
++import kotlinx.coroutines.test.StandardTestDispatcher
++import kotlinx.coroutines.test.advanceTimeBy
++import kotlinx.coroutines.test.currentTime
++import kotlinx.coroutines.test.runCurrent
++import kotlinx.coroutines.test.runTest
++import kotlinx.coroutines.test.testTimeSource
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import org.justcook.connecteurs.OpenFoodFacts
++import org.justcook.connecteurs.Page
++import org.justcook.domaine.ListeARanger
++import org.justcook.domaine.Reglages
++import org.justcook.ecrans.BaseDeProduits
++import org.justcook.ecrans.EnStock
++import org.justcook.ecrans.Rangee
++import org.justcook.ecrans.Reserve
++import org.justcook.ecrans.Saisie
++import kotlin.time.Duration.Companion.minutes
++import kotlin.time.Duration.Companion.seconds
++import kotlin.uuid.Uuid
++
++/** Toute une caisse de courses, passée d'un trait devant un faux Open Food Facts. */
++class VingtProduitsTest {
++    private class Memoire : Reserve {
++        var liste = ListeARanger()
++
++        override fun aliments() = emptyList<Nothing>()
++        override fun alimentARanger(id: Uuid) = null
++        override fun produitParCode(code: String) = null
++        override fun stock() = emptyList<EnStock>()
++        override fun listeEnCours() = liste
++        override fun garder(liste: ListeARanger) {
++            this.liste = liste
++        }
++
++        override fun ranger(liste: ListeARanger): Rangee = error("rien à ranger")
++        override fun reglages() = Reglages()
++        override fun regler(reglages: Reglages) = Unit
++    }
++
++    /** Un code à treize chiffres, son dernier chiffre juste. */
++    private fun code(rang: Int): String {
++        val debut = "3" + rang.toString().padStart(11, '0')
++        val somme = debut.mapIndexed { place, chiffre -> chiffre.digitToInt() * if (place % 2 == 0) 1 else 3 }.sum()
++        return debut + (10 - somme % 10) % 10
++    }
++
++    @Test
++    fun vingt_produits_en_une_minute_donnent_vingt_lignes_sans_depasser_la_limite() {
++        runTest {
++            val lectures = mutableListOf<Long>()
++            val base = OpenFoodFacts(
++                version = "0.1",
++                telecharger = { adresse, _ ->
++                    lectures += currentTime
++                    Page(200, """{"status": 1, "product": {"product_name_fr": "Produit ${adresse.substringAfter("product/").take(13)}"}}""")
++                },
++                temps = testTimeSource,
++            )
++            val reserve = Memoire()
++            val saisie = Saisie({ reserve }, BaseDeProduits(base::chercher), backgroundScope, StandardTestDispatcher(testScheduler), { "fr" })
++            saisie.demarrer()
++            runCurrent()
++
++            repeat(20) { rang ->
++                saisie.lire(code(rang))
++                advanceTimeBy(3.seconds)
++            }
++            assertEquals(20, reserve.liste.lignes.size)
++            assertEquals(15, lectures.size)
++
++            advanceTimeBy(1.minutes)
++            assertEquals(20, lectures.size)
++            for (debut in lectures) assertTrue("$lectures", lectures.count { it in debut..debut + 60_000 } <= 15)
++            assertEquals((19 downTo 0).map { "Produit ${code(it)}" }, reserve.liste.lignes.map { it.emballage?.libelle })
++        }
++    }
++}
+diff --git a/app/connecteurs/build.gradle.kts b/app/connecteurs/build.gradle.kts
+new file mode 100644
+index 0000000..c75c9f6
+--- /dev/null
++++ b/app/connecteurs/build.gradle.kts
+@@ -0,0 +1,32 @@
++// Les connecteurs : les services hors de l'appareil, chacun optionnel
++// (ADR-0009). L'app marche sans eux.
++plugins {
++    alias(libs.plugins.kotlin.multiplateforme)
++    alias(libs.plugins.android.bibliotheque.multiplateforme)
++}
++
++kotlin {
++    jvmToolchain(21)
++    android {
++        namespace = "org.justcook.connecteurs"
++        compileSdk {
++            version = release(libs.versions.android.compile.asProvider().get().toInt()) {
++                minorApiLevel = libs.versions.android.compile.mineure.get().toInt()
++            }
++        }
++        minSdk = libs.versions.android.min.get().toInt()
++        withHostTest {}
++    }
++    sourceSets {
++        commonMain.dependencies {
++            api(project(":app:domaine"))
++            implementation(libs.kotlinx.coroutines.core)
++            implementation(libs.kotlinx.serialization.json)
++        }
++        getByName("androidHostTest").dependencies {
++            implementation(kotlin("test"))
++            implementation(libs.junit4)
++            implementation(libs.kotlinx.coroutines.test)
++        }
++    }
++}
+diff --git a/app/connecteurs/src/androidHostTest/kotlin/org/justcook/connecteurs/OpenFoodFactsTest.kt b/app/connecteurs/src/androidHostTest/kotlin/org/justcook/connecteurs/OpenFoodFactsTest.kt
+new file mode 100644
+index 0000000..ef01b98
+--- /dev/null
++++ b/app/connecteurs/src/androidHostTest/kotlin/org/justcook/connecteurs/OpenFoodFactsTest.kt
+@@ -0,0 +1,144 @@
++package org.justcook.connecteurs
++
++import kotlinx.coroutines.awaitCancellation
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.test.TestScope
++import kotlinx.coroutines.test.advanceTimeBy
++import kotlinx.coroutines.test.currentTime
++import kotlinx.coroutines.test.runTest
++import kotlinx.coroutines.test.testTimeSource
++import org.justcook.domaine.Emballage
++import org.justcook.domaine.FicheOpenFoodFacts
++import org.justcook.domaine.ProduitNomme
++import org.justcook.domaine.Quantite.Precise
++import org.justcook.domaine.ReponseSurUnProduit
++import org.justcook.domaine.UniteDeBase
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertTrue
++import kotlin.time.Clock
++import kotlin.time.Instant
++
++/** Ce que l'app demande à Open Food Facts, et ce qu'elle comprend de ses réponses. */
++class OpenFoodFactsTest {
++    private val code = "3017620422003"
++    private val maintenant = Instant.parse("2026-12-23T18:00:00Z")
++
++    private fun TestScope.base(telecharger: Telecharger) = OpenFoodFacts(
++        version = "0.1",
++        telecharger = telecharger,
++        horloge = object : Clock {
++            override fun now() = maintenant
++        },
++        temps = testTimeSource,
++    )
++
++    private fun lire(corps: String, statut: Int = 200): ReponseSurUnProduit {
++        lateinit var reponse: ReponseSurUnProduit
++        runTest { reponse = base { _, _ -> Page(statut, corps) }.chercher(code, "fr") }
++        return reponse
++    }
++
++    private fun trouve(emballage: Emballage, noms: ProduitNomme) =
++        ReponseSurUnProduit.Trouve(emballage.copy(off = FicheOpenFoodFacts(code, maintenant)), noms)
++
++    private val ficheEntiere = """{"code": "$code", "status": 1, "status_verbose": "product found", "product": {
++        "product_name": "Spread", "product_name_fr": " Pâte à tartiner &quot;noisettes&quot; ",
++        "generic_name_fr": "Pâte à tartiner aux noisettes", "brands": "Une marque, Un groupe",
++        "quantity": "8 × 25g", "product_quantity": 25, "product_quantity_unit": "g",
++        "categories_tags_fr": ["Petit-déjeuners", "en:sweet-spreads", "Pâtes à tartiner", "fr:Une étiquette"]
++    }}"""
++
++    @Test
++    fun une_fiche_donne_l_emballage_et_les_noms_dans_la_langue_de_l_app() {
++        val reponse = lire(ficheEntiere)
++
++        assertEquals(
++            trouve(
++                Emballage(code, "Une marque", "Pâte à tartiner \"noisettes\"", Precise(200.0, UniteDeBase.GRAMME)),
++                ProduitNomme(
++                    "Pâte à tartiner \"noisettes\"",
++                    "Pâte à tartiner aux noisettes",
++                    listOf("Petit-déjeuners", "Pâtes à tartiner"),
++                ),
++            ),
++            reponse,
++        )
++    }
++
++    @Test
++    fun un_nom_d_une_autre_langue_s_affiche_mais_ne_devine_pas_l_aliment() {
++        assertEquals(
++            trouve(Emballage(code, libelle = "Spread"), ProduitNomme()),
++            lire("""{"status": 1, "product": {"product_name": "Spread", "product_name_fr": "", "brands": null}}"""),
++        )
++    }
++
++    @Test
++    fun le_chiffre_de_la_base_sert_quand_son_texte_ne_se_lit_pas() {
++        fun contenu(champs: String) =
++            (lire("""{"status": 1, "product": {"product_name_fr": "Lait", $champs}}""") as ReponseSurUnProduit.Trouve).emballage.conditionnement
++
++        assertEquals(Precise(500.0, UniteDeBase.MILLILITRE), contenu(""""quantity": "1/2 L", "product_quantity": "500", "product_quantity_unit": "ml""""))
++        assertEquals(null, contenu(""""product_quantity": "500""""))
++        assertEquals(null, contenu(""""product_quantity": "-5", "product_quantity_unit": "g""""))
++        assertEquals(null, contenu(""""product_quantity": "NaN", "product_quantity_unit": "g""""))
++    }
++
++    @Test
++    fun un_produit_absent_ou_une_fiche_vide_est_inconnu() {
++        val inconnus = listOf(
++            lire("""{"code": "$code", "status": 0, "status_verbose": "product not found"}"""),
++            lire("""{"status": 0}""", statut = 404),
++            lire("", statut = 404),
++            lire("""{"status": 1, "product": {"product_name_fr": " ", "categories_tags_fr": ["en:null"]}}"""),
++        )
++        assertEquals(List(inconnus.size) { ReponseSurUnProduit.Inconnu }, inconnus)
++    }
++
++    @Test
++    fun une_reponse_qui_n_en_est_pas_une_se_redemandera() {
++        val casses = listOf(
++            lire("<html>Bienvenue sur le wifi</html>"),
++            lire("[1]"),
++            lire("{}"),
++            lire("""{"status": 1, "product": []}"""),
++            lire("", statut = 500),
++            lire("""{"status": 0}""", statut = 429),
++        )
++        assertEquals(List(casses.size) { ReponseSurUnProduit.SansReponse }, casses)
++    }
++
++    @Test
++    fun sans_reseau_ou_apres_dix_secondes_il_n_y_a_pas_de_reponse() {
++        runTest {
++            assertEquals(ReponseSurUnProduit.SansReponse, base { _, _ -> null }.chercher(code, "fr"))
++            assertEquals(0, currentTime)
++
++            assertEquals(ReponseSurUnProduit.SansReponse, base { _, _ -> awaitCancellation() }.chercher(code, "fr"))
++            assertEquals(10_000, currentTime)
++        }
++    }
++
++    @Test
++    fun vingt_produits_en_une_minute_ne_depassent_pas_quinze_lectures() {
++        runTest {
++            val lectures = mutableListOf<Long>()
++            val base = base { _, _ ->
++                lectures += currentTime
++                Page(404, "")
++            }
++
++            repeat(20) { rang ->
++                launch { base.chercher(rang.toString(), "fr") }
++                advanceTimeBy(3_000)
++            }
++            testScheduler.advanceUntilIdle()
++
++            assertEquals(20, lectures.size)
++            for (debut in lectures) assertTrue(lectures.count { it in debut..debut + 60_000 } <= 15, "$lectures")
++            // La quinzième part sans attendre, la vingtième dès que la limite le permet.
++            assertEquals(14 * 3_000L to 4 * 3_000 + 61_000L, lectures[14] to lectures[19])
++        }
++    }
++}
+diff --git a/app/connecteurs/src/androidHostTest/kotlin/org/justcook/connecteurs/TelechargementTest.kt b/app/connecteurs/src/androidHostTest/kotlin/org/justcook/connecteurs/TelechargementTest.kt
+new file mode 100644
+index 0000000..34f1d05
+--- /dev/null
++++ b/app/connecteurs/src/androidHostTest/kotlin/org/justcook/connecteurs/TelechargementTest.kt
+@@ -0,0 +1,66 @@
++package org.justcook.connecteurs
++
++import com.sun.net.httpserver.HttpExchange
++import com.sun.net.httpserver.HttpServer
++import kotlinx.coroutines.runBlocking
++import org.justcook.domaine.ReponseSurUnProduit
++import java.net.InetAddress
++import java.net.InetSocketAddress
++import kotlin.test.AfterTest
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertIs
++import kotlin.test.assertNull
++
++/** Le vrai client HTTP, contre un faux Open Food Facts sur cette machine. */
++class TelechargementTest {
++    private val recues = mutableListOf<HttpExchange>()
++    private val serveur = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
++    private val adresse get() = "http://${serveur.address.hostString}:${serveur.address.port}"
++
++    private fun repondre(statut: Int, corps: String) {
++        serveur.createContext("/") { echange ->
++            recues += echange
++            val octets = corps.encodeToByteArray()
++            echange.sendResponseHeaders(statut, octets.size.toLong())
++            echange.responseBody.use { it.write(octets) }
++        }
++        serveur.start()
++    }
++
++    @AfterTest
++    fun fermer() = serveur.stop(0)
++
++    @Test
++    fun seul_le_code_sort_du_telephone_avec_le_nom_de_l_app() {
++        repondre(200, """{"status": 1, "product": {"product_name_fr": "Crème fraîche"}}""")
++
++        val reponse = runBlocking { OpenFoodFacts("0.1", ::telecharger, adresse).chercher("3017620422003", "fr") }
++
++        assertEquals("Crème fraîche", assertIs<ReponseSurUnProduit.Trouve>(reponse).emballage.libelle)
++        val recue = recues.single()
++        assertEquals("GET", recue.requestMethod)
++        assertEquals("/api/v2/product/3017620422003", recue.requestURI.path)
++        assertEquals("JustCook/0.1 (https://github.com/theodubus/JustCook)", recue.requestHeaders.getFirst("User-Agent"))
++        assertEquals(emptySet(), recue.requestHeaders.keys - setOf("Accept", "Accept-encoding", "Connection", "Host", "User-agent"))
++        assertEquals(setOf("fields", "lc"), recue.requestURI.query.split("&").map { it.substringBefore("=") }.toSet())
++    }
++
++    @Test
++    fun une_erreur_du_serveur_garde_son_statut_et_son_texte() {
++        repondre(404, """{"status": 0}""")
++
++        val page = runBlocking { telecharger("$adresse/absent", "essai") }
++
++        assertEquals(404 to """{"status": 0}""", page?.let { it.statut to it.corps })
++    }
++
++    @Test
++    fun un_serveur_injoignable_ne_rend_rien() {
++        serveur.start()
++        val ferme = adresse
++        serveur.stop(0)
++
++        assertNull(runBlocking { telecharger(ferme, "essai") })
++    }
++}
+diff --git a/app/connecteurs/src/androidMain/kotlin/org/justcook/connecteurs/TelechargementAndroid.kt b/app/connecteurs/src/androidMain/kotlin/org/justcook/connecteurs/TelechargementAndroid.kt
+new file mode 100644
+index 0000000..354453d
+--- /dev/null
++++ b/app/connecteurs/src/androidMain/kotlin/org/justcook/connecteurs/TelechargementAndroid.kt
+@@ -0,0 +1,35 @@
++package org.justcook.connecteurs
++
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.SupervisorJob
++import kotlinx.coroutines.async
++import java.io.IOException
++import java.net.HttpURLConnection
++import java.net.URL
++
++private const val PATIENCE_MS = 10_000
++
++/** Une lecture ne s'interrompt pas : celui qui n'attend plus la laisse finir seule. */
++private val lectures = CoroutineScope(SupervisorJob() + Dispatchers.IO)
++
++/** Lit une page par le client HTTP d'Android, qui ne garde ni cookie ni cache. */
++suspend fun telecharger(adresse: String, agent: String): Page? = lectures.async { lirePage(adresse, agent) }.await()
++
++private fun lirePage(adresse: String, agent: String): Page? = try {
++    val connexion = URL(adresse).openConnection() as HttpURLConnection
++    try {
++        connexion.connectTimeout = PATIENCE_MS
++        connexion.readTimeout = PATIENCE_MS
++        // Sans cet en-tête, Android enverrait le modèle du téléphone et sa version.
++        connexion.setRequestProperty("User-Agent", agent)
++        connexion.setRequestProperty("Accept", "application/json")
++        val statut = connexion.responseCode
++        val flux = if (statut < HttpURLConnection.HTTP_BAD_REQUEST) connexion.inputStream else connexion.errorStream
++        Page(statut, flux?.use { it.readBytes().decodeToString() }.orEmpty())
++    } finally {
++        connexion.disconnect()
++    }
++} catch (_: IOException) {
++    null
++}
+diff --git a/app/connecteurs/src/commonMain/kotlin/org/justcook/connecteurs/OpenFoodFacts.kt b/app/connecteurs/src/commonMain/kotlin/org/justcook/connecteurs/OpenFoodFacts.kt
+new file mode 100644
+index 0000000..2778451
+--- /dev/null
++++ b/app/connecteurs/src/commonMain/kotlin/org/justcook/connecteurs/OpenFoodFacts.kt
+@@ -0,0 +1,117 @@
++package org.justcook.connecteurs
++
++import kotlinx.coroutines.withTimeoutOrNull
++import kotlinx.serialization.json.Json
++import kotlinx.serialization.json.JsonArray
++import kotlinx.serialization.json.JsonElement
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.JsonPrimitive
++import kotlinx.serialization.json.contentOrNull
++import org.justcook.domaine.Emballage
++import org.justcook.domaine.FicheOpenFoodFacts
++import org.justcook.domaine.ProduitNomme
++import org.justcook.domaine.Quantite.Precise
++import org.justcook.domaine.ReponseSurUnProduit
++import org.justcook.domaine.Resultat
++import org.justcook.domaine.UniteDeBase
++import org.justcook.domaine.lireContenu
++import kotlin.time.Clock
++import kotlin.time.Duration.Companion.seconds
++import kotlin.time.Instant
++import kotlin.time.TimeSource
++
++/** Ce qu'un serveur a répondu. */
++class Page(val statut: Int, val corps: String)
++
++/** Lit une adresse en se nommant [agent] ; rien si le réseau manque ou casse. */
++typealias Telecharger = suspend (adresse: String, agent: String) -> Page?
++
++/** Le dépôt de l'app, que la base demande pour savoir qui la lit. */
++private const val DEPOT = "https://github.com/theodubus/JustCook"
++
++/** La base limite un téléphone à quinze lectures par minute ; une seconde de marge pour le trajet. */
++private const val LECTURES = 15
++private val MINUTE = 61.seconds
++
++private val PATIENCE = 10.seconds
++
++private const val TROUVE = 200
++private const val ABSENT = 404
++
++/**
++ * Open Food Facts, lu sans compte (docs/specs/code-barres.md) : seul le
++ * code-barres sort du téléphone, avec le nom de l'app, sa [version] et
++ * l'adresse de son dépôt.
++ */
++class OpenFoodFacts(
++    private val version: String,
++    private val telecharger: Telecharger,
++    private val serveur: String = "https://world.openfoodfacts.org",
++    private val horloge: Clock = Clock.System,
++    temps: TimeSource = TimeSource.Monotonic,
++) {
++    private val quota = Quota(LECTURES, MINUTE, temps)
++
++    /** Cherche le produit de ce [code], ses textes dans [langue]. Attend son tour, puis dix secondes au plus. */
++    suspend fun chercher(code: String, langue: String): ReponseSurUnProduit {
++        quota.attendreSonTour()
++        val champs = listOf(
++            "product_name", "product_name_$langue", "generic_name_$langue", "categories_tags_$langue",
++            "brands", "quantity", "product_quantity", "product_quantity_unit",
++        )
++        val adresse = "$serveur/api/v2/product/$code?fields=${champs.joinToString(",")}&lc=$langue"
++        val page = withTimeoutOrNull(PATIENCE) { telecharger(adresse, "JustCook/$version ($DEPOT)") }
++        return page?.lire(code, langue, horloge.now()) ?: ReponseSurUnProduit.SansReponse
++    }
++}
++
++/** Ce que dit la page ; rien si elle n'a pas la forme attendue, et la demande se refera. */
++private fun Page.lire(code: String, langue: String, luLe: Instant): ReponseSurUnProduit? {
++    if (statut == ABSENT) return ReponseSurUnProduit.Inconnu
++    if (statut != TROUVE) return null
++    val reponse = try {
++        Json.parseToJsonElement(corps) as? JsonObject
++    } catch (_: IllegalArgumentException) {
++        null
++    }
++    return when (reponse?.texte("status")) {
++        "0" -> ReponseSurUnProduit.Inconnu
++        "1" -> (reponse["product"] as? JsonObject)?.fiche(code, langue, luLe)
++        else -> null
++    }
++}
++
++private fun JsonObject.fiche(code: String, langue: String, luLe: Instant): ReponseSurUnProduit {
++    val nom = texte("product_name_$langue")
++    val emballage = Emballage(
++        codeBarres = code,
++        // La base en liste parfois plusieurs, la première d'abord.
++        marque = texte("brands")?.substringBefore(',')?.trim(),
++        libelle = nom ?: texte("product_name"),
++        conditionnement = (lireContenu(texte("quantity"), chiffre()) as? Resultat.Valeur)?.valeur,
++    )
++    val noms = ProduitNomme(nom, texte("generic_name_$langue"), categories(langue))
++    // Une fiche vide ne dit rien de plus qu'un produit inconnu, et ne se cite pas.
++    if (emballage == Emballage(code) && noms == ProduitNomme()) return ReponseSurUnProduit.Inconnu
++    return ReponseSurUnProduit.Trouve(emballage.copy(off = FicheOpenFoodFacts(code, luLe)), noms)
++}
++
++/** Une catégorie sans traduction garde le code de sa langue devant elle : `en:cheddars`. */
++private val SANS_TRADUCTION = Regex("^[a-z]{2,3}:")
++
++private fun JsonObject.categories(langue: String): List<String> =
++    (this["categories_tags_$langue"] as? JsonArray).orEmpty().mapNotNull { it.texte() }
++        .filterNot { SANS_TRADUCTION.containsMatchIn(it) }
++
++/** Le contenu que la base calcule, quand elle en dit l'unité. */
++private fun JsonObject.chiffre(): Precise? {
++    val valeur = texte("product_quantity")?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: return null
++    val unite = UniteDeBase.entries.firstOrNull { it.cle == texte("product_quantity_unit") } ?: return null
++    return Precise(valeur, unite)
++}
++
++private fun JsonObject.texte(cle: String): String? = this[cle]?.texte()
++
++/** Un texte ou un nombre, que la base écrit tantôt l'un, tantôt l'autre ; rien s'il est vide. */
++private fun JsonElement.texte(): String? =
++    (this as? JsonPrimitive)?.contentOrNull?.replace("&quot;", "\"")?.trim()?.takeIf { it.isNotEmpty() }
+diff --git a/app/connecteurs/src/commonMain/kotlin/org/justcook/connecteurs/Quota.kt b/app/connecteurs/src/commonMain/kotlin/org/justcook/connecteurs/Quota.kt
+new file mode 100644
+index 0000000..0eeabbf
+--- /dev/null
++++ b/app/connecteurs/src/commonMain/kotlin/org/justcook/connecteurs/Quota.kt
+@@ -0,0 +1,21 @@
++package org.justcook.connecteurs
++
++import kotlinx.coroutines.delay
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++import kotlin.time.Duration
++import kotlin.time.TimeMark
++import kotlin.time.TimeSource
++
++/** Jamais plus de [demandes] dans une même [fenetre], où qu'elle commence ; au-delà, chacune attend son tour. */
++internal class Quota(private val demandes: Int, private val fenetre: Duration, private val temps: TimeSource) {
++    private val file = Mutex()
++    private val passees = ArrayDeque<TimeMark>()
++
++    suspend fun attendreSonTour() = file.withLock {
++        if (passees.size == demandes) delay(fenetre - passees.first().elapsedNow())
++        // Retirée une fois l'attente finie : une demande abandonnée n'ouvre pas de place.
++        if (passees.size == demandes) passees.removeFirst()
++        passees.addLast(temps.markNow())
++    }
++}
+diff --git a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentPropose.kt b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentPropose.kt
+index 9d5b487..8b5960d 100644
+--- a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentPropose.kt
++++ b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentPropose.kt
+@@ -14,7 +14,10 @@ data class ProduitNomme(
+ )
+ 
+ /** Trois aliments au plus ; [certain], il n'y en a qu'un, et l'app ne demande rien. */
+-data class AlimentsProposes(val aliments: List<Uuid>, val certain: Boolean)
++data class AlimentsProposes(val aliments: List<Uuid>, val certain: Boolean) {
++    /** Celui que la ligne porte sans rien demander. */
++    val sur: Uuid? get() = aliments.firstOrNull().takeIf { certain }
++}
+ 
+ private const val CHOIX = 3
+ 
+diff --git a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ListeARanger.kt b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ListeARanger.kt
+index 5d6dac9..a93749e 100644
+--- a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ListeARanger.kt
++++ b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ListeARanger.kt
+@@ -21,6 +21,10 @@ data class Emballage(
+         Produit(id, versions, alimentId, codeBarres, marque, libelle, conditionnement, unitesParPaquet, off)
+ }
+ 
++/** Ce que dit l'emballage d'un produit déjà rangé, lu de nouveau. */
++fun Produit.emballage(): Emballage? =
++    codeBarres?.let { Emballage(it, marque, libelle, conditionnement, unitesParPaquet, off) }
++
+ /**
+  * Une ligne de la liste. Elle ne garde que ce que l'utilisateur a corrigé :
+  * tout le reste se propose de nouveau quand l'aliment change.
+@@ -29,7 +33,7 @@ data class LigneARanger(
+     val id: Uuid,
+     /** Aucun tant que personne ne l'a nommé : la ligne ne se range pas. */
+     val alimentId: Uuid?,
+-    /** Aucun quand l'aliment s'est choisi sans code-barres. */
++    /** Aucun quand l'aliment s'est choisi sans code-barres, ou que le code est propre au magasin. */
+     val emballage: Emballage? = null,
+     /** Le jour où le produit a été lu, même rangé plus tard. */
+     val acheteLe: LocalDate,
+@@ -38,6 +42,10 @@ data class LigneARanger(
+     val contenuCorrige: Precise? = null,
+     /** Une date changée vaut une date lue sur l'emballage. */
+     val dateCorrigee: LocalDate? = null,
++    /** Aucune base de produits n'a encore répondu de ce code. */
++    val aChercher: Boolean = false,
++    /** Les aliments entre lesquels l'app hésite, quand personne ne l'a nommé. */
++    val choix: List<Uuid> = emptyList(),
+ ) {
+     init {
+         require(nombre >= 1) { "une ligne compte au moins un produit : $nombre" }
+@@ -48,11 +56,16 @@ data class LigneARanger(
+     /** « + » et « – » ; à un, « – » ne fait rien. */
+     fun compter(deplus: Int): LigneARanger = copy(nombre = (nombre + deplus).coerceAtLeast(1))
+ 
+-    private fun memeProduit(autre: LigneARanger): Boolean = when (emballage) {
+-        null -> autre.emballage == null && alimentId == autre.alimentId
++    /** Deux codes propres au magasin ne disent rien l'un de l'autre, tant que personne ne les a nommés. */
++    internal fun memeProduit(autre: LigneARanger): Boolean = when (emballage) {
++        null -> autre.emballage == null && alimentId != null && alimentId == autre.alimentId
+         else -> emballage.codeBarres == autre.emballage?.codeBarres
+     }
+ 
++    /** Un paquet de plus d'un produit que la liste sait déjà nommer. */
++    internal fun commeSur(connue: LigneARanger): LigneARanger =
++        copy(alimentId = connue.alimentId, emballage = connue.emballage, aChercher = connue.aChercher, choix = connue.choix)
++
+     /** Deux paquets n'ont pas toujours la même date : une date changée ne vaut que pour les siens. */
+     internal fun accueille(autre: LigneARanger): Boolean = memeProduit(autre) && dateCorrigee == null
+ }
+@@ -96,6 +109,10 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
+     /** Les lignes que « Ranger » prend ; les autres attendent un aliment. */
+     val pretes: List<LigneARanger> get() = lignes.filter { it.alimentId != null }
+ 
++    /** Les codes que personne n'a encore cherchés, le plus ancien d'abord. */
++    val codesAChercher: List<String>
++        get() = lignes.filter { it.aChercher }.mapNotNull { it.emballage?.codeBarres }.distinct().reversed()
++
+     /**
+      * Un produit lu, ou un aliment choisi : un de plus sur sa ligne, sinon une
+      * ligne neuve. Il s'ouvre en tête ; si l'utilisateur vient de toucher la
+@@ -103,7 +120,7 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
+      */
+     fun lire(lue: LigneARanger, garderLaFiche: Boolean = false): ListeARanger {
+         val deja = lignes.firstOrNull { it.accueille(lue) }
+-        val ligne = deja?.compter(lue.nombre) ?: lue
++        val ligne = deja?.compter(lue.nombre) ?: lignes.firstOrNull { it.memeProduit(lue) }?.let(lue::commeSur) ?: lue
+         val fiche = lignes.firstOrNull { it.id == ouverte }.takeIf { garderLaFiche }
+         return when (fiche?.id) {
+             null -> ListeARanger(listOf(ligne) + lignes.sans(ligne.id), ouverte = ligne.id)
+@@ -115,6 +132,18 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
+     fun corriger(id: Uuid, correction: (LigneARanger) -> LigneARanger): ListeARanger =
+         copy(lignes = lignes.map { if (it.id == id) correction(it) else it })
+ 
++    /** La fiche trouvée complète les lignes de son code, sans changer l'aliment que l'utilisateur a donné. */
++    fun completer(trouve: ReponseSurUnProduit.Trouve, proposes: AlimentsProposes): ListeARanger =
++        repondre(trouve.emballage.codeBarres) {
++            it.copy(emballage = trouve.emballage, alimentId = it.alimentId ?: proposes.sur, choix = proposes.aliments)
++        }
++
++    /** Personne ne connaît ce code : ses lignes attendent un nom de l'utilisateur. */
++    fun sansFiche(code: String): ListeARanger = repondre(code) { it }
++
++    private fun repondre(code: String, reponse: (LigneARanger) -> LigneARanger): ListeARanger =
++        copy(lignes = lignes.map { if (it.aChercher && it.emballage?.codeBarres == code) reponse(it).copy(aChercher = false) else it })
++
+     fun ouvrir(id: Uuid): ListeARanger = copy(ouverte = id)
+ 
+     fun retirer(id: Uuid): ListeARanger =
+diff --git a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ProduitCherche.kt b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ProduitCherche.kt
+new file mode 100644
+index 0000000..7f0e69d
+--- /dev/null
++++ b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/ProduitCherche.kt
+@@ -0,0 +1,15 @@
++package org.justcook.domaine
++
++// Ce qu'une base de produits du commerce répond d'un code-barres
++// (docs/specs/code-barres.md, règles 6 à 8). Le domaine ne sait pas laquelle.
++
++sealed interface ReponseSurUnProduit {
++    /** Sa fiche : ce que dit l'[emballage], et les [noms] d'où l'aliment se devine. */
++    data class Trouve(val emballage: Emballage, val noms: ProduitNomme) : ReponseSurUnProduit
++
++    /** La base ne le connaît pas, ou n'en dit rien : la demande ne se refait pas. */
++    data object Inconnu : ReponseSurUnProduit
++
++    /** Pas de réseau, ou pas de réponse à temps : la demande se refera. */
++    data object SansReponse : ReponseSurUnProduit
++}
+diff --git a/app/domaine/src/commonMain/kotlin/org/justcook/domaine/Reglages.kt b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/Reglages.kt
+new file mode 100644
+index 0000000..aa239c0
+--- /dev/null
++++ b/app/domaine/src/commonMain/kotlin/org/justcook/domaine/Reglages.kt
+@@ -0,0 +1,7 @@
++package org.justcook.domaine
++
++/** Ce que l'utilisateur a réglé sur cet appareil. */
++data class Reglages(
++    /** Chercher dans Open Food Facts un produit que l'appareil ne connaît pas : son code-barres sort du téléphone. */
++    val openFoodFacts: Boolean = true,
++)
+diff --git a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/AlimentProposeTest.kt b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/AlimentProposeTest.kt
+index 96caaca..c9ff3d6 100644
+--- a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/AlimentProposeTest.kt
++++ b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/AlimentProposeTest.kt
+@@ -26,6 +26,14 @@ class AlimentProposeTest {
+         return proposes.aliments.map { id -> single { it.id == id }.nom(langue) } to proposes.certain
+     }
+ 
++    @Test
++    fun seul_un_aliment_certain_se_porte_sans_demander() {
++        val un = listOf(Uuid.fromLongs(0, 1))
++
++        assertEquals(un.single(), AlimentsProposes(un, certain = true).sur)
++        assertEquals(null, AlimentsProposes(un, certain = false).sur)
++    }
++
+     @Test
+     fun sans_garde_son_sens() {
+         val aliments = listOf(aliment(1, "chocolat au lait"))
+diff --git a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/CodeBarresTest.kt b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/CodeBarresTest.kt
+index d8ae589..5c13aa4 100644
+--- a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/CodeBarresTest.kt
++++ b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/CodeBarresTest.kt
+@@ -34,7 +34,7 @@ class CodeBarresTest {
+ 
+     @Test
+     fun un_code_imprime_par_le_magasin_se_reconnait() {
+-        assertTrue(estPropreAuMagasin("2123456012349"))
++        assertTrue(estPropreAuMagasin("2123456012347"))
+         assertTrue(estPropreAuMagasin("0212345012344"))
+         assertFalse(estPropreAuMagasin("3017620422003"))
+         assertFalse(estPropreAuMagasin("0036000291452"))
+diff --git a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ListeARangerTest.kt b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ListeARangerTest.kt
+index c6b5910..04e814c 100644
+--- a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ListeARangerTest.kt
++++ b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ListeARangerTest.kt
+@@ -109,6 +109,76 @@ class ListeARangerTest {
+         assertEquals(listOf(id(13) to 1, id(10) to 2, id(11) to 1), liste.enBref())
+     }
+ 
++    @Test
++    fun deux_codes_propres_au_magasin_font_deux_lignes_a_nommer() {
++        fun pesee(rang: Int) = LigneARanger(id(rang), alimentId = null, acheteLe = aujourdhui)
++
++        assertEquals(listOf(id(11) to 1, id(10) to 1), ListeARanger().lire(pesee(10)).lire(pesee(11)).enBref())
++    }
++
++    private fun neuve(rang: Int, code: String) =
++        LigneARanger(id(rang), alimentId = null, emballage = Emballage(code), acheteLe = aujourdhui, aChercher = true)
++
++    private val fiche = ReponseSurUnProduit.Trouve(
++        Emballage("1", "Une marque", "Beurre de baratte", Precise(250.0, gramme), off = FicheOpenFoodFacts("1", hier)),
++        ProduitNomme("Beurre de baratte"),
++    )
++
++    @Test
++    fun les_codes_se_cherchent_une_fois_chacun_le_plus_ancien_d_abord() {
++        val datee = neuve(12, "2").copy(dateCorrigee = aujourdhui)
++        val liste = ListeARanger(listOf(neuve(13, "3"), neuve(14, "2"), plaquette(15, "4"), datee, neuve(11, "1")))
++
++        assertEquals(listOf("1", "2", "3"), liste.codesAChercher)
++        assertEquals(listOf("1", "3"), liste.sansFiche("2").codesAChercher)
++        assertEquals(liste.lignes.map { it.id }, liste.sansFiche("2").lignes.map { it.id })
++    }
++
++    @Test
++    fun une_fiche_trouvee_complete_ses_lignes_et_elles_seules() {
++        val datee = neuve(12, "1").copy(dateCorrigee = aujourdhui)
++        val liste = ListeARanger(listOf(neuve(11, "1"), datee, neuve(13, "2")))
++
++        val certaine = liste.completer(fiche, AlimentsProposes(listOf(beurre.aliment.id), certain = true))
++        assertEquals(listOf(beurre.aliment.id, beurre.aliment.id, null), certaine.lignes.map { it.alimentId })
++        assertEquals(listOf(fiche.emballage, fiche.emballage, Emballage("2")), certaine.lignes.map { it.emballage })
++        assertEquals(listOf("2"), certaine.codesAChercher)
++        assertEquals(aujourdhui, certaine.lignes[1].dateCorrigee)
++
++        val choix = listOf(beurre.aliment.id, lait.aliment.id)
++        val hesitante = liste.completer(fiche, AlimentsProposes(choix, certain = false)).lignes.first()
++        assertEquals(null to choix, hesitante.alimentId to hesitante.choix)
++        assertEquals("Beurre de baratte", fiche.noms.nom)
++    }
++
++    @Test
++    fun une_fiche_trouvee_ne_change_pas_l_aliment_donne_par_l_utilisateur() {
++        val nommee = ListeARanger(listOf(neuve(11, "1").copy(alimentId = lait.aliment.id)))
++        val proposes = AlimentsProposes(listOf(beurre.aliment.id), certain = true)
++
++        val completee = nommee.completer(fiche, proposes)
++        assertEquals(lait.aliment.id to fiche.emballage, completee.lignes.single().let { it.alimentId to it.emballage })
++
++        // Une réponse arrivée deux fois, ou après une autre, ne change plus rien.
++        assertEquals(completee, completee.completer(fiche.copy(emballage = Emballage("1")), proposes))
++    }
++
++    @Test
++    fun un_paquet_de_plus_prend_le_nom_que_la_liste_connait_deja() {
++        val nommee = plaquette(10).copy(dateCorrigee = LocalDate(2027, 1, 5), choix = listOf(lait.aliment.id))
++
++        val seconde = ListeARanger(listOf(nommee)).lire(neuve(11, "1")).lignes.first()
++        assertEquals(plaquette(11).copy(choix = listOf(lait.aliment.id)), seconde)
++    }
++
++    @Test
++    fun un_produit_range_rend_son_emballage() {
++        val versions = Versions(hier, hier)
++
++        assertEquals(fiche.emballage, fiche.emballage.enProduit(id(20), versions, beurre.aliment.id).emballage())
++        assertEquals(null, Produit(id(21), versions, beurre.aliment.id).emballage())
++    }
++
+     @Test
+     fun a_un_moins_ne_fait_rien() {
+         val ligne = plaquette(10)
+diff --git a/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ReglagesTest.kt b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ReglagesTest.kt
+new file mode 100644
+index 0000000..c392928
+--- /dev/null
++++ b/app/domaine/src/commonTest/kotlin/org/justcook/domaine/ReglagesTest.kt
+@@ -0,0 +1,13 @@
++package org.justcook.domaine
++
++import kotlin.test.Test
++import kotlin.test.assertFalse
++import kotlin.test.assertTrue
++
++class ReglagesTest {
++    @Test
++    fun un_produit_neuf_se_cherche_tant_que_l_utilisateur_ne_l_a_pas_coupe() {
++        assertTrue(Reglages().openFoodFacts)
++        assertFalse(Reglages(openFoodFacts = false).openFoodFacts)
++    }
++}
+diff --git a/app/ecrans/src/androidHostTest/kotlin/org/justcook/ecrans/SaisieTest.kt b/app/ecrans/src/androidHostTest/kotlin/org/justcook/ecrans/SaisieTest.kt
+index d3f592f..1f672bb 100644
+--- a/app/ecrans/src/androidHostTest/kotlin/org/justcook/ecrans/SaisieTest.kt
++++ b/app/ecrans/src/androidHostTest/kotlin/org/justcook/ecrans/SaisieTest.kt
+@@ -3,6 +3,7 @@ package org.justcook.ecrans
+ import kotlinx.coroutines.test.StandardTestDispatcher
+ import kotlinx.coroutines.test.TestScope
+ import kotlinx.coroutines.test.advanceTimeBy
++import kotlinx.coroutines.test.currentTime
+ import kotlinx.coroutines.test.runCurrent
+ import kotlinx.coroutines.test.runTest
+ import kotlinx.datetime.TimeZone
+@@ -10,9 +11,15 @@ import org.justcook.domaine.Aliment
+ import org.justcook.domaine.AlimentARanger
+ import org.justcook.domaine.Conservation
+ import org.justcook.domaine.Dimension
++import org.justcook.domaine.Emballage
+ import org.justcook.domaine.Emplacement
++import org.justcook.domaine.FicheOpenFoodFacts
+ import org.justcook.domaine.ListeARanger
+ import org.justcook.domaine.Origine
++import org.justcook.domaine.Produit
++import org.justcook.domaine.ProduitNomme
++import org.justcook.domaine.Reglages
++import org.justcook.domaine.ReponseSurUnProduit
+ import org.justcook.domaine.Versions
+ import kotlin.test.Test
+ import kotlin.test.assertEquals
+@@ -20,6 +27,10 @@ import kotlin.test.assertFalse
+ import kotlin.test.assertNull
+ import kotlin.test.assertTrue
+ import kotlin.time.Clock
++import kotlin.time.Duration.Companion.hours
++import kotlin.time.Duration.Companion.milliseconds
++import kotlin.time.Duration.Companion.minutes
++import kotlin.time.Duration.Companion.seconds
+ import kotlin.time.Instant
+ import kotlin.uuid.Uuid
+ 
+@@ -46,11 +57,21 @@ class SaisieTest {
+     private inner class Memoire(var gardee: ListeARanger = ListeARanger()) : Reserve {
+         val ecrits = mutableListOf<ListeARanger>()
+         var rangements = 0
++        val produits = mutableMapOf<String, Produit>()
++        var regles = Reglages()
+ 
+         override fun aliments() = listOf(beurre, creme)
+ 
+         override fun alimentARanger(id: Uuid) = aliments().firstOrNull { it.id == id }?.let { AlimentARanger(it, it.conservation) }
+ 
++        override fun produitParCode(code: String) = produits[code]
++
++        override fun reglages() = regles
++
++        override fun regler(reglages: Reglages) {
++            regles = reglages
++        }
++
+         override fun stock() = List(rangements) { EnStock(beurre, Emplacement.FRIGO, 1) }
+ 
+         override fun listeEnCours() = gardee
+@@ -74,11 +95,24 @@ class SaisieTest {
+         }
+     }
+ 
+-    private fun TestScope.saisie(reserve: Reserve): Saisie {
++    /** Une base de produits qui note ce qu'on lui demande, et répond ce qu'on lui a dit. */
++    private class Base : BaseDeProduits {
++        val demandes = mutableListOf<String>()
++        val reponses = mutableMapOf<String, ReponseSurUnProduit>()
++
++        override suspend fun chercher(code: String, langue: String): ReponseSurUnProduit {
++            demandes += code
++            return reponses[code] ?: ReponseSurUnProduit.SansReponse
++        }
++    }
++
++    /** L'heure du téléphone avance avec le temps de l'essai. */
++    private fun TestScope.saisie(reserve: Reserve, base: BaseDeProduits = Base()): Saisie {
+         val horloge = object : Clock {
+-            override fun now() = maintenant
++            override fun now() = maintenant + currentTime.milliseconds
+         }
+-        return Saisie({ reserve }, this, StandardTestDispatcher(testScheduler), horloge) { TimeZone.of("Europe/Paris") }
++        // Une recherche sans réponse recommence sans fin : l'essai ne l'attend pas.
++        return Saisie({ reserve }, base, backgroundScope, StandardTestDispatcher(testScheduler), { "fr" }, horloge) { TimeZone.of("Europe/Paris") }
+             .apply { demarrer() }
+             .also { runCurrent() }
+     }
+@@ -245,4 +279,178 @@ class SaisieTest {
+             assertNull(saisie.rangee)
+         }
+     }
++
++    private val code = "3017620422003"
++    private val autre = "96385074"
++
++    private fun trouve(code: String, nom: String) =
++        ReponseSurUnProduit.Trouve(Emballage(code, "Une marque", nom, off = FicheOpenFoodFacts(code, maintenant)), ProduitNomme(nom))
++
++    private fun TestScope.lire(saisie: Saisie, vararg codes: String) {
++        codes.forEach(saisie::lire)
++        runCurrent()
++    }
++
++    private val Saisie.lignes get() = liste.lignes
++
++    @Test
++    fun un_produit_deja_range_entre_sans_reseau_avec_son_aliment() {
++        runTest {
++            val base = Base()
++            val emballage = Emballage(code, "Une marque", "Plaquette")
++            val reserve = Memoire().apply { produits[code] = emballage.enProduit(Uuid.generateV7(), beurre.versions, beurre.id) }
++            val saisie = saisie(reserve, base)
++
++            lire(saisie, code, code)
++
++            assertEquals(beurre.id to emballage, saisie.lignes.single().let { it.alimentId to it.emballage })
++            assertEquals(2, saisie.paquetsPrets)
++            assertEquals(emptyList(), base.demandes)
++        }
++    }
++
++    @Test
++    fun un_code_faux_ne_compte_pas_et_un_code_du_magasin_ne_se_cherche_pas() {
++        runTest {
++            val base = Base()
++            val saisie = saisie(Memoire(), base)
++
++            lire(saisie, "3017620422004", "2123456012347", "2123456012347")
++
++            assertEquals(listOf(null, null), saisie.lignes.map { it.emballage })
++            assertEquals(listOf(null, null), saisie.lignes.map { saisie.attente(it) })
++            assertEquals(emptyList(), base.demandes)
++        }
++    }
++
++    @Test
++    fun un_produit_neuf_prend_sa_fiche_et_son_aliment() {
++        runTest {
++            val base = Base().apply { reponses += mapOf(code to trouve(code, "Beurre"), autre to ReponseSurUnProduit.Inconnu) }
++            val saisie = saisie(Memoire(), base)
++
++            lire(saisie, code, autre)
++
++            assertEquals(listOf(null, beurre.id), saisie.lignes.map { it.alimentId })
++            assertEquals(listOf(null, "Beurre"), saisie.lignes.map { it.emballage?.libelle })
++            assertEquals(1, saisie.paquetsPrets)
++            assertEquals(listOf(code, autre), base.demandes)
++            assertEquals(listOf(null, null), saisie.lignes.map { saisie.attente(it) })
++        }
++    }
++
++    @Test
++    fun sans_reseau_la_ligne_attend_se_complete_seule_et_garde_son_jour() {
++        runTest {
++            val base = Base()
++            val reserve = Memoire()
++            val saisie = saisie(reserve, base)
++            saisie.lire(code)
++            assertEquals(emptyList(), saisie.lignes)
++            runCurrent()
++            assertEquals(Attente.RESEAU, saisie.attente(saisie.lignes.single()))
++
++            // Le lendemain, dans une app rouverte.
++            advanceTimeBy(24.hours)
++            assertTrue(reserve.gardee.lignes.single().aChercher)
++            base.reponses[code] = trouve(code, "Beurre")
++            advanceTimeBy(30.seconds)
++
++            val ligne = saisie.lignes.single()
++            assertEquals(beurre.id to "2026-12-24", ligne.alimentId to ligne.acheteLe.toString())
++            assertEquals("2026-12-25", saisie.aujourdhui.toString())
++            assertEquals(saisie.liste, reserve.gardee)
++        }
++    }
++
++    @Test
++    fun une_recherche_laissee_en_cours_reprend_a_l_ouverture() {
++        runTest {
++            val reserve = Memoire()
++            lire(saisie(reserve), code)
++            val base = Base().apply { reponses[code] = trouve(code, "Beurre") }
++
++            val reprise = saisie(Memoire(reserve.gardee), base)
++
++            assertEquals(beurre.id, reprise.lignes.single().alimentId)
++            assertEquals(1, reprise.paquetsPrets)
++        }
++    }
++
++    @Test
++    fun une_fiche_sans_reponse_laisse_passer_les_autres() {
++        runTest {
++            val base = Base().apply { reponses[autre] = trouve(autre, "Crème") }
++            val saisie = saisie(Memoire(), base)
++
++            lire(saisie, code)
++            advanceTimeBy(1.seconds)
++            assertEquals(listOf(code), base.demandes)
++
++            // Un produit de plus n'attend pas les trente secondes, et l'autre se retente aussitôt.
++            lire(saisie, autre)
++            assertEquals(listOf(code, autre, code), base.demandes)
++            assertEquals(creme.id, saisie.lignes.first().alimentId)
++
++            advanceTimeBy(29.seconds)
++            assertEquals(3, base.demandes.size)
++            advanceTimeBy(2.seconds)
++            assertEquals(4, base.demandes.size)
++        }
++    }
++
++    @Test
++    fun un_aliment_donne_sans_attendre_reste_quand_la_fiche_arrive() {
++        runTest {
++            val base = Base()
++            val saisie = saisie(Memoire(), base)
++            lire(saisie, code)
++
++            saisie.chercher(saisie.lignes.single().id)
++            saisie.choisir(creme)
++            runCurrent()
++            assertEquals(1, saisie.paquetsPrets)
++            base.reponses[code] = trouve(code, "Beurre")
++            advanceTimeBy(31.seconds)
++
++            assertEquals(creme.id to "Beurre", saisie.lignes.single().let { it.alimentId to it.emballage?.libelle })
++        }
++    }
++
++    @Test
++    fun coupee_la_base_ne_recoit_rien_et_reprend_quand_on_la_rend() {
++        runTest {
++            val base = Base().apply { reponses[code] = trouve(code, "Beurre") }
++            val reserve = Memoire().apply { regles = Reglages(openFoodFacts = false) }
++            val saisie = saisie(reserve, base)
++            lire(saisie, code)
++            advanceTimeBy(60.seconds)
++            assertEquals(emptyList(), base.demandes)
++            assertNull(saisie.attente(saisie.lignes.single()))
++
++            saisie.ouvrirReglages()
++            assertEquals(Ecran.Reglages, saisie.ecran)
++            saisie.regler(Reglages(openFoodFacts = true))
++            runCurrent()
++
++            assertEquals(Reglages(openFoodFacts = true), reserve.regles)
++            assertEquals(beurre.id, saisie.lignes.single().alimentId)
++            saisie.revenir()
++            assertEquals(Ecran.Accueil, saisie.ecran)
++        }
++    }
++
++    @Test
++    fun vider_la_liste_arrete_les_recherches() {
++        runTest {
++            val base = Base()
++            val saisie = saisie(Memoire(), base)
++            lire(saisie, code)
++
++            saisie.vider()
++            advanceTimeBy(5.minutes)
++
++            assertEquals(listOf(code), base.demandes)
++        }
++    }
+ }
+diff --git a/app/ecrans/src/commonMain/composeResources/values/strings.xml b/app/ecrans/src/commonMain/composeResources/values/strings.xml
+index b65f827..fe7b38c 100644
+--- a/app/ecrans/src/commonMain/composeResources/values/strings.xml
++++ b/app/ecrans/src/commonMain/composeResources/values/strings.xml
+@@ -53,6 +53,18 @@
+     <string name="fiche_pas_d_estimation">pas d’estimation</string>
+     <string name="fiche_revenir_a_l_estimation">Revenir à l’estimation</string>
+ 
++    <string name="fiche_recherche">Recherche du produit…</string>
++    <string name="fiche_attente_du_reseau">En attente du réseau</string>
++    <string name="open_food_facts">Open Food Facts</string>
++    <string name="fiche_source">Produit lu dans Open Food Facts, sous licence ODbL.</string>
++    <string name="fiche_source_page">Voir sa page</string>
++    <string name="fiche_source_licence">Lire la licence</string>
++
++    <string name="reglages_titre">Réglages</string>
++    <string name="reglages_sorties">Ce qui sort du téléphone</string>
++    <string name="reglages_open_food_facts_envoi">Quand tu scannes un produit que l’app ne connaît pas, son code-barres part vers cette base libre, qui rend son nom, sa marque et son contenu. L’app donne aussi son propre nom, sa version et l’adresse de son code. Rien d’autre ne part : ni compte, ni identifiant.</string>
++    <string name="reglages_open_food_facts_coupe">Si tu le coupes, l’app te demande l’aliment de chaque produit nouveau.</string>
++
+     <string name="recherche_aliment">Chercher un aliment</string>
+     <string name="recherche_rien">Aucun aliment de ce nom.</string>
+ 
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Accueil.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Accueil.kt
+index 9b31851..5e2692b 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Accueil.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Accueil.kt
+@@ -18,6 +18,7 @@ import androidx.compose.material3.SnackbarHost
+ import androidx.compose.material3.SnackbarHostState
+ import androidx.compose.material3.SnackbarResult
+ import androidx.compose.material3.Text
++import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.remember
+@@ -36,6 +37,7 @@ import org.justcook.ecrans.ressources.accueil_titre
+ import org.justcook.ecrans.ressources.aliment_en_nombre
+ import org.justcook.ecrans.ressources.annuler
+ import org.justcook.ecrans.ressources.ranges
++import org.justcook.ecrans.ressources.reglages_titre
+ 
+ /** Le premier écran. Tout texte vient du catalogue (ADR-0011). */
+ @OptIn(ExperimentalMaterial3Api::class)
+@@ -52,7 +54,12 @@ internal fun Accueil(saisie: Saisie) {
+         }
+     }
+     Scaffold(
+-        topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(Res.string.accueil_titre)) }) },
++        topBar = {
++            CenterAlignedTopAppBar(
++                title = { Text(stringResource(Res.string.accueil_titre)) },
++                actions = { TextButton(onClick = saisie::ouvrirReglages) { Text(stringResource(Res.string.reglages_titre)) } },
++            )
++        },
+         snackbarHost = { SnackbarHost(messages) },
+         bottomBar = {
+             val enCours = saisie.liste.lignes.size
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/App.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/App.kt
+index 642be30..62e48dc 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/App.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/App.kt
+@@ -14,6 +14,7 @@ fun App(saisie: Saisie) {
+             Ecran.Accueil -> Accueil(saisie)
+             Ecran.Liste -> ListeEcran(saisie)
+             is Ecran.Recherche -> RechercheEcran(saisie.aliments, saisie::choisir, saisie::revenir)
++            Ecran.Reglages -> ReglagesEcran(saisie.reglages, saisie::regler, saisie::revenir)
+         }
+     }
+ }
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ListeEcran.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ListeEcran.kt
+index c355fe6..3e9d8f6 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ListeEcran.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ListeEcran.kt
+@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.focus.FocusRequester
+ import androidx.compose.ui.focus.focusRequester
++import androidx.compose.ui.platform.LocalUriHandler
+ import androidx.compose.ui.semantics.contentDescription
+ import androidx.compose.ui.semantics.semantics
+ import androidx.compose.ui.text.input.ImeAction
+@@ -50,6 +51,7 @@ import org.jetbrains.compose.resources.stringResource
+ import org.justcook.domaine.AlimentARanger
+ import org.justcook.domaine.Dimension
+ import org.justcook.domaine.Emplacement
++import org.justcook.domaine.FicheOpenFoodFacts
+ import org.justcook.domaine.LigneARanger
+ import org.justcook.domaine.Quantite.Precise
+ import org.justcook.domaine.UniteDeBase
+@@ -59,6 +61,7 @@ import org.justcook.ecrans.ressources.aliment_en_nombre
+ import org.justcook.ecrans.ressources.annuler
+ import org.justcook.ecrans.ressources.deux_details
+ import org.justcook.ecrans.ressources.fermer
++import org.justcook.ecrans.ressources.fiche_attente_du_reseau
+ import org.justcook.ecrans.ressources.fiche_changer_aliment
+ import org.justcook.ecrans.ressources.fiche_contenu
+ import org.justcook.ecrans.ressources.fiche_contenu_inconnu
+@@ -67,8 +70,12 @@ import org.justcook.ecrans.ressources.fiche_moins
+ import org.justcook.ecrans.ressources.fiche_nombre
+ import org.justcook.ecrans.ressources.fiche_plus
+ import org.justcook.ecrans.ressources.fiche_quel_aliment
++import org.justcook.ecrans.ressources.fiche_recherche
+ import org.justcook.ecrans.ressources.fiche_retirer
+ import org.justcook.ecrans.ressources.fiche_revenir_a_l_estimation
++import org.justcook.ecrans.ressources.fiche_source
++import org.justcook.ecrans.ressources.fiche_source_licence
++import org.justcook.ecrans.ressources.fiche_source_page
+ import org.justcook.ecrans.ressources.fiche_un_de_moins
+ import org.justcook.ecrans.ressources.fiche_un_de_plus
+ import org.justcook.ecrans.ressources.liste_ranger
+@@ -121,7 +128,7 @@ internal fun ListeEcran(saisie: Saisie) {
+             LazyColumn(state = defilement, modifier = Modifier.fillMaxSize()) {
+                 items(liste.lignes, key = { it.id.toString() }) { ligne ->
+                     val connu = saisie.connus[ligne.alimentId]
+-                    if (ligne.id == liste.ouverte) Fiche(ligne, connu, saisie) else LigneFermee(ligne, connu) { saisie.ouvrir(ligne.id) }
++                    if (ligne.id == liste.ouverte) Fiche(ligne, connu, saisie) else LigneFermee(ligne, connu, saisie)
+                 }
+             }
+         }
+@@ -149,25 +156,48 @@ private fun Details(premier: String?, second: String?) {
+ }
+ 
+ @Composable
+-private fun LigneFermee(ligne: LigneARanger, connu: AlimentARanger?, ouvrir: () -> Unit) {
++private fun LigneFermee(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
+     val titre = ligne.titre(connu)
++    val attente = ligne.attente(saisie)
+     val rangement = connu?.let(ligne::rangement)
+     ListItem(
+         headlineContent = {
+             Text(if (rangement != null && rangement.paquets > 1) stringResource(Res.string.aliment_en_nombre, titre, rangement.paquets) else titre)
+         },
+-        supportingContent = rangement?.let {
+-            { Details(it.quantite.texte(), stringResource(it.emplacement.nom())) }
++        supportingContent = when {
++            rangement != null -> ({ Details(rangement.quantite.texte(), stringResource(rangement.emplacement.nom())) })
++            attente != null -> ({ Text(attente) })
++            else -> null
+         },
+-        modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.fiche_corriger), onClick = ouvrir),
++        modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.fiche_corriger)) { saisie.ouvrir(ligne.id) },
+     )
+ }
+ 
++/** Ce qu'une ligne sans aliment attend ; rien quand c'est l'utilisateur qu'elle attend. */
++@Composable
++private fun LigneARanger.attente(saisie: Saisie): String? = when (saisie.attente(this).takeIf { alimentId == null }) {
++    Attente.REPONSE -> stringResource(Res.string.fiche_recherche)
++    Attente.RESEAU -> stringResource(Res.string.fiche_attente_du_reseau)
++    null -> null
++}
++
++private const val PAGES = "https://world.openfoodfacts.org/product/"
++private const val LICENCE = "https://opendatacommons.org/licenses/odbl/1-0/"
++
++/** La base demande d'être citée partout où une de ses fiches se montre, avec sa licence. */
++@Composable
++private fun Citation(fiche: FicheOpenFoodFacts) {
++    val liens = LocalUriHandler.current
++    Text(stringResource(Res.string.fiche_source), style = MaterialTheme.typography.bodySmall)
++    Row {
++        TextButton(onClick = { liens.openUri(PAGES + fiche.code) }) { Text(stringResource(Res.string.fiche_source_page)) }
++        TextButton(onClick = { liens.openUri(LICENCE) }) { Text(stringResource(Res.string.fiche_source_licence)) }
++    }
++}
++
+ /** Une ligne dépliée : tout s'y corrige. */
+ @Composable
+ private fun Fiche(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
+-    fun corriger(correction: (LigneARanger) -> LigneARanger) = saisie.corriger(ligne.id, correction)
+-
+     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+             Row(verticalAlignment = Alignment.CenterVertically) {
+@@ -184,21 +214,28 @@ private fun Fiche(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
+                 // Sans aliment, le libellé sert déjà de titre.
+                 Details(emballage.libelle.takeIf { connu != null }, emballage.marque)
+             }
+-            if (connu == null) return@Column
++            ligne.attente(saisie)?.let { Text(it) }
++            if (connu != null) Corrections(ligne, connu, saisie)
++            ligne.emballage?.off?.let { Citation(it) }
++        }
++    }
++}
+ 
+-            val rangement = ligne.rangement(connu)
+-            // Des pièces sans code-barres se comptent par le nombre : elles n'ont pas de contenu à dire.
+-            if (ligne.emballage != null || connu.aliment.dimension != Dimension.PIECE) {
+-                Contenu(rangement.quantite as? Precise, connu.aliment.dimension.unite) { contenu -> corriger { it.copy(contenuCorrige = contenu) } }
+-            }
+-            Nombre(ligne.nombre) { deplus -> corriger { it.compter(deplus) } }
+-            Emplacements(rangement.emplacement) { choisi -> corriger { it.copy(emplacementCorrige = choisi) } }
+-            DateParDefileurs(rangement.dlc, ligne.dateCorrigee, saisie.aujourdhui) { date -> corriger { it.copy(dateCorrigee = date) } }
+-            if (ligne.dateCorrigee != null) {
+-                TextButton(onClick = { corriger { it.copy(dateCorrigee = null) } }) {
+-                    Text(stringResource(Res.string.fiche_revenir_a_l_estimation))
+-                }
+-            }
++@Composable
++private fun Corrections(ligne: LigneARanger, connu: AlimentARanger, saisie: Saisie) {
++    fun corriger(correction: (LigneARanger) -> LigneARanger) = saisie.corriger(ligne.id, correction)
++
++    val rangement = ligne.rangement(connu)
++    // Des pièces sans code-barres se comptent par le nombre : elles n'ont pas de contenu à dire.
++    if (ligne.emballage != null || connu.aliment.dimension != Dimension.PIECE) {
++        Contenu(rangement.quantite as? Precise, connu.aliment.dimension.unite) { contenu -> corriger { it.copy(contenuCorrige = contenu) } }
++    }
++    Nombre(ligne.nombre) { deplus -> corriger { it.compter(deplus) } }
++    Emplacements(rangement.emplacement) { choisi -> corriger { it.copy(emplacementCorrige = choisi) } }
++    DateParDefileurs(rangement.dlc, ligne.dateCorrigee, saisie.aujourdhui) { date -> corriger { it.copy(dateCorrigee = date) } }
++    if (ligne.dateCorrigee != null) {
++        TextButton(onClick = { corriger { it.copy(dateCorrigee = null) } }) {
++            Text(stringResource(Res.string.fiche_revenir_a_l_estimation))
+         }
+     }
+ }
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ReglagesEcran.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ReglagesEcran.kt
+new file mode 100644
+index 0000000..3824521
+--- /dev/null
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/ReglagesEcran.kt
+@@ -0,0 +1,64 @@
++package org.justcook.ecrans
++
++import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.Row
++import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.selection.toggleable
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.ExperimentalMaterial3Api
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Scaffold
++import androidx.compose.material3.Switch
++import androidx.compose.material3.Text
++import androidx.compose.material3.TextButton
++import androidx.compose.material3.TopAppBar
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.unit.dp
++import org.jetbrains.compose.resources.stringResource
++import org.justcook.domaine.Reglages
++import org.justcook.ecrans.ressources.Res
++import org.justcook.ecrans.ressources.fermer
++import org.justcook.ecrans.ressources.open_food_facts
++import org.justcook.ecrans.ressources.reglages_open_food_facts_coupe
++import org.justcook.ecrans.ressources.reglages_open_food_facts_envoi
++import org.justcook.ecrans.ressources.reglages_sorties
++import org.justcook.ecrans.ressources.reglages_titre
++
++/** Les réglages : chaque service à qui l'app parle, ce qu'il reçoit, et de quoi le couper (ADR-0010). */
++@OptIn(ExperimentalMaterial3Api::class)
++@Composable
++internal fun ReglagesEcran(reglages: Reglages, regler: (Reglages) -> Unit, fermer: () -> Unit) {
++    Scaffold(
++        topBar = {
++            TopAppBar(
++                title = { Text(stringResource(Res.string.reglages_titre)) },
++                actions = { TextButton(onClick = fermer) { Text(stringResource(Res.string.fermer)) } },
++            )
++        },
++    ) { marges ->
++        Column(
++            modifier = Modifier.fillMaxSize().padding(marges).verticalScroll(rememberScrollState()).padding(16.dp),
++            verticalArrangement = Arrangement.spacedBy(8.dp),
++        ) {
++            Text(stringResource(Res.string.reglages_sorties), style = MaterialTheme.typography.titleMedium)
++            Row(
++                verticalAlignment = Alignment.CenterVertically,
++                modifier = Modifier.fillMaxWidth()
++                    .toggleable(reglages.openFoodFacts, role = Role.Switch) { regler(reglages.copy(openFoodFacts = it)) }
++                    .padding(vertical = 8.dp),
++            ) {
++                Text(stringResource(Res.string.open_food_facts), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
++                Switch(checked = reglages.openFoodFacts, onCheckedChange = null)
++            }
++            Text(stringResource(Res.string.reglages_open_food_facts_envoi))
++            Text(stringResource(Res.string.reglages_open_food_facts_coupe))
++        }
++    }
++}
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Reserve.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Reserve.kt
+index 79f178a..dae95fa 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Reserve.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Reserve.kt
+@@ -4,6 +4,9 @@ import org.justcook.domaine.Aliment
+ import org.justcook.domaine.AlimentARanger
+ import org.justcook.domaine.Emplacement
+ import org.justcook.domaine.ListeARanger
++import org.justcook.domaine.Produit
++import org.justcook.domaine.Reglages
++import org.justcook.domaine.ReponseSurUnProduit
+ import kotlin.uuid.Uuid
+ 
+ /** Combien de paquets d'un aliment restent à un emplacement. */
+@@ -28,6 +31,9 @@ interface Reserve {
+     /** De quoi proposer la ligne d'un aliment ; rien s'il n'existe plus. */
+     fun alimentARanger(id: Uuid): AlimentARanger?
+ 
++    /** Le produit déjà rangé sous ce code-barres, avec l'aliment que l'utilisateur lui a donné. */
++    fun produitParCode(code: String): Produit?
++
+     fun stock(): List<EnStock>
+ 
+     fun listeEnCours(): ListeARanger
+@@ -35,4 +41,14 @@ interface Reserve {
+     fun garder(liste: ListeARanger)
+ 
+     fun ranger(liste: ListeARanger): Rangee
++
++    fun reglages(): Reglages
++
++    fun regler(reglages: Reglages)
++}
++
++/** Une base de produits du commerce, hors de l'appareil. L'app marche sans elle (ADR-0009). */
++fun interface BaseDeProduits {
++    /** Attend son tour, si la base limite ses lectures ; ne lève jamais, faute de réseau. */
++    suspend fun chercher(code: String, langue: String): ReponseSurUnProduit
+ }
+diff --git a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Saisie.kt b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Saisie.kt
+index c8f0033..894906f 100644
+--- a/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Saisie.kt
++++ b/app/ecrans/src/commonMain/kotlin/org/justcook/ecrans/Saisie.kt
+@@ -6,17 +6,30 @@ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.setValue
+ import kotlinx.coroutines.CoroutineDispatcher
+ import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.Job
++import kotlinx.coroutines.channels.Channel
+ import kotlinx.coroutines.delay
+ import kotlinx.coroutines.launch
+ import kotlinx.coroutines.withContext
++import kotlinx.coroutines.withTimeoutOrNull
+ import kotlinx.datetime.LocalDate
+ import kotlinx.datetime.TimeZone
+ import kotlinx.datetime.todayIn
++import org.jetbrains.compose.resources.getString
+ import org.justcook.domaine.Aliment
+ import org.justcook.domaine.AlimentARanger
++import org.justcook.domaine.Emballage
+ import org.justcook.domaine.LigneARanger
+ import org.justcook.domaine.ListeARanger
++import org.justcook.domaine.Reglages
++import org.justcook.domaine.ReponseSurUnProduit
++import org.justcook.domaine.emballage
++import org.justcook.domaine.estPropreAuMagasin
++import org.justcook.domaine.lireCodeBarres
++import org.justcook.domaine.proposer
+ import org.justcook.domaine.rangement
++import org.justcook.ecrans.ressources.Res
++import org.justcook.ecrans.ressources.langue
+ import kotlin.time.Clock
+ import kotlin.time.Duration
+ import kotlin.time.Duration.Companion.seconds
+@@ -31,11 +44,19 @@ internal sealed interface Ecran {
+ 
+     /** Choisir l'aliment de [ligne], ou d'une ligne neuve. */
+     data class Recherche(val ligne: Uuid? = null) : Ecran
++
++    data object Reglages : Ecran
+ }
+ 
++/** Ce qu'un produit que personne n'a nommé attend de la base de produits. */
++internal enum class Attente { REPONSE, RESEAU }
++
+ /** Le temps qu'un rangement s'annule d'un appui. */
+ private val POUR_ANNULER = 10.seconds
+ 
++/** Le temps avant de redemander une fiche restée sans réponse. */
++private val AVANT_DE_REDEMANDER = 30.seconds
++
+ /**
+  * Ce que l'app montre, et ce que fait chaque geste. L'écran change aussitôt ;
+  * la réserve suit dans l'ordre des gestes, dans [fond]. [portee] est celle de
+@@ -44,14 +65,20 @@ private val POUR_ANNULER = 10.seconds
+ @Stable
+ class Saisie(
+     ouvrir: () -> Reserve,
++    private val base: BaseDeProduits,
+     private val portee: CoroutineScope,
+     fond: CoroutineDispatcher,
++    private val langue: suspend () -> String = { getString(Res.string.langue) },
+     private val horloge: Clock = Clock.System,
+     private val fuseau: () -> TimeZone = TimeZone::currentSystemDefault,
+ ) {
+     private val file = fond.limitedParallelism(1)
+     private val reserve by lazy(ouvrir)
+ 
++    /** Un produit vient d'être lu. */
++    private val lecture = Channel<Unit>(Channel.CONFLATED)
++    private var recherche: Job? = null
++
+     /** Le temps qu'a pris l'ouverture de la base ; aucun tant qu'elle n'est pas ouverte. */
+     internal var ouverture by mutableStateOf<Duration?>(null)
+         private set
+@@ -68,6 +95,12 @@ class Saisie(
+     internal var connus by mutableStateOf<Map<Uuid, AlimentARanger>>(emptyMap())
+         private set
+ 
++    internal var reglages by mutableStateOf(Reglages())
++        private set
++
++    /** La dernière fiche demandée est restée sans réponse. */
++    private var horsLigne by mutableStateOf(false)
++
+     /** Le dernier rangement, tant qu'il s'annule d'un appui. */
+     internal var rangee by mutableStateOf<Rangee?>(null)
+         private set
+@@ -84,14 +117,16 @@ class Saisie(
+             val (tous, duree) = measureTimedValue { aliments() }
+             val enCours = listeEnCours()
+             val connus = enCours.pretes.mapNotNull { it.alimentId }.distinct().mapNotNull { alimentARanger(it) }
+-            Depart(duree, tous, stock(), enCours, connus.associateBy { it.aliment.id })
++            Depart(duree, tous, stock(), enCours, connus.associateBy { it.aliment.id }, reglages())
+         }) { depart ->
+             aliments = depart.aliments
+             stock = depart.stock
+             connus = depart.connus
+             // Un aliment qui n'existe plus se redemande : sa ligne ne se rangerait pas.
+             liste = depart.liste.copy(lignes = depart.liste.lignes.map { if (it.alimentId in connus) it else it.copy(alimentId = null) })
++            reglages = depart.reglages
+             ouverture = depart.duree
++            chercherLesProduits()
+         }
+     }
+ 
+@@ -101,6 +136,7 @@ class Saisie(
+         val stock: List<EnStock>,
+         val liste: ListeARanger,
+         val connus: Map<Uuid, AlimentARanger>,
++        val reglages: Reglages,
+     )
+ 
+     internal fun ajouter() {
+@@ -111,6 +147,16 @@ class Saisie(
+         ecran = Ecran.Recherche(ligne)
+     }
+ 
++    internal fun ouvrirReglages() {
++        ecran = Ecran.Reglages
++    }
++
++    internal fun regler(nouveaux: Reglages) {
++        reglages = nouveaux
++        enFond({ regler(nouveaux) }) {}
++        chercherLesProduits()
++    }
++
+     val peutRevenir: Boolean get() = ecran != Ecran.Accueil
+ 
+     fun revenir() {
+@@ -123,7 +169,7 @@ class Saisie(
+         ecran = Ecran.Liste
+         enFond({ alimentARanger(aliment.id) }) { connu ->
+             if (connu == null) return@enFond
+-            connus = connus + (aliment.id to connu)
++            connaitre(connu)
+             changer(
+                 when (ligne) {
+                     null -> liste.lire(LigneARanger(Uuid.generateV7(), aliment.id, acheteLe = aujourdhui))
+@@ -133,6 +179,66 @@ class Saisie(
+         }
+     }
+ 
++    /** Un code que la caméra a lu ; mal lu, il ne compte pas. Chaque lecture est un paquet de plus. */
++    fun lire(lu: String) {
++        val code = lireCodeBarres(lu) ?: return
++        val ligne = LigneARanger(Uuid.generateV7(), alimentId = null, acheteLe = aujourdhui)
++        if (estPropreAuMagasin(code)) return changer(liste.lire(ligne))
++        enFond({ produitParCode(code)?.let { produit -> alimentARanger(produit.alimentId)?.let { produit.emballage() to it } } }) { range ->
++            val lue = when (range) {
++                null -> ligne.copy(emballage = Emballage(code), aChercher = true)
++                else -> ligne.copy(emballage = range.first, alimentId = connaitre(range.second))
++            }
++            changer(liste.lire(lue))
++            lecture.trySend(Unit)
++        }
++    }
++
++    internal fun attente(ligne: LigneARanger): Attente? = when {
++        !ligne.aChercher || !reglages.openFoodFacts -> null
++        horsLigne -> Attente.RESEAU
++        else -> Attente.REPONSE
++    }
++
++    /** Demande les fiches qui manquent, une à une, jusqu'à la dernière. */
++    private fun chercherLesProduits() {
++        if (recherche?.isActive == true) return
++        recherche = portee.launch {
++            val echecs = mutableMapOf<String, Int>()
++            while (reglages.openFoodFacts) {
++                // Une fiche qui échoue laisse passer les autres.
++                val code = liste.codesAChercher.minByOrNull { echecs[it] ?: 0 } ?: break
++                lecture.tryReceive()
++                val reponse = base.chercher(code, langue())
++                horsLigne = reponse == ReponseSurUnProduit.SansReponse
++                when (reponse) {
++                    is ReponseSurUnProduit.Trouve -> completer(reponse)
++                    ReponseSurUnProduit.Inconnu -> changer(liste.sansFiche(code))
++                    ReponseSurUnProduit.SansReponse -> {
++                        echecs[code] = (echecs[code] ?: 0) + 1
++                        // Un produit de plus vaut un nouvel essai : le réseau est peut-être revenu.
++                        withTimeoutOrNull(AVANT_DE_REDEMANDER) { lecture.receive() }
++                    }
++                }
++            }
++        }
++    }
++
++    private suspend fun completer(trouve: ReponseSurUnProduit.Trouve) {
++        val langue = langue()
++        val (proposes, sur) = withContext(file) {
++            val proposes = aliments.proposer(trouve.noms, langue)
++            proposes to proposes.sur?.let(reserve::alimentARanger)
++        }
++        sur?.let(::connaitre)
++        changer(liste.completer(trouve, proposes))
++    }
++
++    private fun connaitre(connu: AlimentARanger): Uuid {
++        connus = connus + (connu.aliment.id to connu)
++        return connu.aliment.id
++    }
++
+     internal fun corriger(ligne: Uuid, correction: (LigneARanger) -> LigneARanger) = changer(liste.corriger(ligne, correction))
+ 
+     internal fun ouvrir(ligne: Uuid) = changer(liste.ouvrir(ligne))
+@@ -176,6 +282,7 @@ class Saisie(
+     private fun changer(nouvelle: ListeARanger) {
+         liste = nouvelle
+         enFond({ garder(nouvelle) }) {}
++        chercherLesProduits()
+     }
+ 
+     private fun <T> enFond(travail: Reserve.() -> T, suite: (T) -> Unit) {
+diff --git a/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/Exemples.kt b/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/Exemples.kt
+index 7af7503..6281663 100644
+--- a/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/Exemples.kt
++++ b/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/Exemples.kt
+@@ -162,6 +162,11 @@ val listeDEssai = ListeARanger(
+     ouverte = uuid(51),
+ )
+ 
++/** La même, dont le premier produit se cherche encore, entre deux aliments possibles. */
++val listeEnRecherche = listeDEssai.copy(
++    lignes = listeDEssai.lignes.mapIndexed { rang, ligne -> if (rang == 0) ligne.copy(aChercher = true, choix = listOf(creme.id)) else ligne },
++)
++
+ val mardiSoir = Instant.parse("2026-12-22T20:00:00Z")
+ 
+ fun Mouvement.duLot(lot: Lot, auteur: Auteur) = MouvementDuJournal(
+diff --git a/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/MigrationTest.kt b/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/MigrationTest.kt
+index 772564b..d9576f0 100644
+--- a/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/MigrationTest.kt
++++ b/app/stockage/src/androidHostTest/kotlin/org/justcook/stockage/MigrationTest.kt
+@@ -10,6 +10,7 @@ import org.justcook.domaine.ListeARanger
+ import org.justcook.domaine.Niveau
+ import org.justcook.domaine.Quantite
+ import org.justcook.domaine.Quantite.Precise
++import org.justcook.domaine.Reglages
+ import org.justcook.domaine.Resultat
+ import org.justcook.domaine.Stock
+ import org.justcook.stockage.base.Base
+@@ -21,7 +22,8 @@ import kotlin.test.assertEquals
+  * Une base écrite par une version passée de l'app s'ouvre avec la suivante, et
+  * garde tout. `base-v1.sql` est une base de la version 1, remplie par
+  * [remplir] puis figée : elle ne se régénère pas. Une version neuve du schéma
+- * ajoute la sienne à côté : `base-v2.sql` porte en plus [listeDEssai].
++ * ajoute la sienne à côté : `base-v2.sql` porte en plus [listeDEssai], et
++ * `base-v3.sql` [listeEnRecherche] et un réglage changé.
+  */
+ @RunWith(RobolectricTestRunner::class)
+ class MigrationTest {
+@@ -82,6 +84,28 @@ class MigrationTest {
+         }
+     }
+ 
++    @Test
++    fun une_base_de_la_version_2_prend_les_reglages_de_l_app() {
++        poserBase(2)
++        avecStockage {
++            assertEquals(Reglages(), reglages())
++            regler(Reglages(openFoodFacts = false))
++        }
++        avecStockage { assertEquals(Reglages(openFoodFacts = false), reglages()) }
++    }
++
++    @Test
++    fun une_base_de_la_version_3_garde_aussi_les_reglages_et_les_recherches() {
++        poserBase(3)
++        avecPilote(Suivant) { pilote ->
++            assertRienDePerdu(pilote)
++            Stockage(pilote, sansAliment).run {
++                assertEquals(listeEnRecherche, listeEnCours())
++                assertEquals(Reglages(openFoodFacts = false), reglages())
++            }
++        }
++    }
++
+     @Test
+     fun une_base_de_la_version_1_passe_au_schema_suivant_sans_rien_perdre() {
+         poserBase(1)
+diff --git a/app/stockage/src/androidHostTest/resources/base-v3.sql b/app/stockage/src/androidHostTest/resources/base-v3.sql
+new file mode 100644
+index 0000000..db3ba4e
+--- /dev/null
++++ b/app/stockage/src/androidHostTest/resources/base-v3.sql
+@@ -0,0 +1,155 @@
++CREATE TABLE aliment (
++    id TEXT NOT NULL PRIMARY KEY,
++    cree_le TEXT NOT NULL,
++    modifie_le TEXT NOT NULL,
++    supprime_le TEXT,
++    cle TEXT,
++    noms TEXT NOT NULL,
++    synonymes TEXT NOT NULL,
++    categorie TEXT NOT NULL,
++    rayon TEXT NOT NULL,
++    dimension TEXT NOT NULL,
++    densite_g_par_ml REAL,
++    poids_piece_g REAL,
++    equivalences TEXT NOT NULL,
++    conditionnement_type TEXT,
++    conservation TEXT NOT NULL,
++    etiquettes_regime TEXT NOT NULL,
++    allergenes TEXT NOT NULL,
++    origine TEXT NOT NULL
++)
++
++CREATE TABLE foyer (
++    id TEXT NOT NULL PRIMARY KEY,
++    cree_le TEXT NOT NULL,
++    modifie_le TEXT NOT NULL,
++    supprime_le TEXT,
++    nom TEXT,
++    couverts_defaut INTEGER NOT NULL
++)
++
++CREATE TABLE membre (
++    id TEXT NOT NULL PRIMARY KEY,
++    cree_le TEXT NOT NULL,
++    modifie_le TEXT NOT NULL,
++    supprime_le TEXT,
++    foyer_id TEXT NOT NULL REFERENCES foyer(id),
++    nom TEXT,
++    aversions TEXT NOT NULL,
++    regimes TEXT NOT NULL,
++    allergies TEXT NOT NULL
++)
++
++CREATE TABLE appareil (
++    id TEXT NOT NULL PRIMARY KEY,
++    membre_id TEXT NOT NULL REFERENCES membre(id)
++)
++
++CREATE TABLE lot (
++    id TEXT NOT NULL PRIMARY KEY,
++    cree_le TEXT NOT NULL,
++    modifie_le TEXT NOT NULL,
++    supprime_le TEXT,
++    aliment_id TEXT NOT NULL REFERENCES aliment(id),
++    produit_id TEXT REFERENCES produit(id),
++    emplacement TEXT NOT NULL,
++    mode TEXT NOT NULL,
++    achete_le TEXT,
++    dlc TEXT,
++    dlc_nature TEXT,
++    ouvert_le TEXT,
++    confirme_le TEXT NOT NULL,
++    confirme_par TEXT NOT NULL,
++    CHECK ((dlc IS NULL) = (dlc_nature IS NULL))
++)
++
++CREATE TABLE mouvement (
++    id TEXT NOT NULL PRIMARY KEY,
++    lot_id TEXT NOT NULL REFERENCES lot(id),
++    type TEXT NOT NULL,
++    quantite TEXT,
++    annule_id TEXT,
++    source TEXT NOT NULL,
++    auteur_id TEXT NOT NULL REFERENCES membre(id),
++    appareil_id TEXT NOT NULL,
++    horodatage TEXT NOT NULL,
++    enregistre_le TEXT NOT NULL,
++    realisation_id TEXT
++)
++
++CREATE TABLE produit (
++    id TEXT NOT NULL PRIMARY KEY,
++    cree_le TEXT NOT NULL,
++    modifie_le TEXT NOT NULL,
++    supprime_le TEXT,
++    aliment_id TEXT NOT NULL REFERENCES aliment(id),
++    code_barres TEXT,
++    marque TEXT,
++    libelle TEXT,
++    conditionnement TEXT,
++    unites_par_paquet INTEGER,
++    off_code TEXT,
++    off_lu_le TEXT,
++    CHECK ((off_code IS NULL) = (off_lu_le IS NULL))
++)
++
++CREATE TABLE liste_en_cours (
++    seule INTEGER NOT NULL PRIMARY KEY CHECK (seule = 1),
++    lignes TEXT NOT NULL
++)
++
++CREATE TABLE reglages (
++    seuls INTEGER NOT NULL PRIMARY KEY CHECK (seuls = 1),
++    valeurs TEXT NOT NULL
++)
++
++CREATE INDEX mouvement_par_lot ON mouvement(lot_id)
++
++CREATE TRIGGER mouvement_jamais_modifie BEFORE UPDATE ON mouvement
++BEGIN SELECT RAISE(ABORT, 'un mouvement ne se modifie pas'); END
++
++CREATE TRIGGER mouvement_jamais_supprime BEFORE DELETE ON mouvement
++BEGIN SELECT RAISE(ABORT, 'un mouvement ne se supprime pas'); END
++
++CREATE TRIGGER mouvement_jamais_remplace BEFORE INSERT ON mouvement
++BEGIN SELECT RAISE(ABORT, 'un mouvement de cet identifiant existe') FROM mouvement WHERE id = new.id; END
++
++INSERT INTO foyer VALUES ('01a29f03-7a4d-77e0-a705-df97dd9b567f', '2026-12-21T18:00:00Z', '2026-12-21T18:00:00Z', NULL, NULL, 1)
++
++INSERT INTO membre VALUES ('01a29f03-7a52-724a-846a-6a88a1c8f0bd', '2026-12-21T18:00:00Z', '2026-12-21T18:00:00Z', NULL, '01a29f03-7a4d-77e0-a705-df97dd9b567f', NULL, '[]', '[]', '[]')
++
++INSERT INTO appareil VALUES ('01a29f03-7a4c-7196-b14c-4aed30b94298', '01a29f03-7a52-724a-846a-6a88a1c8f0bd')
++
++INSERT INTO aliment VALUES ('00000000-0000-7000-8000-000000000001', '2026-12-21T18:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL, 'creme-fraiche', '{"fr":"crème fraîche","en":"crème fraîche"}', '{"fr":["crème épaisse","CR FR EP"]}', 'cremerie', 'frais', 'volume', 1.01, 202.0, '[{"mesure":"cuillere-a-soupe","quantite":{"valeur":15.5,"unite":"ml"}}]', '{"valeur":200.0,"unite":"ml"}', '{"frigo":{"ferme_jours_min":20,"ferme_jours_max":30,"ouvert_jours":3},"congelateur":{"ferme_jours_min":60,"ferme_jours_max":90}}', '["vegetarien","sans-gluten"]', '["lait"]', 'referentiel')
++
++INSERT INTO produit VALUES ('00000000-0000-7000-8000-000000000004', '2026-12-21T18:00:00Z', '2026-12-21T18:00:00Z', NULL, '00000000-0000-7000-8000-000000000001', '3017620422003', 'Une marque', 'Crème 30 %', '{"valeur":200.0,"unite":"ml"}', 2, '3017620422003', '2026-12-22T07:30:00.123456789Z')
++
++INSERT INTO lot VALUES ('00000000-0000-7000-8000-000000000002', '2026-12-21T18:00:00Z', '2026-12-21T18:00:00Z', NULL, '00000000-0000-7000-8000-000000000001', NULL, 'frigo', 'precis', '2026-12-21', '2027-01-10', 'reelle', '2026-12-22', '2026-12-21T18:00:00Z', 'ticket')
++
++INSERT INTO lot VALUES ('00000000-0000-7000-8000-000000000003', '2026-12-21T18:00:00Z', '2026-12-21T18:00:00Z', NULL, '00000000-0000-7000-8000-000000000001', NULL, 'placard', 'niveau', NULL, NULL, NULL, NULL, '2026-12-21T18:00:00Z', 'voix')
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000010', '00000000-0000-7000-8000-000000000002', 'ajout', '{"valeur":600.0,"unite":"ml"}', NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-21T18:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000011', '00000000-0000-7000-8000-000000000002', 'consommation', '{"valeur":120.5,"unite":"ml"}', NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-21T19:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000012', '00000000-0000-7000-8000-000000000002', 'ajustement', '{"valeur":400.0,"unite":"ml"}', NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-21T20:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000013', '00000000-0000-7000-8000-000000000002', 'perte', NULL, NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-21T21:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000014', '00000000-0000-7000-8000-000000000002', 'annulation', NULL, '00000000-0000-7000-8000-000000000013', 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-21T21:05:00Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000015', '00000000-0000-7000-8000-000000000002', 'perte', '{"valeur":80.0,"unite":"ml"}', NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-21T22:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000016', '00000000-0000-7000-8000-000000000002', 'confirmation', NULL, NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-22T07:30:00.123456789Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000017', '00000000-0000-7000-8000-000000000002', 'consommation', '{"valeur":150.0,"unite":"ml"}', NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-22T12:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000020', '00000000-0000-7000-8000-000000000003', 'ajout', '{"niveau":"plein"}', NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-21T18:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000021', '00000000-0000-7000-8000-000000000003', 'ajustement', '{"niveau":"entame"}', NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-22T07:30:00.123456789Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO mouvement VALUES ('00000000-0000-7000-8000-000000000022', '00000000-0000-7000-8000-000000000003', 'consommation', '{"valeur":50.0,"unite":"ml"}', NULL, 'voix', '01a29f03-7a52-724a-846a-6a88a1c8f0bd', '01a29f03-7a4c-7196-b14c-4aed30b94298', '2026-12-22T12:00:00Z', '2026-12-22T07:30:00.123456789Z', NULL)
++
++INSERT INTO liste_en_cours VALUES (1, '{"lignes":[{"id":"00000000-0000-7000-8000-000000000050","emballage":{"code_barres":"96385074","libelle":"Gaspacho"},"achete_le":"2026-12-22","nombre":1,"a_chercher":true,"choix":["00000000-0000-7000-8000-000000000001"]},{"id":"00000000-0000-7000-8000-000000000051","aliment_id":"00000000-0000-7000-8000-000000000001","achete_le":"2026-12-21","nombre":2,"emplacement":"frigo","contenu":{"valeur":200.0,"unite":"ml"},"date":"2027-01-04"}],"ouverte":"00000000-0000-7000-8000-000000000051"}')
++
++INSERT INTO reglages VALUES (1, '{"open_food_facts":false}')
+diff --git a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Adaptateurs.kt b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Adaptateurs.kt
+index 44524bf..1080ed6 100644
+--- a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Adaptateurs.kt
++++ b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Adaptateurs.kt
+@@ -20,6 +20,7 @@ import org.justcook.domaine.Niveau
+ import org.justcook.domaine.Origine
+ import org.justcook.domaine.Quantite
+ import org.justcook.domaine.Regime
++import org.justcook.domaine.Reglages
+ import org.justcook.domaine.Source
+ import org.justcook.domaine.UniteDeBase
+ import org.justcook.stockage.base.Aliment
+@@ -31,6 +32,7 @@ import org.justcook.stockage.base.Lot
+ import org.justcook.stockage.base.Membre
+ import org.justcook.stockage.base.Mouvement
+ import org.justcook.stockage.base.Produit
++import org.justcook.stockage.base.Reglages as LigneDeReglages
+ import kotlin.time.Instant
+ import kotlin.uuid.Uuid
+ 
+@@ -143,6 +145,8 @@ private data class LigneEnBase(
+     val emplacement: String? = null,
+     val contenu: QuantiteEnBase? = null,
+     val date: String? = null,
++    @SerialName("a_chercher") val aChercher: Boolean = false,
++    val choix: List<String> = emptyList(),
+ )
+ 
+ @Serializable
+@@ -175,6 +179,8 @@ private fun LigneARanger.enBase() = LigneEnBase(
+     emplacement = emplacementCorrige?.cle,
+     contenu = contenuCorrige?.let(::QuantiteEnBase),
+     date = dateCorrigee?.toString(),
++    aChercher = aChercher,
++    choix = choix.map { it.toString() },
+ )
+ 
+ private fun LigneEnBase.enLigne() = LigneARanger(
+@@ -186,6 +192,8 @@ private fun LigneEnBase.enLigne() = LigneARanger(
+     emplacementCorrige = emplacement?.let { lieu -> parCle<Emplacement>(lieu) { it.cle } },
+     contenuCorrige = contenu?.precise(),
+     dateCorrigee = date?.let(LocalDate::parse),
++    aChercher = aChercher,
++    choix = choix.map(Uuid::parse),
+ )
+ 
+ private val listeARanger = enJson<ListeARanger, ListeEnBase>(
+@@ -193,6 +201,11 @@ private val listeARanger = enJson<ListeARanger, ListeEnBase>(
+     { lue -> ListeARanger(lue.lignes.map { it.enLigne() }, lue.ouverte?.let(Uuid::parse)) },
+ )
+ 
++@Serializable
++private data class ReglagesEnBase(@SerialName("open_food_facts") val openFoodFacts: Boolean)
++
++private val reglages = enJson<Reglages, ReglagesEnBase>({ ReglagesEnBase(it.openFoodFacts) }, { Reglages(it.openFoodFacts) })
++
+ /** La base générée depuis le schéma, avec la forme de chaque colonne. */
+ internal fun ouvrirBase(pilote: SqlDriver) = Base(
+     pilote,
+@@ -261,4 +274,5 @@ internal fun ouvrirBase(pilote: SqlDriver) = Base(
+         conditionnementAdapter = precise,
+         off_lu_leAdapter = instant,
+     ),
++    reglagesAdapter = LigneDeReglages.Adapter(reglages),
+ )
+diff --git a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Stockage.kt b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Stockage.kt
+index f14313a..22c33b2 100644
+--- a/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Stockage.kt
++++ b/app/stockage/src/commonMain/kotlin/org/justcook/stockage/Stockage.kt
+@@ -15,6 +15,7 @@ import org.justcook.domaine.Origine
+ import org.justcook.domaine.Peremption
+ import org.justcook.domaine.Produit
+ import org.justcook.domaine.Refus
++import org.justcook.domaine.Reglages
+ import org.justcook.domaine.Resultat
+ import org.justcook.domaine.Stock
+ import org.justcook.domaine.Versions
+@@ -82,6 +83,13 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
+         return Membre(Uuid.generateV7(), Versions(heure, heure), foyer.id).also(::enregistrer)
+     }
+ 
++    /** Ce que l'utilisateur a réglé ; sans réglage, ceux de l'app. */
++    fun reglages(): Reglages = base.reglagesQueries.enVigueur().executeAsOneOrNull() ?: Reglages()
++
++    fun regler(reglages: Reglages) {
++        base.reglagesQueries.regler(reglages)
++    }
++
+     fun enregistrer(aliment: Aliment) {
+         base.alimentQueries.enregistrer(aliment.enLigne())
+     }
+diff --git a/app/stockage/src/commonMain/sqldelight/databases/3.db b/app/stockage/src/commonMain/sqldelight/databases/3.db
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5e9ffcf303721693aa472e2947888e56e5c7c3c
+GIT binary patch
+literal 73728
+zcmeI&U2oe|7{KvlFG<PPb*xC%R82iM(;6{e%8LX-6?C1qRqNU<ErMMj%S%p!!Ld`@
+z8T7Jjyxb!YTyVuDUjr_X_y&9tByM>8mc${M3P?<{{?*zf$H(zGzvuDeV|lyxwwy?-
+zeLv{gk$SaqzEZ7L-chPjsm#mo1^LZ?;?Jk@5As?adq3;#eC5S&ew$zTxbj@(&&onL
+z|I@-7XTF_(-1uYehsLk9pXa>Oztp}zWuN};<d3IbK6&fJ*VW&p<Nxz>^ucrWrMH*o
+zKI=w-)9vb@=MNt0p7tW^BfDoip%v&}-?iI%xM8DZuJ4&@ueEverrA=%_Q@U8HS@+!
+z%T$}&yJl-o?QD;_Hm;dBH@DTUxn*wbsn+`DuDP;)ZKt(&Rb3f)qkgKRRa-~O>BxYb
+zeaH49r9XATNMC8H8?Bu?V_o07Wy-;vj#^Wm{^Uic^OiEVuOGd>n9k3bHNSAs?*~rr
+z`18wm$me%mW+5K`YJQ$pq5R8+p!#-rrJ0WVl?(NyHHpjOta11Jj))w8*jfL4)bHNC
+z9!K#%j5`0q(V*`?TQgo-u7-}+(Vvd;qHhP5>qo<e3t0wjZeKUwA4Sm0`W42sB0E}6
+zr+L&^s2i6qRgb!n{lL|BUpi~Y&0o*wNx6P)%T#%*T4^Zxk(}5w-``W)JM#PP)|R^4
+z+Pt&gy031V_pc^BB>E2mEytPY*fMWOQf+UTyDIInB1363UpikiHZD~w$vndYSBi&a
+z4<bMLY~@F{R`Ykye)igY-MDzM`gkK5efnML-*bhLr)|d`cRSG9a&>Xk*_6`sn6Wj_
+zxO{WE&%S@CgC{B^Jz|7(2hZ;%$4)=l4|Nbaz86j#PoTSUl1<%YyRHtp&g8~M^Z9c%
+z<L!&HoKq`nHGN$;x_72-7)JF`H8D;`n*2Fi5Kfw&7I4w49hcf53ayUbm-LZBxo5@|
+zHP6#Vvw5~=tQoTalBrm$$;<qsE6>!8rKRc@my_xD1HUtHqU@znAjle@7J}_cBFOdS
+zNoQNuXOwAezoV@Ob`WG)k|ntv91PO*Pa9n4ftG9<OUkzIb(~1D(o3#tV_OEEoVQ_8
+zb^5k^%`gDzSNZ$<R(#a4J>n*JP&{WgZkZdm)ym4S`{r&^WSVjvN*dE0@>Z!HFEnb#
+z`qHeRX2G#mvo~iRH|t4YziOtHFV)L{<_dw$8lP5R+XZ;Z^{Hojc<A}w;fzwywj<s3
+z17~VU3+zMRn^s#oaYDtFXX?gylN9J~66v0+Wcjj{hPdxL9Z3L3w`KEKyFM5=4{cX_
+z?a7*y?l+NBR&>}OPZQZ3>foUrXWg_B>Bx!GEl$3)Do*Q^7Deq%AAt~c9a%gSu4|H7
+zb5BaG{KQ+$-aK=(RI3}!X7%VGNi8>CSXtVWv>yav@l(B!XvJ+=zJ+=q2{2j2#xJ%i
+zJ6Y16Yic#SjJQtsZ}V(4AANkPZY(ZVzg$a4=SQ*@I9(ivA3d#P&oTc|70XZVe5bMX
+zMYd^F@$zN2l*(e5(;Sr5*F^Z!cDwzdmM9iZ#g5xfz9Q`*pDfRg2ElmFrkA4PZj#6Q
+zPS6{E+3><NJPXpzvJ{&(!n`uZN6*V&TolKSpEpZYynMQ5ytz25D#ok8RrynU)HqQ$
+zmY1uax09q8t|^CaP8Jem*nI3XN!Odj`ABIPt^;NJC`Q8*e}d*<Aa^S9EoFRuW^wU6
+zIX&`=UfLGQdDfmD#X+P8PhN_p%bw9#^2KI;h>0P6=*x=0j_mH#<7qFhL}4V0;4E_{
+zb`P{9e3+E9`~Z#S>dBg6F3*bD&|a2k`Aubf>pU0V*&a2j<Lh}jx+_Bq^VbuFDCVtW
+zg(f_9p$R4D@<J0Abt!Gd=r)@1O}*Uo^Me2a2q1s}0tg_000IagfB*s|7U2HB#KC21
+z2q1s}0tg_000IagfB*srWCD%&mFNHD0|E#jfB*srAb<b@2q1s}0;Lw<`G2Xy%j6J1
+z009ILKmY**5I_I{1Q19Bc>Yf!Ab<b@2q1s}0tg_000IagP<{cP|Cc|;%n$(t5I_I{
+z1Q0*~0R#|000Hj*$pHiqKmY**5I_I{1Q0*~0R+k~!2ka*e~g(S0tg_000IagfB*sr
+zAb<b@JpU&L5I_I{1Q0*~0R#|0009ILD8B&D|H~g^W{3a+2q1s}0tg_000IagfB?_`
+z$pHiqKmY**5I_I{1Q0*~0R+k~!1Mp|$Cw!+fB*srAb<b@2q1s}0tg_$^M7&x0R#|0
+z009ILKmY**5I_Kd@(b|%zx**~h6o^l00IagfB*srAb<b@2=M%$96$g81Q0*~0R#|0
+z009ILK%o2rJpV6$jF}+<2q1s}0tg_000IagfB*vA|C0j<Ab<b@2q1s}0tg_000Ib<
+GU*IoYW1_tP
+
+literal 0
+HcmV?d00001
+
+diff --git a/app/stockage/src/commonMain/sqldelight/migrations/2.sqm b/app/stockage/src/commonMain/sqldelight/migrations/2.sqm
+new file mode 100644
+index 0000000..87c125c
+--- /dev/null
++++ b/app/stockage/src/commonMain/sqldelight/migrations/2.sqm
+@@ -0,0 +1,6 @@
++import org.justcook.domaine.Reglages;
++
++CREATE TABLE reglages (
++    seuls INTEGER NOT NULL PRIMARY KEY CHECK (seuls = 1),
++    valeurs TEXT AS Reglages NOT NULL
++);
+diff --git a/app/stockage/src/commonMain/sqldelight/org/justcook/stockage/base/Reglages.sq b/app/stockage/src/commonMain/sqldelight/org/justcook/stockage/base/Reglages.sq
+new file mode 100644
+index 0000000..fd7af00
+--- /dev/null
++++ b/app/stockage/src/commonMain/sqldelight/org/justcook/stockage/base/Reglages.sq
+@@ -0,0 +1,15 @@
++import org.justcook.domaine.Reglages;
++
++-- Ce que l'utilisateur a réglé sur cet appareil : une seule ligne, qui ne se
++-- synchronisera pas. Un réglage de plus est une clé de plus dans son JSON, sans
++-- migration.
++CREATE TABLE reglages (
++    seuls INTEGER NOT NULL PRIMARY KEY CHECK (seuls = 1),
++    valeurs TEXT AS Reglages NOT NULL
++);
++
++regler:
++INSERT OR REPLACE INTO reglages VALUES (1, ?);
++
++enVigueur:
++SELECT valeurs FROM reglages;
+diff --git a/build.gradle.kts b/build.gradle.kts
+index fb98689..53f525e 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -47,6 +47,7 @@ tasks.register("testClasses") {
+     dependsOn(
+         ":app:domaine:jvmTestClasses",
+         ":app:stockage:compileAndroidHostTest",
++        ":app:connecteurs:compileAndroidHostTest",
+         ":app:ecrans:compileAndroidHostTest",
+         ":app:android:assembleDebugUnitTest",
+     )
+@@ -57,6 +58,7 @@ tasks.register("test") {
+     dependsOn(
+         ":app:domaine:jvmTest",
+         ":app:stockage:testAndroidHostTest",
++        ":app:connecteurs:testAndroidHostTest",
+         ":app:ecrans:testAndroidHostTest",
+         ":app:android:testDebugUnitTest",
+     )
+diff --git a/docs/architecture.md b/docs/architecture.md
+index 1a9825d..fc7b8f9 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -139,14 +139,16 @@ Les aliments livrés avec l'app et leurs sources sont sous referentiel, leur
+ contrôle sous src/referentiel ([sa spécification](specs/referentiel.md)).
+ L'app est sous app, un projet Gradle dont la commande est à la racine
+ ([ADR-0018](../memory/decisions/ADR-0018-l-app-tient-dans-trois-modules-gradle-sous-app-dom.md),
+-[ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md)) :
++[ADR-0023](../memory/decisions/ADR-0023-le-stockage-local-est-une-base-sqlite-ecrite-par-s.md),
++[ADR-0032](../memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md)) :
+ 
+ | Module | Ce qu'il porte | Ce qu'il voit |
+ | --- | --- | --- |
+ | `app/domaine` | les règles et les entités, en code pur ; ses tests rejouent les cas de docs/specs | la bibliothèque standard de Kotlin et ses dates civiles, rien d'autre : la CI le vérifie |
+ | `app/stockage` | la base de l'appareil : le journal, les entités, les migrations, les aliments livrés avec l'app | le domaine, SQLDelight |
+-| `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes ; elle demande ses données par une interface, `Reserve` | le domaine, Compose |
+-| `app/android` | l'activité, l'APK, et la `Reserve` prise dans la base de l'appareil | les écrans, le stockage, Android |
++| `app/connecteurs` | les services hors de l'appareil, chacun optionnel ; aujourd'hui, Open Food Facts | le domaine |
++| `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes ; elle demande ses données par deux interfaces, `Reserve` et `BaseDeProduits` | le domaine, Compose |
++| `app/android` | l'activité, l'APK, et ce qui remplit ces deux interfaces : la base de l'appareil et Open Food Facts | les écrans, le stockage, les connecteurs, Android |
+ 
+ Le serveur optionnel viendra en phase 4 (ADR-0019).
+ 
+@@ -198,3 +200,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
+ | [ADR-0029](../memory/decisions/ADR-0029-l-aliment-d-un-produit-scanne-se-devine-par-une-re.md) | L'aliment d'un produit scanné se devine par une règle, en comparant les mots de sa fiche Open Food Facts aux noms du référentiel |
+ | [ADR-0030](../memory/decisions/ADR-0030-l-age-d-un-lot-repart-du-jour-ou-il-entre-au-conge.md) | L'âge d'un lot repart du jour où il entre au congélateur ou en sort |
+ | [ADR-0031](../memory/decisions/ADR-0031-un-produit-compte-dans-une-autre-unite-devient-un.md) | Un produit compté dans une autre unité devient un autre produit, et l'ancien reste à ses lots |
++| [ADR-0032](../memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md) | Open Food Facts se lit par un module à part, app/connecteurs, avec le client HTTP d'Android et un quota tenu dans l'app |
+diff --git a/docs/specs/code-barres.md b/docs/specs/code-barres.md
+index 5caacb6..1fb366e 100644
+--- a/docs/specs/code-barres.md
++++ b/docs/specs/code-barres.md
+@@ -45,8 +45,9 @@ l'écran garde « Sans code-barres ».
+ 6. Sinon Open Food Facts, quinze fois par minute au plus : c'est sa limite pour un
+    téléphone. Au-delà, les lignes attendent leur tour, et la caméra continue.
+ 7. **Sans réseau**, ou sans réponse en dix secondes, la ligne dit « En attente du
+-   réseau » et se complète seule à son retour. L'utilisateur peut aussi nommer
+-   l'aliment sans attendre.
++   réseau » et se complète seule à son retour : l'app redemande toutes les trente
++   secondes, et dès qu'un autre produit est lu. L'utilisateur peut aussi nommer
++   l'aliment sans attendre, et la fiche qui arrive ensuite ne le change pas.
+ 8. **Inconnu**, sans fiche ou avec une fiche vide : la ligne demande « Quel
+    aliment ? ». L'app retient la réponse avec le code, et le prochain scan est direct.
+ 9. Une ligne sans aliment ne se range pas (règle 6 de l'écran). Elle garde le jour de
+diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
+index 5d259c8..2dead20 100644
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -32,6 +32,7 @@ junit4 = { module = "junit:junit", version.ref = "junit4" }
+ junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api" }
+ junit-bom = { module = "org.junit:junit-bom", version.ref = "junit-jupiter" }
+ junit-lanceur = { module = "org.junit.platform:junit-platform-launcher" }
++kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+diff --git a/memory/backlog/T-0031-trouver-le-produit-l-appareil-d-abord-puis-open-fo.md b/memory/backlog/closed/T-0031-trouver-le-produit-l-appareil-d-abord-puis-open-fo.md
+similarity index 53%
+rename from memory/backlog/T-0031-trouver-le-produit-l-appareil-d-abord-puis-open-fo.md
+rename to memory/backlog/closed/T-0031-trouver-le-produit-l-appareil-d-abord-puis-open-fo.md
+index 81b7b67..1b7a3d7 100644
+--- a/memory/backlog/T-0031-trouver-le-produit-l-appareil-d-abord-puis-open-fo.md
++++ b/memory/backlog/closed/T-0031-trouver-le-produit-l-appareil-d-abord-puis-open-fo.md
+@@ -1,15 +1,15 @@
+ <!-- socle: couche=backlog zone=publique -->
+ # T-0031 — Trouver le produit : l'appareil d'abord, puis Open Food Facts, sans dépasser sa limite et sans réseau
+ 
+-> statut : ouvert · origine : D-0060@1e272ed2 · besoin : B-0032 · après : T-0030 · lu : backlog@0ca248ba
++> statut : fait · origine : D-0060@1e272ed2 · besoin : B-0032 · après : T-0030 · lu : backlog@0ca248ba · ref : ce commit
+ 
+ Les règles 5 à 9 : l'appareil d'abord (`produitParCode`), puis Open Food Facts, un
+ connecteur optionnel (ADR-0009@747f531e). Seul le code-barres sort du téléphone.
+ 
+ ## Fait quand
+ 
+-- [ ] un produit déjà rangé entre sans réseau, avec l'aliment que l'utilisateur lui a donné
+-- [ ] vingt produits en une minute donnent vingt lignes sans dépasser quinze lectures, contre un faux serveur
+-- [ ] sans réseau, ou sans réponse en dix secondes, la ligne attend, se complète seule, et garde son jour de lecture
+-- [ ] un réglage coupe Open Food Facts, et dit ce qui sort du téléphone
+-- [ ] la fiche d'un produit venu de la base la cite, avec son lien et sa licence
++- [x] un produit déjà rangé entre sans réseau, avec l'aliment que l'utilisateur lui a donné
++- [x] vingt produits en une minute donnent vingt lignes sans dépasser quinze lectures, contre un faux serveur
++- [x] sans réseau, ou sans réponse en dix secondes, la ligne attend, se complète seule, et garde son jour de lecture
++- [x] un réglage coupe Open Food Facts, et dit ce qui sort du téléphone
++- [x] la fiche d'un produit venu de la base la cite, avec son lien et sa licence
+diff --git a/memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md b/memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md
+new file mode 100644
+index 0000000..567112a
+--- /dev/null
++++ b/memory/decisions/ADR-0032-open-food-facts-se-lit-par-un-module-a-part-app-co.md
+@@ -0,0 +1,49 @@
++<!-- socle: couche=decisions zone=publique -->
++# ADR-0032 — Open Food Facts se lit par un module à part, app/connecteurs, avec le client HTTP d'Android et un quota tenu dans l'app
++
++> statut : acceptée · date : 2026-12-23 · lu : decisions@fa2a2807, ADR-0009@747f531e, ADR-0010@7dba7a42, ADR-0018@3f131915, ADR-0023@545b1ea2, T-0031@f3679a90, D-0060@1e272ed2
++
++## Contexte
++
++La saisie par code-barres est la première fonction qui parle à un service hors de
++l'appareil. ADR-0009 veut chaque service derrière une interface, que le domaine ignore,
++et testé contre un faux ; ADR-0010, que rien d'autre ne sorte que ce que les réglages
++disent. Open Food Facts limite un téléphone à quinze lectures par minute.
++
++## Décision
++
++- **Un module `app/connecteurs`**, qui ne voit que le domaine. Il rend des valeurs du
++  domaine : trouvé, inconnu, ou sans réponse. Les écrans demandent par une interface,
++  `BaseDeProduits`, que `app/android` branche.
++- **Le client HTTP d'Android** (`HttpURLConnection`), sans bibliothèque de plus. L'app
++  pose elle-même l'en-tête `User-Agent` : celui d'Android donnerait le modèle du
++  téléphone. Un test relève tous les en-têtes et les paramètres qui partent.
++- **Le quota est dans le connecteur** : quinze lectures sur soixante et une secondes
++  glissantes ; au-delà, chacune attend son tour.
++- **Une réponse douteuse n'est pas un « inconnu »** : une page qui n'est pas du JSON, une
++  erreur du serveur ou un refus se redemandent. Seuls une absence dite par la base (404,
++  ou `status` à zéro) et une fiche vide arrêtent la recherche.
++- **Les réglages sont une ligne de JSON** dans la base de l'appareil (version 3 du
++  schéma) : le suivant n'aura pas besoin de migration.
++
++## Limite
++
++Le réseau de la session de travail refuse Open Food Facts. La forme des réponses vient
++de ses bibliothèques officielles, en Python 5.4.1, en JavaScript 2.0.0-alpha.36 et en
++Dart 3.32.0, et non d'une réponse reçue par ce code : le premier essai la vérifiera.
++
++## Alternatives écartées
++
++- **Ktor** : le même code servirait sur iOS, mais il ajoute plusieurs bibliothèques pour
++  une seule lecture. À reprendre avec iOS, ou avec un connecteur qui écrit.
++- **La version 3 de l'interface d'Open Food Facts** : encore en chantier d'après sa
++  documentation, et rien de ce qu'elle ajoute ne sert ici.
++- **Savoir par Android quand le réseau revient** : une permission de plus, pour gagner au
++  mieux trente secondes sur une ligne qui n'attend personne.
++
++## Conséquences
++
++- L'app demande sa première permission, le réseau.
++- Le compteur du quota repart à zéro si l'app se ferme : au pire, trente lectures en une
++  minute, une fois.
++- Réversible : un seul module en dépend.
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 3c1ec72..1696ca3 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -19,5 +19,6 @@ dependencyResolutionManagement {
+ 
+ include(":app:domaine")
+ include(":app:stockage")
++include(":app:connecteurs")
+ include(":app:ecrans")
+ include(":app:android")
+-- 
+2.43.0
+
