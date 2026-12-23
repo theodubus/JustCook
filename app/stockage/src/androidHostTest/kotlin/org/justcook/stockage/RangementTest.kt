@@ -139,6 +139,20 @@ class RangementTest {
     }
 
     @Test
+    fun annuler_garde_l_aliment_donne_entre_temps_a_une_ligne_restee_en_cours() {
+        avecStockage {
+            enregistrer(creme)
+            val fait = ranger(liste, mardi)
+            garder(listeEnCours().nommer(inconnue.id, creme.id))
+
+            val rendue = annuler(fait, mardiSoir)
+
+            assertEquals(listOf(troisPots, inconnue.copy(alimentId = creme.id)), rendue.lignes)
+            assertEquals(rendue, listeEnCours())
+        }
+    }
+
+    @Test
     fun une_liste_en_cours_survit_a_la_fermeture_de_l_app() {
         val nue = LigneARanger(uuid(34), creme.id, acheteLe = jour)
         val entiere = liste.copy(lignes = liste.lignes + nue)

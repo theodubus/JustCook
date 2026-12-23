@@ -116,9 +116,7 @@ fun Stockage.annuler(fait: RangementFait, heure: Instant): ListeARanger = base.t
         ecrire(Mouvement.Annulation(Uuid.generateV7().toString(), heure, ajoutId), lotId, lot.confirmePar, auteur, heure)
         enregistrer(lot.copy(versions = lot.versions.copy(modifieLe = heure, supprimeLe = heure)))
     }
-    val rendues = fait.liste.lignes.map { it.id }.toSet()
-    val lues = listeEnCours().lignes.filter { it.id !in rendues }
-    fait.liste.copy(lignes = lues + fait.liste.lignes).also(::garder)
+    listeEnCours().reprendre(fait.liste).also(::garder)
 }
 
 private fun Stockage.ecrire(mouvement: Mouvement, lotId: Uuid, source: Source, auteur: Auteur, heure: Instant) {

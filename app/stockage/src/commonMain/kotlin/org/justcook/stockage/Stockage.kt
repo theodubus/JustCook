@@ -3,6 +3,7 @@ package org.justcook.stockage
 import app.cash.sqldelight.db.SqlDriver
 import kotlinx.datetime.TimeZone
 import org.justcook.domaine.Aliment
+import org.justcook.domaine.Categorie
 import org.justcook.domaine.Conservation
 import org.justcook.domaine.Emplacement
 import org.justcook.domaine.Foyer
@@ -14,6 +15,7 @@ import org.justcook.domaine.MouvementDuJournal
 import org.justcook.domaine.Origine
 import org.justcook.domaine.Peremption
 import org.justcook.domaine.Produit
+import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Refus
 import org.justcook.domaine.Reglages
 import org.justcook.domaine.Resultat
@@ -21,6 +23,7 @@ import org.justcook.domaine.Stock
 import org.justcook.domaine.Versions
 import org.justcook.domaine.calculerStock
 import org.justcook.domaine.conservationA
+import org.justcook.domaine.creerAliment
 import org.justcook.domaine.mode
 import org.justcook.domaine.peremption
 import org.justcook.stockage.base.Appareil
@@ -67,6 +70,15 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
 
     /** L'aliment type de la catégorie de [aliment], dont un aliment créé prend les durées. */
     internal fun alimentType(aliment: Aliment): Aliment? = referentiel.alimentType(aliment.categorie)?.let(::aliment)
+
+    /** Les familles d'aliments, entre lesquelles l'utilisateur range ceux qu'il crée. */
+    fun categories(): List<Categorie> = referentiel.categories
+
+    /** Crée un aliment de cette [categorie], que [contenu] dit comment compter. */
+    fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?, heure: Instant): Aliment {
+        val type = checkNotNull(referentiel.alimentType(categorie.cle)?.let(::aliment)) { "catégorie sans aliment type : ${categorie.cle}" }
+        return creerAliment(Uuid.generateV7(), Versions(heure, heure), nom, langue, type, contenu).also(::enregistrer)
+    }
 
     /** L'auteur des saisies de cet appareil ; le premier appel crée son foyer, son membre et l'appareil. */
     fun auteur(heure: Instant): Auteur = base.transactionWithResult {

@@ -50,6 +50,7 @@ l'écran garde « Sans code-barres ».
    l'aliment sans attendre, et la fiche qui arrive ensuite ne le change pas.
 8. **Inconnu**, sans fiche ou avec une fiche vide : la ligne demande « Quel
    aliment ? ». L'app retient la réponse avec le code, et le prochain scan est direct.
+   Dans la liste, elle vaut aussitôt pour les autres lignes du même code.
 9. Une ligne sans aliment ne se range pas (règle 6 de l'écran). Elle garde le jour de
    sa lecture comme date d'achat, même rangée plus tard, et l'accueil dit combien
    attendent.

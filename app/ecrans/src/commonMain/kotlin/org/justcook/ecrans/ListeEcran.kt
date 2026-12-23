@@ -62,6 +62,7 @@ import org.justcook.ecrans.ressources.annuler
 import org.justcook.ecrans.ressources.deux_details
 import org.justcook.ecrans.ressources.fermer
 import org.justcook.ecrans.ressources.fiche_attente_du_reseau
+import org.justcook.ecrans.ressources.fiche_autre_aliment
 import org.justcook.ecrans.ressources.fiche_changer_aliment
 import org.justcook.ecrans.ressources.fiche_contenu
 import org.justcook.ecrans.ressources.fiche_contenu_inconnu
@@ -85,6 +86,7 @@ import org.justcook.ecrans.ressources.liste_vide
 import org.justcook.ecrans.ressources.liste_vider
 import org.justcook.ecrans.ressources.liste_vider_effet
 import org.justcook.ecrans.ressources.liste_vider_question
+import org.justcook.ecrans.ressources.recherche_aliment
 import org.justcook.ecrans.ressources.unite_g
 import org.justcook.ecrans.ressources.unite_ml
 import org.justcook.ecrans.ressources.unite_piece
@@ -167,6 +169,7 @@ private fun LigneFermee(ligne: LigneARanger, connu: AlimentARanger?, saisie: Sai
         supportingContent = when {
             rangement != null -> ({ Details(rangement.quantite.texte(), stringResource(rangement.emplacement.nom())) })
             attente != null -> ({ Text(attente) })
+            ligne.emballage?.libelle != null -> ({ Text(stringResource(Res.string.fiche_quel_aliment)) })
             else -> null
         },
         modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.fiche_corriger)) { saisie.ouvrir(ligne.id) },
@@ -214,10 +217,24 @@ private fun Fiche(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
                 // Sans aliment, le libellé sert déjà de titre.
                 Details(emballage.libelle.takeIf { connu != null }, emballage.marque)
             }
-            ligne.attente(saisie)?.let { Text(it) }
-            if (connu != null) Corrections(ligne, connu, saisie)
+            if (connu != null) Corrections(ligne, connu, saisie) else ANommer(ligne, saisie)
             ligne.emballage?.off?.let { Citation(it) }
         }
+    }
+}
+
+/** Une ligne que personne n'a nommée : un appui sur un choix, ou la recherche. */
+@Composable
+private fun ANommer(ligne: LigneARanger, saisie: Saisie) {
+    ligne.attente(saisie)?.let { Text(it) }
+    // Sans libellé, la question sert déjà de titre.
+    if (ligne.emballage?.libelle != null) Text(stringResource(Res.string.fiche_quel_aliment), style = MaterialTheme.typography.titleMedium)
+    val choix = ligne.choix.mapNotNull { id -> saisie.aliments.firstOrNull { it.id == id } }
+    for (aliment in choix) {
+        FilledTonalButton(onClick = { saisie.trancher(ligne.id, aliment) }, Modifier.fillMaxWidth()) { Text(aliment.titre()) }
+    }
+    TextButton(onClick = { saisie.chercher(ligne.id) }) {
+        Text(stringResource(if (choix.isEmpty()) Res.string.recherche_aliment else Res.string.fiche_autre_aliment))
     }
 }
 

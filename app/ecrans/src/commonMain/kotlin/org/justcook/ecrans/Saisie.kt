@@ -18,6 +18,7 @@ import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.getString
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
+import org.justcook.domaine.Categorie
 import org.justcook.domaine.Emballage
 import org.justcook.domaine.LigneARanger
 import org.justcook.domaine.ListeARanger
@@ -43,7 +44,10 @@ internal sealed interface Ecran {
     data object Liste : Ecran
 
     /** Choisir l'aliment de [ligne], ou d'une ligne neuve. */
-    data class Recherche(val ligne: Uuid? = null) : Ecran
+    data class Recherche(val ligne: Uuid? = null, val texte: String = "") : Ecran
+
+    /** Dire de quelle famille est l'aliment que [recherche] n'a pas trouvé. */
+    data class Creation(val nom: String, val recherche: Recherche) : Ecran
 
     data object Reglages : Ecran
 }
@@ -86,6 +90,8 @@ class Saisie(
         private set
     internal var aliments by mutableStateOf<List<Aliment>>(emptyList())
         private set
+    internal var categories by mutableStateOf<List<Categorie>>(emptyList())
+        private set
     internal var stock by mutableStateOf<List<EnStock>>(emptyList())
         private set
     internal var liste by mutableStateOf(ListeARanger())
@@ -117,9 +123,10 @@ class Saisie(
             val (tous, duree) = measureTimedValue { aliments() }
             val enCours = listeEnCours()
             val connus = enCours.pretes.mapNotNull { it.alimentId }.distinct().mapNotNull { alimentARanger(it) }
-            Depart(duree, tous, stock(), enCours, connus.associateBy { it.aliment.id }, reglages())
+            Depart(duree, tous, categories(), stock(), enCours, connus.associateBy { it.aliment.id }, reglages())
         }) { depart ->
             aliments = depart.aliments
+            categories = depart.categories
             stock = depart.stock
             connus = depart.connus
             // Un aliment qui n'existe plus se redemande : sa ligne ne se rangerait pas.
@@ -133,6 +140,7 @@ class Saisie(
     private class Depart(
         val duree: Duration,
         val aliments: List<Aliment>,
+        val categories: List<Categorie>,
         val stock: List<EnStock>,
         val liste: ListeARanger,
         val connus: Map<Uuid, AlimentARanger>,
@@ -160,20 +168,49 @@ class Saisie(
     val peutRevenir: Boolean get() = ecran != Ecran.Accueil
 
     fun revenir() {
-        ecran = if (ecran is Ecran.Recherche && liste.lignes.isNotEmpty()) Ecran.Liste else Ecran.Accueil
+        val quitte = ecran
+        ecran = when {
+            quitte is Ecran.Creation -> quitte.recherche
+            quitte is Ecran.Recherche && liste.lignes.isNotEmpty() -> Ecran.Liste
+            else -> Ecran.Accueil
+        }
     }
 
     /** Donne [aliment] à la ligne cherchée, ou à une ligne neuve. */
     internal fun choisir(aliment: Aliment) {
-        val ligne = (ecran as? Ecran.Recherche)?.ligne
+        nommer((ecran as? Ecran.Recherche)?.ligne) { aliment }
         ecran = Ecran.Liste
-        enFond({ alimentARanger(aliment.id) }) { connu ->
+    }
+
+    /** Donne à cette ligne l'un des aliments entre lesquels l'app hésite. */
+    internal fun trancher(ligne: Uuid, aliment: Aliment) = nommer(ligne) { aliment }
+
+    /** Aucun aliment ne va : celui de ce [nom] se crée, une fois sa famille dite. */
+    internal fun creer(nom: String) {
+        val recherche = ecran as? Ecran.Recherche ?: return
+        ecran = Ecran.Creation(nom, recherche.copy(texte = nom))
+    }
+
+    /** Crée l'aliment, et le donne à la ligne cherchée. */
+    internal fun creerDans(categorie: Categorie) {
+        val (nom, recherche) = ecran as? Ecran.Creation ?: return
+        val contenu = liste.lignes.firstOrNull { it.id == recherche.ligne }?.let { it.contenuCorrige ?: it.emballage?.conditionnement }
+        portee.launch {
+            val langue = langue()
+            nommer(recherche.ligne) { creerAliment(nom, langue, categorie, contenu) }
+        }
+        ecran = Ecran.Liste
+    }
+
+    private fun nommer(ligne: Uuid?, aliment: Reserve.() -> Aliment) {
+        enFond({ aliment().let { it to alimentARanger(it.id) } }) { (choisi, connu) ->
             if (connu == null) return@enFond
             connaitre(connu)
+            if (aliments.none { it.id == choisi.id }) aliments = aliments + choisi
             changer(
                 when (ligne) {
-                    null -> liste.lire(LigneARanger(Uuid.generateV7(), aliment.id, acheteLe = aujourdhui))
-                    else -> liste.corriger(ligne) { it.copy(alimentId = aliment.id) }
+                    null -> liste.lire(LigneARanger(Uuid.generateV7(), choisi.id, acheteLe = aujourdhui))
+                    else -> liste.nommer(ligne, choisi.id)
                 },
             )
         }
@@ -269,7 +306,8 @@ class Saisie(
         rangee = null
         ecran = Ecran.Liste
         enFond({ faite.annuler() to stock() }) { (rendue, enStock) ->
-            liste = rendue
+            // Une fiche peut être arrivée pendant l'annulation.
+            changer(liste.reprendre(rendue))
             stock = enStock
         }
     }

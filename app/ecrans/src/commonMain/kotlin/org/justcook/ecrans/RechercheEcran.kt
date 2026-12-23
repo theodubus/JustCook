@@ -28,17 +28,27 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.justcook.domaine.Aliment
+import org.justcook.domaine.Categorie
 import org.justcook.domaine.chercher
+import org.justcook.domaine.portentDeja
 import org.justcook.ecrans.ressources.Res
+import org.justcook.ecrans.ressources.creation_titre
 import org.justcook.ecrans.ressources.fermer
 import org.justcook.ecrans.ressources.recherche_aliment
+import org.justcook.ecrans.ressources.recherche_creer
 import org.justcook.ecrans.ressources.recherche_rien
 
 /** Choisir un aliment par son nom ou un synonyme, pendant que les lettres se tapent. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun RechercheEcran(aliments: List<Aliment>, choisir: (Aliment) -> Unit, fermer: () -> Unit) {
-    var texte by rememberSaveable { mutableStateOf("") }
+internal fun RechercheEcran(
+    aliments: List<Aliment>,
+    depart: String,
+    choisir: (Aliment) -> Unit,
+    creer: (String) -> Unit,
+    fermer: () -> Unit,
+) {
+    var texte by rememberSaveable { mutableStateOf(depart) }
     val langue = langue()
     val trouves = remember(aliments, texte, langue) { aliments.chercher(texte, langue) }
     val clavier = remember { FocusRequester() }
@@ -69,6 +79,39 @@ internal fun RechercheEcran(aliments: List<Aliment>, choisir: (Aliment) -> Unit,
                         modifier = Modifier.clickable { choisir(aliment) },
                     )
                 }
+                if (texte.isNotBlank() && !aliments.portentDeja(texte, langue)) {
+                    item {
+                        ListItem(
+                            headlineContent = { Text(stringResource(Res.string.recherche_creer, texte.trim())) },
+                            modifier = Modifier.clickable { creer(texte.trim()) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Dire de quelle famille est un aliment neuf : l'app en tire son rayon et ses durées. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun CreationEcran(nom: String, categories: List<Categorie>, choisir: (Categorie) -> Unit, fermer: () -> Unit) {
+    val langue = langue()
+    val nommees = remember(categories, langue) { categories.map { it to (it.noms[langue] ?: it.noms.getValue("fr")) }.sortedBy { it.second } }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(Res.string.creation_titre, nom)) },
+                actions = { TextButton(onClick = fermer) { Text(stringResource(Res.string.fermer)) } },
+            )
+        },
+    ) { marges ->
+        LazyColumn(Modifier.fillMaxSize().padding(marges)) {
+            items(nommees, key = { it.first.cle }) { (categorie, titre) ->
+                ListItem(
+                    headlineContent = { Text(titre.replaceFirstChar { it.uppercase() }) },
+                    modifier = Modifier.clickable { choisir(categorie) },
+                )
             }
         }
     }

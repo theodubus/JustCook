@@ -4,11 +4,14 @@ import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -66,6 +69,36 @@ class ProduitsLusTest {
             setOf("https://world.openfoodfacts.org/product/$code", "https://opendatacommons.org/licenses/odbl/1-0/"),
             ouvertes.map { it.dataString }.toSet(),
         )
+    }
+
+    @Test
+    fun un_produit_hesitant_se_nomme_d_un_appui() {
+        lire(fiche("Tartine du matin", "Beurres doux", "Beurres demi-sel"))
+
+        regle.attendre(texte("fiche_quel_aliment"))
+        regle.onNodeWithText("Tartine du matin").assertIsDisplayed()
+        regle.onNodeWithText("Beurre demi-sel").assertIsDisplayed()
+        toucher("Beurre doux")
+
+        regle.attendre(texte("liste_ranger.one", 1))
+        regle.onNodeWithText("Beurre demi-sel").assertDoesNotExist()
+        regle.onNodeWithText("Tartine du matin · Une marque").assertIsDisplayed()
+    }
+
+    @Test
+    fun un_aliment_que_l_app_n_a_pas_se_cree_en_deux_appuis() {
+        lire(fiche("Cheddar en tranches", "Cheddars"))
+        regle.attendre(texte("fiche_quel_aliment"))
+        toucher(texte("recherche_aliment"))
+        regle.onNode(hasSetTextAction()).performTextInput("cheddar")
+
+        toucher(texte("recherche_creer", "cheddar"))
+        regle.onNodeWithText("Fromages").performScrollTo().performClick()
+
+        regle.attendre(texte("liste_ranger.one", 1))
+        regle.onNodeWithText("Cheddar").assertIsDisplayed()
+        regle.onNodeWithText("Frigo").assertIsSelected()
+        regle.onNodeWithText("250 g").assertIsDisplayed()
     }
 
     @Test

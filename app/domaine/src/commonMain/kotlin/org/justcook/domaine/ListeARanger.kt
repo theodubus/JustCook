@@ -144,6 +144,17 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
     private fun repondre(code: String, reponse: (LigneARanger) -> LigneARanger): ListeARanger =
         copy(lignes = lignes.map { if (it.aChercher && it.emballage?.codeBarres == code) reponse(it).copy(aChercher = false) else it })
 
+    /** Donne son aliment à une ligne, et à celles du même code qui en attendent un. */
+    fun nommer(id: Uuid, alimentId: Uuid): ListeARanger {
+        val nommee = lignes.firstOrNull { it.id == id } ?: return this
+        return copy(
+            lignes = lignes.map {
+                val attend = it.alimentId == null && it.memeProduit(nommee)
+                if (it.id == id || attend) it.copy(alimentId = alimentId) else it
+            },
+        )
+    }
+
     fun ouvrir(id: Uuid): ListeARanger = copy(ouverte = id)
 
     fun retirer(id: Uuid): ListeARanger =
@@ -151,6 +162,17 @@ data class ListeARanger(val lignes: List<LigneARanger> = emptyList(), val ouvert
 
     /** Ce qui reste une fois les lignes [pretes] rangées. */
     fun rangee(): ListeARanger = ListeARanger(lignes - pretes.toSet())
+
+    /**
+     * Rend la liste d'[avant] un rangement annulé, sous ce qui a été lu depuis.
+     * Une ligne restée en cours garde ce qui lui est arrivé entre-temps, et une
+     * ligne retirée ne revient pas.
+     */
+    fun reprendre(avant: ListeARanger): ListeARanger {
+        val actuelles = lignes.associateBy { it.id }
+        val rendues = avant.lignes.mapNotNull { actuelles[it.id] ?: it.takeIf { it.alimentId != null } }
+        return avant.copy(lignes = lignes - rendues.toSet() + rendues)
+    }
 }
 
 private fun List<LigneARanger>.sans(id: Uuid) = filter { it.id != id }

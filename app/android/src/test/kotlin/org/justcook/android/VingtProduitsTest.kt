@@ -11,7 +11,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.justcook.connecteurs.OpenFoodFacts
 import org.justcook.connecteurs.Page
+import org.justcook.domaine.Categorie
 import org.justcook.domaine.ListeARanger
+import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Reglages
 import org.justcook.ecrans.BaseDeProduits
 import org.justcook.ecrans.EnStock
@@ -30,6 +32,8 @@ class VingtProduitsTest {
         override fun aliments() = emptyList<Nothing>()
         override fun alimentARanger(id: Uuid) = null
         override fun produitParCode(code: String) = null
+        override fun categories() = emptyList<Categorie>()
+        override fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?) = error("rien à créer")
         override fun stock() = emptyList<EnStock>()
         override fun listeEnCours() = liste
         override fun garder(liste: ListeARanger) {

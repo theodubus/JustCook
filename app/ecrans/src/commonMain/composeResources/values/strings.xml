@@ -40,6 +40,7 @@
 
     <string name="fiche_corriger">Corriger</string>
     <string name="fiche_quel_aliment">Quel aliment ?</string>
+    <string name="fiche_autre_aliment">Un autre aliment</string>
     <string name="fiche_changer_aliment">Changer l’aliment</string>
     <string name="fiche_retirer">Retirer</string>
     <string name="fiche_contenu_inconnu">Ajouter le contenu</string>
@@ -67,6 +68,8 @@
 
     <string name="recherche_aliment">Chercher un aliment</string>
     <string name="recherche_rien">Aucun aliment de ce nom.</string>
+    <string name="recherche_creer">Créer « %1$s »</string>
+    <string name="creation_titre">« %1$s », c’est quoi ?</string>
 
     <string name="deux_details">%1$s · %2$s</string>
     <string name="nombre_virgule">,</string>

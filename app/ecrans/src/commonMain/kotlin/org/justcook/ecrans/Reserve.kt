@@ -2,9 +2,11 @@ package org.justcook.ecrans
 
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
+import org.justcook.domaine.Categorie
 import org.justcook.domaine.Emplacement
 import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.Produit
+import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Reglages
 import org.justcook.domaine.ReponseSurUnProduit
 import kotlin.uuid.Uuid
@@ -33,6 +35,11 @@ interface Reserve {
 
     /** Le produit déjà rangé sous ce code-barres, avec l'aliment que l'utilisateur lui a donné. */
     fun produitParCode(code: String): Produit?
+
+    fun categories(): List<Categorie>
+
+    /** Crée un aliment que l'app n'avait pas ; [contenu] est celui du paquet qui l'a fait créer. */
+    fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?): Aliment
 
     fun stock(): List<EnStock>
 

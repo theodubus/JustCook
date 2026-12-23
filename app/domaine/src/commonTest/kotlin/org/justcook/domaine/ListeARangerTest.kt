@@ -172,6 +172,31 @@ class ListeARangerTest {
     }
 
     @Test
+    fun nommer_une_ligne_nomme_celles_du_meme_code_qui_attendent() {
+        val pesee = LigneARanger(id(14), alimentId = null, acheteLe = aujourdhui)
+        val liste = ListeARanger(listOf(neuve(11, "1"), neuve(12, "1"), plaquette(13, "1"), neuve(15, "2"), pesee, pesee.copy(id = id(16))))
+
+        fun nommes(id: Int) = liste.nommer(id(id), lait.aliment.id).lignes.map { it.alimentId }
+        val (l, b) = lait.aliment.id to beurre.aliment.id
+        assertEquals(listOf(l, l, b, null, null, null), nommes(11))
+        assertEquals(listOf(l, l, l, null, null, null), nommes(13))
+        assertEquals(listOf(null, null, b, null, l, null), nommes(14))
+        assertEquals(liste, liste.nommer(id(99), lait.aliment.id))
+    }
+
+    @Test
+    fun annuler_garde_le_nom_donne_entre_temps_et_ne_rend_pas_une_ligne_retiree() {
+        val rangee = plaquette(10)
+        val avant = ListeARanger(listOf(neuve(11, "1"), rangee, neuve(12, "2")), ouverte = id(10))
+        val depuis = avant.rangee().nommer(id(11), lait.aliment.id).retirer(id(12)).lire(neuve(13, "3"))
+
+        val rendue = depuis.reprendre(avant)
+
+        assertEquals(listOf(neuve(13, "3"), neuve(11, "1").copy(alimentId = lait.aliment.id), rangee), rendue.lignes)
+        assertEquals(id(10), rendue.ouverte)
+    }
+
+    @Test
     fun un_produit_range_rend_son_emballage() {
         val versions = Versions(hier, hier)
 

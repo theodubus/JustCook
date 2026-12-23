@@ -10,10 +10,11 @@ import androidx.compose.runtime.Composable
 @Composable
 fun App(saisie: Saisie) {
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-        when (saisie.ecran) {
+        when (val ecran = saisie.ecran) {
             Ecran.Accueil -> Accueil(saisie)
             Ecran.Liste -> ListeEcran(saisie)
-            is Ecran.Recherche -> RechercheEcran(saisie.aliments, saisie::choisir, saisie::revenir)
+            is Ecran.Recherche -> RechercheEcran(saisie.aliments, ecran.texte, saisie::choisir, saisie::creer, saisie::revenir)
+            is Ecran.Creation -> CreationEcran(ecran.nom, saisie.categories, saisie::creerDans, saisie::revenir)
             Ecran.Reglages -> ReglagesEcran(saisie.reglages, saisie::regler, saisie::revenir)
         }
     }

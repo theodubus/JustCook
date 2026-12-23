@@ -1,6 +1,8 @@
 package org.justcook.android
 
+import org.justcook.domaine.Categorie
 import org.justcook.domaine.ListeARanger
+import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Reglages
 import org.justcook.domaine.Resultat
 import org.justcook.ecrans.EnStock
@@ -23,6 +25,11 @@ class ReserveDeLAppareil(private val stockage: Stockage, private val horloge: Cl
     override fun alimentARanger(id: Uuid) = stockage.alimentARanger(id)
 
     override fun produitParCode(code: String) = stockage.produitParCode(code)
+
+    override fun categories() = stockage.categories()
+
+    override fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?) =
+        stockage.creerAliment(nom, langue, categorie, contenu, horloge.now())
 
     override fun stock(): List<EnStock> {
         val heure = horloge.now()

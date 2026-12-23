@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
+import org.justcook.domaine.Categorie
 import org.justcook.domaine.Conservation
 import org.justcook.domaine.Dimension
 import org.justcook.domaine.Emballage
@@ -18,8 +19,10 @@ import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.Origine
 import org.justcook.domaine.Produit
 import org.justcook.domaine.ProduitNomme
+import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Reglages
 import org.justcook.domaine.ReponseSurUnProduit
+import org.justcook.domaine.UniteDeBase
 import org.justcook.domaine.Versions
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,6 +55,7 @@ class SaisieTest {
 
     private val beurre = aliment("beurre")
     private val creme = aliment("crème")
+    private val fromages = Categorie("fromage", mapOf("fr" to "fromage"))
 
     /** Une réserve en mémoire, qui note ce qu'on lui demande d'écrire. */
     private inner class Memoire(var gardee: ListeARanger = ListeARanger()) : Reserve {
@@ -60,7 +64,14 @@ class SaisieTest {
         val produits = mutableMapOf<String, Produit>()
         var regles = Reglages()
 
-        override fun aliments() = listOf(beurre, creme)
+        val crees = mutableListOf<Aliment>()
+
+        override fun aliments() = listOf(beurre, creme) + crees
+
+        override fun categories() = listOf(fromages)
+
+        override fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?) =
+            aliment(nom).copy(categorie = categorie.cle, dimension = if (contenu == null) Dimension.PIECE else Dimension.MASSE).also { crees += it }
 
         override fun alimentARanger(id: Uuid) = aliments().firstOrNull { it.id == id }?.let { AlimentARanger(it, it.conservation) }
 
@@ -451,6 +462,96 @@ class SaisieTest {
             advanceTimeBy(5.minutes)
 
             assertEquals(listOf(code), base.demandes)
+        }
+    }
+
+    @Test
+    fun un_appui_tranche_entre_les_aliments_proposes() {
+        runTest {
+            val base = Base().apply {
+                reponses[code] = ReponseSurUnProduit.Trouve(Emballage(code, libelle = "Tartine"), ProduitNomme(categories = listOf("Beurre", "Crème")))
+            }
+            val saisie = saisie(Memoire(), base)
+            lire(saisie, code)
+            val ligne = saisie.lignes.single()
+            assertEquals(null to listOf(creme.id, beurre.id), ligne.alimentId to ligne.choix)
+            assertEquals(0, saisie.paquetsPrets)
+
+            saisie.trancher(ligne.id, creme)
+            runCurrent()
+
+            // Un second paquet ne redemande rien.
+            lire(saisie, code)
+            assertEquals(creme.id, saisie.lignes.single().alimentId)
+            assertEquals(2, saisie.paquetsPrets)
+        }
+    }
+
+    @Test
+    fun un_aliment_absent_se_cree_en_disant_sa_famille() {
+        runTest {
+            val base = Base().apply {
+                reponses[code] = ReponseSurUnProduit.Trouve(
+                    Emballage(code, libelle = "Cheddar", conditionnement = Precise(200.0, UniteDeBase.GRAMME)),
+                    ProduitNomme("Cheddar"),
+                )
+            }
+            val reserve = Memoire()
+            val saisie = saisie(reserve, base)
+            lire(saisie, code)
+            saisie.chercher(saisie.lignes.single().id)
+
+            saisie.creer("cheddar")
+            assertEquals(Ecran.Creation("cheddar", Ecran.Recherche(saisie.lignes.single().id, "cheddar")), saisie.ecran)
+            saisie.revenir()
+            assertEquals(Ecran.Recherche(saisie.lignes.single().id, "cheddar"), saisie.ecran)
+            saisie.creer("cheddar")
+            saisie.creerDans(saisie.categories.single())
+            assertEquals(Ecran.Liste, saisie.ecran)
+            runCurrent()
+
+            val cheddar = reserve.crees.single()
+            assertEquals("fromage" to Dimension.MASSE, cheddar.categorie to cheddar.dimension)
+            assertEquals(cheddar.id, saisie.lignes.single().alimentId)
+            assertEquals(1, saisie.paquetsPrets)
+            assertTrue(cheddar in saisie.aliments)
+        }
+    }
+
+    @Test
+    fun un_aliment_se_cree_aussi_sans_code_barres() {
+        runTest {
+            val reserve = Memoire()
+            val saisie = saisie(reserve)
+            saisie.chercher()
+            saisie.creer("panais")
+            saisie.creerDans(fromages)
+            runCurrent()
+
+            assertEquals(reserve.crees.single().id, saisie.lignes.single().alimentId)
+            assertNull(saisie.lignes.single().emballage)
+        }
+    }
+
+    @Test
+    fun une_fiche_arrivee_pendant_l_annulation_ne_se_perd_pas() {
+        runTest {
+            val base = Base()
+            val reserve = Memoire()
+            val saisie = saisie(reserve, base)
+            ajouter(saisie, beurre)
+            lire(saisie, code)
+            saisie.ranger()
+            runCurrent()
+            val inconnue = saisie.lignes.single().id
+
+            // Nommée pendant que l'annulation s'écrit.
+            saisie.annuler(checkNotNull(saisie.rangee))
+            saisie.corriger(inconnue) { it.copy(alimentId = creme.id) }
+            runCurrent()
+
+            assertEquals(setOf(beurre.id, creme.id), saisie.lignes.map { it.alimentId }.toSet())
+            assertEquals(saisie.liste, reserve.gardee)
         }
     }
 }
