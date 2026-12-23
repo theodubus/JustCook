@@ -11,6 +11,7 @@ import org.justcook.domaine.MouvementDuJournal
 import org.justcook.domaine.NatureDlc
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.Quantite.Precise
+import org.justcook.domaine.Rangement
 import org.justcook.domaine.Source
 import org.justcook.domaine.Versions
 import org.justcook.domaine.durees
@@ -50,15 +51,20 @@ fun Stockage.produitParCode(codeBarres: String) =
  */
 fun Stockage.ranger(liste: ListeARanger, heure: Instant): RangementFait = base.transactionWithResult {
     val auteur = auteur(heure)
-    val lots = liste.pretes.flatMap { ligne -> rangerLigne(ligne, auteur, heure) }
+    // Tout se calcule avant la première écriture : une ligne rangée changerait
+    // le dernier emplacement de son aliment, que l'écran a montré aux suivantes.
+    val lots = liste.pretes.map { it to rangementDe(it) }.flatMap { (ligne, rangement) -> rangerLigne(ligne, rangement, auteur, heure) }
     garder(liste.rangee())
     RangementFait(lots, liste)
 }
 
-private fun Stockage.rangerLigne(ligne: LigneARanger, auteur: Auteur, heure: Instant): List<LotRange> {
+private fun Stockage.rangementDe(ligne: LigneARanger): Rangement {
+    val connu = checkNotNull(ligne.alimentId?.let(::alimentARanger)) { "aliment inconnu : ${ligne.alimentId}" }
+    return ligne.rangement(connu)
+}
+
+private fun Stockage.rangerLigne(ligne: LigneARanger, rangement: Rangement, auteur: Auteur, heure: Instant): List<LotRange> {
     val alimentId = checkNotNull(ligne.alimentId) { "une ligne sans aliment ne se range pas" }
-    val connu = checkNotNull(alimentARanger(alimentId)) { "aliment inconnu : $alimentId" }
-    val rangement = ligne.rangement(connu)
     val versions = Versions(heure, heure)
     val lot = Lot(
         id = Uuid.NIL,

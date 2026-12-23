@@ -193,7 +193,7 @@ private fun Fiche(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
             }
             Nombre(ligne.nombre) { deplus -> corriger { it.compter(deplus) } }
             Emplacements(rangement.emplacement) { choisi -> corriger { it.copy(emplacementCorrige = choisi) } }
-            DateParDefileurs(rangement.dlc, saisie.aujourdhui) { date -> corriger { it.copy(dateCorrigee = date) } }
+            DateParDefileurs(rangement.dlc, ligne.dateCorrigee, saisie.aujourdhui) { date -> corriger { it.copy(dateCorrigee = date) } }
             if (ligne.dateCorrigee != null) {
                 TextButton(onClick = { corriger { it.copy(dateCorrigee = null) } }) {
                     Text(stringResource(Res.string.fiche_revenir_a_l_estimation))

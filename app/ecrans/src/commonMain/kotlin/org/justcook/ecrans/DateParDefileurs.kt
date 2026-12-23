@@ -1,6 +1,7 @@
 package org.justcook.ecrans
 
 import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDecay
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.foundation.clickable
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -78,41 +80,80 @@ private fun Defileur.noms() = when (this) {
 }
 
 /**
+ * Le geste en cours, un seul pour les trois défileurs : en toucher un arrête
+ * l'élan d'un autre, là où il en est.
+ */
+private class Geste(private val portee: CoroutineScope) {
+    var defileur by mutableStateOf<Defileur?>(null)
+        private set
+
+    /** De combien le doigt, puis l'élan, a fait glisser le défileur, en pixels. */
+    var glisse by mutableFloatStateOf(0f)
+    private var elan: Job? = null
+
+    fun commencer(touche: Defileur) {
+        arreter()
+        defileur = touche
+    }
+
+    fun lancer(mouvement: suspend () -> Unit) {
+        elan = portee.launch {
+            mouvement()
+            arreter()
+        }
+    }
+
+    fun arreter() {
+        elan?.cancel()
+        glisse = 0f
+        defileur = null
+    }
+}
+
+/**
  * Montre la date [dlc], ou celle du jour, grisée, là où rien ne l'estime.
- * L'en-tête suit le doigt ; [changer] n'est appelé qu'à l'arrêt du défileur.
+ * [changer] est appelé à chaque cran : ce qui s'affiche est toujours ce qui se
+ * range, même si l'écran se ferme pendant l'élan. Revenu à son départ, un
+ * défileur rend la date [corrigee] d'avant le geste, qu'il y en ait une ou non.
  */
 @Composable
-internal fun DateParDefileurs(dlc: Dlc?, aujourdhui: LocalDate, changer: (LocalDate) -> Unit) {
+internal fun DateParDefileurs(dlc: Dlc?, corrigee: LocalDate?, aujourdhui: LocalDate, changer: (LocalDate?) -> Unit) {
     val date = dlc?.date ?: aujourdhui
-    var vue by remember(date) { mutableStateOf(date) }
-    var depart by remember(date) { mutableStateOf(date) }
-    val touchee = vue != date
-    val grisee = dlc == null && !touchee
+    val portee = rememberCoroutineScope()
+    val geste = remember { Geste(portee) }
+    var depart by remember { mutableStateOf(date) }
+    var avant by remember { mutableStateOf(corrigee) }
 
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(if (grisee) "" else stringArrayResource(Res.array.jours).getOrElse(vue.dayOfWeek.ordinal) { "" })
+            Text(if (dlc == null) "" else stringArrayResource(Res.array.jours).getOrElse(date.dayOfWeek.ordinal) { "" })
             Text(
-                when {
-                    grisee -> stringResource(Res.string.fiche_pas_d_estimation)
-                    !touchee && dlc?.nature == NatureDlc.ESTIMEE -> stringResource(Res.string.fiche_estime, echeance(vue, aujourdhui))
-                    else -> echeance(vue, aujourdhui)
+                when (dlc?.nature) {
+                    null -> stringResource(Res.string.fiche_pas_d_estimation)
+                    NatureDlc.ESTIMEE -> stringResource(Res.string.fiche_estime, echeance(date, aujourdhui))
+                    NatureDlc.REELLE -> echeance(date, aujourdhui)
                 },
             )
         }
-        Row(Modifier.fillMaxWidth().alpha(if (grisee) 0.5f else 1f)) {
+        Row(Modifier.fillMaxWidth().alpha(if (dlc == null) 0.5f else 1f)) {
             for (defileur in Defileur.entries) {
                 Roue(
                     defileur = defileur,
-                    vue = vue,
+                    date = date,
                     aujourdhui = aujourdhui,
+                    geste = geste,
                     modifier = Modifier.weight(1f),
-                    commencer = { depart = vue },
+                    commencer = {
+                        depart = date
+                        avant = corrigee
+                    },
                     // Toujours depuis le départ : passer sur février ne perd pas le 31.
-                    tourner = { crans -> vue = depart.tourner(defileur, crans, aujourdhui) },
-                    // Un frôlement qui ne passe aucun cran ne change rien.
-                    arreter = { if (touchee) changer(vue) },
-                    avancer = { crans -> changer(vue.tourner(defileur, crans, aujourdhui)) },
+                    tourner = { crans ->
+                        val tournee = depart.tourner(defileur, crans, aujourdhui)
+                        val voulue = if (tournee == depart) avant else tournee
+                        if (voulue != corrigee) changer(voulue)
+                    },
+                    avancer = { crans -> changer(date.tourner(defileur, crans, aujourdhui)) },
                 )
             }
         }
@@ -132,24 +173,21 @@ private val HAUTEUR = 48.dp
 @Composable
 private fun Roue(
     defileur: Defileur,
-    vue: LocalDate,
+    date: LocalDate,
     aujourdhui: LocalDate,
+    geste: Geste,
     commencer: () -> Unit,
     tourner: (Int) -> Unit,
-    arreter: () -> Unit,
     avancer: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val noms = defileur.noms()
     val pas = with(LocalDensity.current) { HAUTEUR.toPx() }
-    val portee = rememberCoroutineScope()
-    var glisse by remember { mutableFloatStateOf(0f) }
-    var elan by remember { mutableStateOf<Job?>(null) }
     val auCran by rememberUpdatedState(tourner)
-    val aLArret by rememberUpdatedState(arreter)
+    val glisse = if (geste.defileur == defileur) geste.glisse else 0f
 
     fun glisserA(total: Float) {
-        glisse = total
+        geste.glisse = total
         auCran(-(total / pas).roundToInt())
     }
 
@@ -158,18 +196,18 @@ private fun Roue(
             .height(HAUTEUR * 3)
             .clipToBounds()
             .draggable(
-                state = rememberDraggableState { delta -> glisserA(glisse + delta) },
+                state = rememberDraggableState { delta -> if (geste.defileur == defileur) glisserA(geste.glisse + delta) },
                 orientation = Orientation.Vertical,
                 onDragStarted = {
-                    elan?.cancel()
-                    glisse = 0f
+                    geste.commencer(defileur)
                     commencer()
                 },
                 onDragStopped = { vitesse ->
-                    elan = portee.launch {
-                        AnimationState(glisse, vitesse).animateDecay(exponentialDecay(frictionMultiplier = 2f)) { glisserA(value) }
-                        glisse = 0f
-                        aLArret()
+                    if (geste.defileur == defileur) {
+                        geste.lancer {
+                            AnimationState(geste.glisse, vitesse).animateDecay(exponentialDecay(frictionMultiplier = 2f)) { glisserA(value) }
+                            animate(geste.glisse, (geste.glisse / pas).roundToInt() * pas) { valeur, _ -> geste.glisse = valeur }
+                        }
                     }
                 },
             ),
@@ -178,10 +216,10 @@ private fun Roue(
         // Cinq valeurs, pour qu'aucun bord ne reste vide pendant que le doigt glisse.
         Column(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true).graphicsLayer { translationY = reste }) {
             for (rang in -2..2) {
-                val voisine = vue.tourner(defileur, rang, aujourdhui)
+                val voisine = date.tourner(defileur, rang, aujourdhui)
                 val texte = voisine.valeur(defileur)
                 // Au bout des années, il n'y a pas de voisine.
-                val absente = rang != 0 && voisine == vue
+                val absente = rang != 0 && voisine == date
                 val nom = stringResource(if (rang < 0) noms.avant else noms.apres, texte)
                 val titre = stringResource(noms.nom)
                 Box(
@@ -194,8 +232,7 @@ private fun Roue(
                                 stateDescription = texte
                             }
                             else -> Modifier.clickable {
-                                elan?.cancel()
-                                glisse = 0f
+                                geste.arreter()
                                 avancer(rang)
                             }.semantics { contentDescription = nom }
                         },

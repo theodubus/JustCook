@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeWithVelocity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +28,7 @@ import org.robolectric.annotation.Config
 /** L'écran de validation, de l'accueil à la liste rangée, sur la vraie base et les vrais aliments. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w400dp-h900dp")
-class SaisieTest {
+class EcranDeValidationTest {
     @get:Rule
     val regle = createAndroidComposeRule<ActivitePrincipale>()
 
@@ -95,6 +96,66 @@ class SaisieTest {
         regle.waitForIdle()
         assertEquals(avant + 2, valeur("defileur_annee").toInt())
         regle.onNodeWithText(texte("fiche_revenir_a_l_estimation")).assertExists()
+    }
+
+    /** Fait glisser un défileur de [crans], et le lâche à [vitesse], sans attendre qu'il s'arrête. */
+    private fun lancer(defileur: String, crans: Float, vitesse: Float) =
+        regle.onNodeWithContentDescription(texte(defileur)).performTouchInput {
+            swipeWithVelocity(center, center.copy(y = center.y - crans * height), endVelocity = vitesse, durationMillis = 200)
+        }
+
+    @Test
+    fun la_date_affichee_est_celle_qui_se_range_meme_pendant_l_elan() {
+        ajouter("beurre dou", "Beurre doux")
+        val avant = valeur("defileur_annee").toInt()
+        regle.mainClock.autoAdvance = false
+        lancer("defileur_annee", crans = 2.2f, vitesse = 1000f)
+        regle.mainClock.advanceTimeBy(150)
+        val affichee = valeur("defileur_annee")
+
+        toucher(texte("liste_ranger.one", 1))
+        regle.mainClock.advanceTimeBy(200)
+        regle.mainClock.autoAdvance = true
+        regle.attendre(texte("annuler"))
+        toucher(texte("annuler"))
+
+        regle.attendre(texte("fiche_nombre"))
+        assertTrue(affichee.toInt() > avant)
+        assertEquals(affichee, valeur("defileur_annee"))
+    }
+
+    @Test
+    fun deux_defileurs_a_la_suite_tournent_chacun_a_part() {
+        ajouter("beurre dou", "Beurre doux")
+        val avant = valeur("defileur_annee").toInt()
+        val mois = catalogue.getValue("defileur_mois_apres").substringBefore("%")
+        val suivant = regle.onNode(nomQuiCommencePar("defileur_mois_apres"))
+        fun nomDuSuivant() = suivant.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single().removePrefix(mois)
+        regle.mainClock.autoAdvance = false
+
+        // L'un lancé, l'autre glissé avant qu'il s'arrête.
+        val attendu = nomDuSuivant()
+        lancer("defileur_annee", crans = 2.2f, vitesse = 200f)
+        regle.mainClock.advanceTimeBy(150)
+        lancer("defileur_mois", crans = 1.2f, vitesse = 0f)
+        regle.mainClock.advanceTimeBy(5_000)
+        assertEquals((avant + 2).toString() to attendu, valeur("defileur_annee") to valeur("defileur_mois"))
+
+        // L'un lancé, l'autre avancé d'un appui.
+        val ensuite = nomDuSuivant()
+        lancer("defileur_annee", crans = 2.2f, vitesse = 200f)
+        regle.mainClock.advanceTimeBy(150)
+        suivant.performClick()
+        regle.mainClock.advanceTimeBy(5_000)
+        assertEquals((avant + 4).toString() to ensuite, valeur("defileur_annee") to valeur("defileur_mois"))
+    }
+
+    @Test
+    fun l_accueil_dit_le_temps_d_ouverture_de_la_base() {
+        regle.attendre("Frigo")
+
+        val debut = catalogue.getValue("accueil_ouverture").substringBefore("%")
+        assertEquals(1, regle.onAllNodesWithText(debut, substring = true).fetchSemanticsNodes().size)
     }
 
     @Test

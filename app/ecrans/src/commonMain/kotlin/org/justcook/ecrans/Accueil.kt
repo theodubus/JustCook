@@ -23,7 +23,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.justcook.domaine.Emplacement
@@ -37,10 +36,6 @@ import org.justcook.ecrans.ressources.accueil_titre
 import org.justcook.ecrans.ressources.aliment_en_nombre
 import org.justcook.ecrans.ressources.annuler
 import org.justcook.ecrans.ressources.ranges
-import kotlin.time.Duration.Companion.seconds
-
-/** Le temps qu'un rangement s'annule d'un appui. */
-private val POUR_ANNULER = 10.seconds
 
 /** Le premier écran. Tout texte vient du catalogue (ADR-0011). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,7 +46,8 @@ internal fun Accueil(saisie: Saisie) {
         val texte = pluralStringResource(Res.plurals.ranges, rangee.paquets, rangee.paquets)
         val annuler = stringResource(Res.string.annuler)
         LaunchedEffect(rangee) {
-            val reponse = withTimeoutOrNull(POUR_ANNULER) { messages.showSnackbar(texte, annuler, duration = SnackbarDuration.Indefinite) }
+            // La saisie compte le temps, et retire le message : un détour par un autre écran n'en rend pas.
+            val reponse = messages.showSnackbar(texte, annuler, duration = SnackbarDuration.Indefinite)
             if (reponse == SnackbarResult.ActionPerformed) saisie.annuler(rangee) else saisie.oublier(rangee)
         }
     }

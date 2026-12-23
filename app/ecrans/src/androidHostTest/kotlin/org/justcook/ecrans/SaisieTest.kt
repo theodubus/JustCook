@@ -2,7 +2,8 @@ package org.justcook.ecrans
 
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
 import org.justcook.domaine.Aliment
@@ -79,13 +80,13 @@ class SaisieTest {
         }
         return Saisie({ reserve }, this, StandardTestDispatcher(testScheduler), horloge) { TimeZone.of("Europe/Paris") }
             .apply { demarrer() }
-            .also { advanceUntilIdle() }
+            .also { runCurrent() }
     }
 
     private fun TestScope.ajouter(saisie: Saisie, aliment: Aliment) {
         saisie.chercher()
         saisie.choisir(aliment)
-        advanceUntilIdle()
+        runCurrent()
     }
 
     @Test
@@ -145,7 +146,7 @@ class SaisieTest {
             saisie.corriger(ligne) { it.compter(1) }
             saisie.corriger(ligne) { it.compter(1) }
             saisie.corriger(ligne) { it.compter(-1) }
-            advanceUntilIdle()
+            runCurrent()
 
             assertEquals(listOf(1, 2, 3, 2), reserve.ecrits.map { it.lignes.single().nombre })
             assertEquals(saisie.liste, reserve.gardee)
@@ -173,7 +174,7 @@ class SaisieTest {
 
             saisie.ranger()
             saisie.ranger()
-            advanceUntilIdle()
+            runCurrent()
 
             assertEquals(1, reserve.rangements)
             assertEquals(1, saisie.stock.size)
@@ -188,17 +189,17 @@ class SaisieTest {
             ajouter(saisie, beurre)
             val liste = saisie.liste
             saisie.ranger()
-            advanceUntilIdle()
+            runCurrent()
             val premiere = checkNotNull(saisie.rangee)
 
             saisie.annuler(premiere)
-            advanceUntilIdle()
+            runCurrent()
             assertEquals(liste, saisie.liste)
             assertEquals(Ecran.Liste, saisie.ecran)
             assertEquals(emptyList(), saisie.stock)
 
             saisie.ranger()
-            advanceUntilIdle()
+            runCurrent()
             val seconde = saisie.rangee
             saisie.oublier(premiere)
             assertEquals(seconde, saisie.rangee)
@@ -217,13 +218,31 @@ class SaisieTest {
 
             saisie.retirer(saisie.liste.lignes.first().id)
             saisie.ouvrir(saisie.liste.lignes.single().id)
-            advanceUntilIdle()
+            runCurrent()
             assertEquals(beurre.id, reserve.gardee.lignes.single().alimentId)
 
             saisie.vider()
-            advanceUntilIdle()
+            runCurrent()
             assertEquals(ListeARanger(), reserve.gardee)
             assertEquals(Ecran.Accueil, saisie.ecran)
+        }
+    }
+
+    @Test
+    fun un_rangement_s_annule_pendant_dix_secondes_quel_que_soit_l_ecran() {
+        runTest {
+            val saisie = saisie(Memoire())
+            ajouter(saisie, beurre)
+            saisie.ranger()
+            runCurrent()
+
+            saisie.ajouter()
+            advanceTimeBy(9_999)
+            saisie.revenir()
+            assertTrue(saisie.rangee != null)
+
+            advanceTimeBy(2)
+            assertNull(saisie.rangee)
         }
     }
 }

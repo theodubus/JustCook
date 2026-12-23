@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
@@ -18,6 +19,7 @@ import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.rangement
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTimedValue
 import kotlin.uuid.Uuid
 
@@ -30,6 +32,9 @@ internal sealed interface Ecran {
     /** Choisir l'aliment de [ligne], ou d'une ligne neuve. */
     data class Recherche(val ligne: Uuid? = null) : Ecran
 }
+
+/** Le temps qu'un rangement s'annule d'un appui. */
+private val POUR_ANNULER = 10.seconds
 
 /**
  * Ce que l'app montre, et ce que fait chaque geste. L'écran change aussitôt ;
@@ -147,6 +152,10 @@ class Saisie(
         enFond({ ranger(aRanger) to stock() }) { (faite, enStock) ->
             rangee = faite
             stock = enStock
+            portee.launch {
+                delay(POUR_ANNULER)
+                oublier(faite)
+            }
         }
     }
 

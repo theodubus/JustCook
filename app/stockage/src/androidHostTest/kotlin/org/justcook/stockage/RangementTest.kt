@@ -168,6 +168,20 @@ class RangementTest {
         }
     }
 
+    /** L'écran montre les deux lignes ensemble : ranger la première ne change pas la seconde. */
+    @Test
+    fun deux_lignes_du_meme_aliment_gardent_chacune_leur_emplacement() {
+        avecStockage {
+            enregistrer(creme)
+            val corrigee = LigneARanger(uuid(36), creme.id, acheteLe = jour, emplacementCorrige = Emplacement.CONGELATEUR)
+            val proposee = LigneARanger(uuid(37), creme.id, acheteLe = jour, dateCorrigee = LocalDate(2027, 1, 4))
+
+            val fait = ranger(ListeARanger(listOf(corrigee, proposee)), mardi)
+
+            assertEquals(listOf(Emplacement.CONGELATEUR, Emplacement.FRIGO), fait.lots.map { lot(it.lotId)?.emplacement })
+        }
+    }
+
     @Test
     fun une_estimation_ne_se_garde_pas_et_un_contenu_inconnu_entre_plein() {
         avecStockage {
