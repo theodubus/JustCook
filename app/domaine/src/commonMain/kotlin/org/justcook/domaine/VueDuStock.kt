@@ -1,0 +1,136 @@
+package org.justcook.domaine
+
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+// La vue du stock (docs/specs/vue-du-stock.md) : ce qui périme bientôt, puis
+// chaque emplacement, les paquets d'un même produit sur une ligne.
+
+/** Un lot, et ce que les règles en disent à une heure donnée. */
+data class Paquet(
+    val lot: Lot,
+    val aliment: Aliment,
+    val produit: Produit? = null,
+    /** Ce qui a été rangé. */
+    val range: Quantite,
+    /** Ce qu'il en reste ; rien quand il est épuisé. */
+    val reste: Quantite?,
+    /** Aucune là où rien ne dit combien de temps l'aliment se garde. */
+    val peremption: Peremption?,
+    val confiance: Confiance,
+    val demiVieJours: Double,
+    val cher: Boolean,
+) {
+    /** Ce que vaut une de ses pièces, s'il se compte. */
+    val taille: Double? get() = tailleDUnePiece(aliment.dimension, range, produit?.unitesParPaquet)
+
+    val entame: Boolean get() = lot.ouvertLe != null || reste != null && estEntame(range, reste)
+
+    val affiche: Reste
+        get() = resteAffiche(aliment.dimension, range, checkNotNull(reste) { "paquet épuisé" }, lot.ouvertLe != null, produit?.unitesParPaquet)
+}
+
+/** Ce qui réunit des paquets sur une ligne : le même aliment, le même produit, le même emplacement. */
+data class CleDeLigne(val alimentId: Uuid, val produitId: Uuid?, val emplacement: Emplacement)
+
+/** Une ligne de la vue ; ses [paquets], le premier à finir d'abord. */
+data class LigneDeStock(
+    val nom: String,
+    val paquets: List<Paquet>,
+    /** Elle ne se montre que pour distinguer deux produits du même nom. */
+    val marque: String? = null,
+) {
+    init {
+        require(paquets.isNotEmpty()) { "une ligne a au moins un paquet" }
+    }
+
+    val premier: Paquet get() = paquets.first()
+
+    val cle: CleDeLigne get() = premier.lot.cleDeLigne()
+
+    val emplacement: Emplacement get() = premier.lot.emplacement
+
+    /** La date la plus proche de ses paquets. */
+    val peremption: Peremption? get() = paquets.mapNotNull { it.peremption }.minWithOrNull(compareBy({ it.dlc.date }, { it.etat }))
+
+    val etatDlc: EtatDlc get() = peremption?.etat ?: EtatDlc.OK
+
+    val seCompte: Boolean get() = paquets.asSequence().all { it.taille != null }
+
+    /** Les pièces de tous ses paquets ; ce qui ne se compte pas dit l'état du premier. */
+    val reste: Reste
+        get() = if (seCompte) Reste.Compte(paquets.sumOf { it.pieces }) else premier.affiche
+
+    /** Le doute sur ce [reste] : le plus grand de ceux des paquets qu'il compte. */
+    val degre: Degre get() = paquetsDemandes.map { it.confiance.degre }.max()
+}
+
+/** Les pièces d'un paquet qui se compte ; aucune pour un autre. */
+internal val Paquet.pieces: Int get() = (affiche as? Reste.Compte)?.nombre ?: 0
+
+private fun Lot.cleDeLigne() = CleDeLigne(alimentId, produitId, emplacement)
+
+/** Le stock tel qu'il se montre. */
+data class VueDuStock(
+    /** Ce qui presse, puis ce dont la date est passée. */
+    val aFinir: List<LigneDeStock> = emptyList(),
+    /** Tout le reste ; un emplacement vide n'y est pas. */
+    val parEmplacement: Map<Emplacement, List<LigneDeStock>> = emptyMap(),
+) {
+    val lignes: List<LigneDeStock> get() = aFinir + parEmplacement.values.flatten()
+}
+
+/** L'entamé, sinon celui dont la date vient le plus tôt, sinon le plus ancien. */
+private val PREMIER_A_FINIR = compareByDescending<Paquet> { it.entame }
+    .thenBy(nullsLast()) { it.peremption?.dlc?.date }
+    .thenBy { it.lot.acheteLe }
+    .thenBy { it.lot.id }
+
+private val PAR_DATE = compareBy<LigneDeStock, _>(nullsLast()) { it.peremption?.dlc?.date }
+private val PAR_NOM = compareBy<LigneDeStock> { it.nom.sansAccent() }
+private val DANS_L_ORDRE_DES_PAQUETS = compareBy<LigneDeStock> { it.premier.lot.id }
+
+/** Ce qui presse vient avant ce dont la date est passée. */
+private val A_FINIR = listOf(EtatDlc.PRESSE, EtatDlc.DOUTEUX)
+
+/** Range les paquets en lignes, nommées dans [langue]. */
+fun List<Paquet>.vueDuStock(langue: String): VueDuStock {
+    val lignes = filter { it.reste != null }.groupBy { it.lot.cleDeLigne() }.values
+        .map { LigneDeStock(it.first().aliment.nom(langue), it.sortedWith(PREMIER_A_FINIR)) }
+        .avecLesMarques()
+    val (aFinir, autres) = lignes.partition { it.etatDlc in A_FINIR }
+    return VueDuStock(
+        aFinir = aFinir.sortedWith(compareBy<LigneDeStock> { A_FINIR.indexOf(it.etatDlc) }.then(PAR_DATE).then(PAR_NOM).then(DANS_L_ORDRE_DES_PAQUETS)),
+        parEmplacement = Emplacement.entries.associateWith { lieu ->
+            autres.filter { it.emplacement == lieu }.sortedWith(PAR_NOM.then(PAR_DATE).then(DANS_L_ORDRE_DES_PAQUETS))
+        }.filterValues { it.isNotEmpty() },
+    )
+}
+
+private fun List<LigneDeStock>.avecLesMarques(): List<LigneDeStock> {
+    val produitsParNom = groupBy({ it.nom }, { it.cle.produitId }).mapValues { it.value.distinct().size }
+    return map { if (produitsParNom.getValue(it.nom) > 1) it.copy(marque = it.premier.produit?.marque) else it }
+}
+
+/**
+ * Ce que « J'ai utilisé » propose, le plus probable d'abord : ce qui presse et
+ * ce qui est douteux, dans l'ordre de la vue ; puis ce qui sort le plus souvent,
+ * par aliment ([joursDeSortie]), l'entamé et l'ordre alphabétique à égalité.
+ */
+fun VueDuStock.ordreDesSorties(joursDeSortie: Map<Uuid, Int>): List<LigneDeStock> =
+    aFinir + parEmplacement.values.flatten().sortedWith(
+        compareByDescending<LigneDeStock> { joursDeSortie[it.cle.alimentId] ?: 0 }
+            .thenByDescending { it.premier.entame }.then(PAR_NOM).then(DANS_L_ORDRE_DES_PAQUETS),
+    )
+
+/** Ce qui compte pour dire qu'un aliment sert souvent. */
+private val USAGE_RECENT = 60.days
+
+/** Le nombre de jours où un aliment est sorti récemment, d'après les [journaux] de tous ses lots, finis compris. */
+fun joursDeSortie(journaux: Collection<Set<Mouvement>>, heure: Instant, fuseau: TimeZone): Int =
+    journaux.flatMap { it.passes(heure).comptes() }
+        .filter { it is Mouvement.Sortie && it.horodatage > heure - USAGE_RECENT }
+        .distinctBy { it.horodatage.toLocalDateTime(fuseau).date }.size

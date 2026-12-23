@@ -39,4 +39,11 @@ class ContenuLuTest {
         assertEquals(Resultat.Valeur(Precise(75.0, GRAMME)), lireContenu("0 g", Precise(75.0, GRAMME)))
         assertEquals(inconnu, lireContenu(null))
     }
+
+    @Test
+    fun deux_portions_au_moins_font_un_paquet_de_portions() {
+        assertEquals(2, lirePortions(" 2 X 50 g"))
+        assertEquals(null, lirePortions("0 x 50 g"))
+        assertEquals(null, lirePortions("sans contenu"))
+    }
 }

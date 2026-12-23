@@ -28,14 +28,20 @@ class Referentiel(aliments: String, categories: String) {
     private val categoriesLivrees = lecture.decodeFromString<List<CategorieLivree>>(categories)
     private val alimentsTypes = categoriesLivrees.associate { it.cle to it.alimentType }
 
-    val categories: List<Categorie> = categoriesLivrees.map { Categorie(it.cle, it.noms) }
+    val categories: List<Categorie> = categoriesLivrees.map { Categorie(it.cle, it.noms, it.demiVieJours, it.chere) }
 
     /** L'aliment dont la conservation vaut pour ceux que l'utilisateur crée dans [categorie]. */
     internal fun alimentType(categorie: String): Uuid? = alimentsTypes[categorie]?.let(::idDuReferentiel)
 }
 
 @Serializable
-private data class CategorieLivree(val cle: String, val noms: Map<String, String>, @SerialName("aliment_type") val alimentType: String)
+private data class CategorieLivree(
+    val cle: String,
+    val noms: Map<String, String>,
+    @SerialName("demi_vie_jours") val demiVieJours: Double,
+    val chere: Boolean,
+    @SerialName("aliment_type") val alimentType: String,
+)
 
 @Serializable
 internal data class MesureLivree(val valeur: Double)

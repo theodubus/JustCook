@@ -56,7 +56,7 @@ class SaisieTest {
 
     private val beurre = aliment("beurre")
     private val creme = aliment("crème")
-    private val fromages = Categorie("fromage", mapOf("fr" to "fromage"))
+    private val fromages = Categorie("fromage", mapOf("fr" to "fromage"), demiVieJours = 7.0, chere = true)
 
     /** Une réserve en mémoire, qui note ce qu'on lui demande d'écrire. */
     private inner class Memoire(var gardee: ListeARanger = ListeARanger()) : Reserve {

@@ -22,7 +22,8 @@ private data class Echeance(val dlc: Dlc, val dernierJour: LocalDate)
 /**
  * La péremption du lot à [heure], le jour lu dans [fuseau]. [conservation] est
  * celle de son aliment, à son emplacement ; son refus ne gêne pas un lot dont
- * la date s'est lue. Sans date d'achat, le [journal] donne celle du premier ajout.
+ * la date s'est lue. Sans date d'achat, le [journal] donne celle du premier ajout ;
+ * congelé ou décongelé, sa durée compte de ce jour-là.
  */
 fun Lot.peremption(
     journal: Set<Mouvement>,
@@ -35,7 +36,7 @@ fun Lot.peremption(
     val ferme = when (dlc?.nature) {
         NatureDlc.REELLE -> Resultat.Valeur(Echeance(dlc, dlc.date))
         NatureDlc.ESTIMEE, null -> conservation.transformer { duree ->
-            val achat = acheteLe ?: entreLe(journal, heure).toLocalDateTime(fuseau).date
+            val achat = gardeDepuis ?: acheteLe ?: entreLe(journal, heure).toLocalDateTime(fuseau).date
             Echeance(duree.dlcEstimee(achat), achat.apres(duree.fermeJoursMax))
         }
     }

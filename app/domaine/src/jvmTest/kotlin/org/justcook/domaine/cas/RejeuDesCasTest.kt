@@ -16,24 +16,23 @@ private val reglesEcrites: Map<String, Regle> = mapOf(
     "confiance" to confiance,
     "contenu-lu" to contenuLu,
     "conversions" to conversions,
+    "deplacement" to deplacement,
     "dlc" to dlc,
     "ligne-proposee" to ligneProposee,
+    "ordre-des-sorties" to ordreDesSorties,
+    "portions-lues" to portionsLues,
     "questions-du-jour" to questionsDuJour,
+    "reponse-probable" to reponseProbable,
+    "reste-affiche" to resteAffiche,
     "stock-journal" to stockJournal,
+    "vue-du-stock" to vueDuStock,
 )
 
 /**
  * Les règles spécifiées mais pas encore écrites, avec leur besoin au backlog.
  * Une règle écrite passe de cette liste à la précédente.
  */
-private val reglesAEcrire: Map<String, String> = mapOf(
-    "deplacement" to "B-0036",
-    "ordre-des-sorties" to "B-0036",
-    "portions-lues" to "B-0036",
-    "reponse-probable" to "B-0036",
-    "reste-affiche" to "B-0036",
-    "vue-du-stock" to "B-0036",
-)
+private val reglesAEcrire: Map<String, String> = emptyMap()
 
 /** Le domaine rejoue tous les cas en données (ADR-0003). */
 class RejeuDesCasTest {

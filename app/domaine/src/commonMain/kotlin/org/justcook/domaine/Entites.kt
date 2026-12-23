@@ -79,7 +79,14 @@ data class Aliment(
 }
 
 /** Une famille d'aliments du référentiel, par sa clé et ses noms par code de langue. */
-data class Categorie(val cle: String, val noms: Map<String, String>)
+data class Categorie(
+    val cle: String,
+    val noms: Map<String, String>,
+    /** En combien de jours l'app perd la moitié de sa confiance dans un lot. */
+    val demiVieJours: Double,
+    /** Ses aliments valent une question. */
+    val chere: Boolean,
+)
 
 /** Le lien vers une fiche d'Open Food Facts, pour l'attribution. */
 data class FicheOpenFoodFacts(val code: String, val luLe: Instant)
@@ -124,6 +131,10 @@ data class Lot(
     val acheteLe: LocalDate? = null,
     val dlc: Dlc? = null,
     val ouvertLe: LocalDate? = null,
+    /** Le jour où il est entré au congélateur, ou en est sorti : sa durée en repart. */
+    val gardeDepuis: LocalDate? = null,
+    /** Le jour où l'app a demandé ce qu'il en reste, pour la dernière fois. */
+    val questionLe: LocalDate? = null,
     /** La dernière confirmation, d'où la confiance se calcule. */
     val confirmeLe: Instant,
     val confirmePar: Source,

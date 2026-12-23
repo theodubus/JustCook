@@ -25,6 +25,10 @@ fun lireContenu(texte: String?, chiffre: Precise? = null): Resultat<Precise> {
     return if (contenu == null) Resultat.Refuse(Refus.CONTENU_INCONNU) else Resultat.Valeur(contenu)
 }
 
+/** Combien de portions a un paquet (« 4 x 125 g ») ; rien quand le [texte] n'en dit pas plusieurs. */
+fun lirePortions(texte: String?): Int? =
+    texte?.let { CONTENU.find(it.sansAccent()) }?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 1 }
+
 private fun String.contenu(): Precise? {
     val (portions, nombre, ecriture) = CONTENU.find(sansAccent())?.destructured ?: return null
     val unite = ECRITURES[ecriture.removeSuffix("s")]?.let(UNITES_COURANTES::get) ?: return null

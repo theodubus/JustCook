@@ -33,7 +33,8 @@ Elle rend :
    | estimation | 0,6 |
 
 2. La confiance baisse de moitié à chaque demi-vie de la catégorie de
-   l'aliment, comptée en jours, fractions comprises.
+   l'aliment, comptée en jours, fractions comprises ; au congélateur, c'est
+   celle des surgelés, quel que soit l'aliment ([vue du stock](vue-du-stock.md)).
 3. Une confirmation datée après l'heure donnée compte comme faite à cette
    heure.
 4. Le degré est sûr à partir de 0,8, probable à partir de 0,5, incertain en

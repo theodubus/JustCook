@@ -68,11 +68,11 @@ data class Stock(val quantite: Quantite?) {
 }
 
 /** En dessous, un reste n'est que l'arrondi du calcul : le lot est épuisé (ADR-0020). */
-private const val NEGLIGEABLE = 1e-6
+internal const val NEGLIGEABLE = 1e-6
 
 // Les milieux entre les fractions des niveaux : un reste prend le niveau le plus proche.
 private const val SEUIL_PLEIN = 0.75
-private const val SEUIL_ENTAME = 0.325
+internal const val SEUIL_ENTAME = 0.325
 
 /**
  * Le stock du lot à [heure]. Le [journal] est un ensemble : ni l'ordre où les
