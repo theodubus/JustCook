@@ -67,14 +67,16 @@ Ses cas sont dans [aliment-propose.cas.json](aliment-propose.cas.json).
 Elle rend `aliments`, trois au plus, et `certain`.
 
 10. Deux textes se comparent par leurs mots : sans accent, sans chiffre, sans article
-    ni préposition, sans la marque du pluriel.
+    ni préposition, sans la marque du pluriel. « Sans » compte, lui : il dit le
+    contraire.
 11. Un aliment **convient** si l'un de ses noms a exactement les mots d'une catégorie
     ou du nom du produit, ou si un nom d'au moins deux mots ouvre celui du produit.
 12. Un nom contenu dans un autre qui convient s'efface : « riz basmati » l'emporte sur
     « riz ».
 13. S'il reste un seul aliment, il est certain : la ligne le porte. S'il en reste
     plusieurs, l'app les montre, le nom le plus long d'abord ; à égalité, celui du
-    texte le plus précis.
+    texte le plus précis, le nom du produit passant pour plus précis que ses
+    catégories.
 14. Si aucun ne convient, l'app montre ceux dont le nom ouvre une catégorie ou le nom
     du produit : « pesto » pour « pestos au basilic ». Sinon, elle demande « Quel
     aliment ? ».

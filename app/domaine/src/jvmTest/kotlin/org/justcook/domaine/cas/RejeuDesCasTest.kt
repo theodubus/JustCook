@@ -12,7 +12,9 @@ import kotlin.test.assertTrue
 
 /** Les règles écrites, chacune sous le nom de son fichier de cas. */
 private val reglesEcrites: Map<String, Regle> = mapOf(
+    "aliment-propose" to alimentPropose,
     "confiance" to confiance,
+    "contenu-lu" to contenuLu,
     "conversions" to conversions,
     "dlc" to dlc,
     "ligne-proposee" to ligneProposee,
@@ -25,8 +27,6 @@ private val reglesEcrites: Map<String, Regle> = mapOf(
  * Une règle écrite passe de cette liste à la précédente.
  */
 private val reglesAEcrire: Map<String, String> = mapOf(
-    "aliment-propose" to "B-0032",
-    "contenu-lu" to "B-0032",
     "deplacement" to "B-0036",
     "ordre-des-sorties" to "B-0036",
     "portions-lues" to "B-0036",

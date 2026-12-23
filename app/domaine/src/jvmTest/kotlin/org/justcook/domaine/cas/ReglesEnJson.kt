@@ -29,6 +29,7 @@ import org.justcook.domaine.Mouvement
 import org.justcook.domaine.NatureDlc
 import org.justcook.domaine.Niveau
 import org.justcook.domaine.Origine
+import org.justcook.domaine.ProduitNomme
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.QuantiteSaisie
 import org.justcook.domaine.Resultat
@@ -42,7 +43,9 @@ import org.justcook.domaine.conservationA
 import org.justcook.domaine.convertir
 import org.justcook.domaine.durees
 import org.justcook.domaine.emplacementPropose
+import org.justcook.domaine.lireContenu
 import org.justcook.domaine.peremption
+import org.justcook.domaine.proposer
 import org.justcook.domaine.quantiteProposee
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -122,6 +125,27 @@ internal val ligneProposee: Regle = { entree, _ ->
     )
     val quantite = aliment.quantiteProposee(entree["contenu"]?.jsonObject?.quantitePrecise())
     Sortie.Valeur(JsonObject(mapOf("emplacement" to JsonPrimitive(emplacement.cle), "quantite" to quantite.enJson())))
+}
+
+internal val alimentPropose: Regle = { entree, _ ->
+    entree.champs("produit", "aliments")
+    val cles = entree.getValue("aliments").jsonArray.map { it.jsonObject.texte("cle") }
+    val aliments = entree.getValue("aliments").jsonArray.mapIndexed { rang, aliment -> aliment.jsonObject.alimentNomme(rang) }
+    val proposes = aliments.proposer(entree.objet("produit").produitNomme(), "fr")
+    Sortie.Valeur(
+        JsonObject(
+            mapOf(
+                "certain" to JsonPrimitive(proposes.certain),
+                "aliments" to JsonArray(proposes.aliments.map { id -> JsonPrimitive(cles[aliments.indexOfFirst { it.id == id }]) }),
+            ),
+        ),
+    )
+}
+
+internal val contenuLu: Regle = { entree, _ ->
+    entree.champs("texte", "valeur", "unite")
+    val chiffre = if ("valeur" in entree || "unite" in entree) JsonObject(entree - "texte").quantitePrecise() else null
+    lireContenu(entree["texte"]?.jsonPrimitive?.content, chiffre).enSortie { it.enJson() }
 }
 
 private fun <T> Resultat<T>.enSortie(enJson: (T) -> JsonElement): Sortie = when (this) {
@@ -233,6 +257,26 @@ private fun JsonObject.alimentARanger(): Aliment {
         categorie = texte("categorie"),
         dimension = Dimension.entries.single { it.cle == texte("dimension") },
         mesures = JsonObject(this - setOf("categorie", "dimension", "conservation")).mesuresDeLAliment(),
+    )
+}
+
+/** Un aliment dont le cas ne dit que les noms, le premier affiché, les autres synonymes. */
+private fun JsonObject.alimentNomme(rang: Int): Aliment {
+    champs("cle", "noms")
+    val noms = getValue("noms").jsonArray.map { it.jsonPrimitive.content }
+    return JsonObject(emptyMap()).alimentConserve().copy(
+        id = Uuid.fromLongs(0, rang.toLong()),
+        noms = mapOf("fr" to noms.first()),
+        synonymes = mapOf("fr" to noms.drop(1)),
+    )
+}
+
+private fun JsonObject.produitNomme(): ProduitNomme {
+    champs("nom", "nom_generique", "categories")
+    return ProduitNomme(
+        nom = this["nom"]?.jsonPrimitive?.content,
+        nomGenerique = this["nom_generique"]?.jsonPrimitive?.content,
+        categories = getValue("categories").jsonArray.map { it.jsonPrimitive.content },
     )
 }
 
