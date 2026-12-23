@@ -1,7 +1,7 @@
 <!-- socle: couche=decisions zone=publique -->
 # ADR-0028 — Un aliment livré garde sur l'appareil sa dimension et son conditionnement type ; en changer la dimension demande une autre clé
 
-> statut : acceptée · date : 2026-12-23 · lu : decisions@25011d6b, ADR-0023@545b1ea2, ADR-0025@5375849b, ADR-0027@03c21961, B-0085@7ecb41fd, T-0020@436dca83
+> statut : acceptée · date : 2026-12-23 · lu : decisions@25011d6b, ADR-0023@545b1ea2, ADR-0025@5375849b, ADR-0027@03c21961, B-0085@7ecb41fd, T-0020@436dca83, B-0031@46c99b72, B-0036@f62d84c6
 
 ## Contexte
 
@@ -22,8 +22,9 @@ ne se réécrit pas, restait mêlé pour toujours (B-0085).
 - **Compter autrement un aliment, c'est en livrer un autre**, sous une autre clé :
   l'ancien se retire, et ses lots le gardent (ADR-0027).
 - **Un mouvement ne s'écrit que si le journal entier se calcule avec lui**, à son
-  heure et à la fin, et plus seulement le mouvement seul. Une annulation qui répare
-  un journal reste donc possible.
+  heure et à la fin, et plus seulement le mouvement seul. Une annulation ne répare
+  donc un journal que si elle suffit seule : là où plusieurs mouvements portent une
+  autre unité, chacune est refusée.
 
 ## Alternatives écartées
 
@@ -39,4 +40,6 @@ ne se réécrit pas, restait mêlé pour toujours (B-0085).
 - Une dimension changée sous la même clé ne prend effet que sur les appareils qui ne
   connaissent pas encore l'aliment, sans que rien ne le signale : la spécification du
   référentiel dit la règle.
+- Un aliment ou un produit de l'utilisateur dont l'unité changerait bloquerait encore
+  ses lots : l'écran qui les modifiera devra l'empêcher (B-0031, B-0036).
 - Réversible tant qu'aucun appareil n'a de lots ; ensuite, seule la garde se retire.

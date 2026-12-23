@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0085 — Une version du référentiel qui change la dimension d'un aliment ne rend jamais incalculable le stock de ses lots
 
-> statut : ouvert · origine : J-2026-12-23-A · lu : backlog@fdd719bc
+> statut : fait · origine : J-2026-12-23-A · lu : backlog@fdd719bc · ref : ce commit
 
 Vu par la revue du lot L-0007, par un essai : un lot précis de 300 g, puis une
 version du référentiel qui passe son aliment de `masse` à `piece`. Le stock se
@@ -16,5 +16,5 @@ en niveau, jusqu'à ce qu'il le retrouve.
 
 ## Satisfait quand
 
-- [ ] aucune version du référentiel ne rend incalculable le stock d'un lot déjà saisi
-- [ ] un ajustement ne s'écrit pas s'il laisse le journal incalculable
+- [x] aucune version du référentiel ne rend incalculable le stock d'un lot déjà saisi
+- [x] un ajustement ne s'écrit pas s'il laisse le journal incalculable
