@@ -6,3 +6,14 @@
 Le code de la vue du stock (B-0036), dont la spécification est approuvée : le dernier écran
 du premier essai (JA-0006). Du domaine à l'écran, chaque tâche s'appuie sur celle d'avant,
 une par commit.
+
+## Revues
+
+### Passe 1 — 2026-12-23
+
+Commits : c4569bf..c1f7064
+- Bloquant : un nombre puis une date réglés dans la même seconde : le premier se perdait sans un mot.
+- Bloquant : « Annuler », sous le message, plantait quand l'ajout du paquet venait d'être annulé dans son histoire.
+- Bloquant : changer d'aliment perdait ce qui dépassait la quantité rangée, et l'annuler ne le rendait pas.
+- Bloquant : un avocat, puis un filet de trois, s'affichaient « ×2 » au lieu de 4.
+- Ouvre : rien

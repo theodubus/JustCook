@@ -28,7 +28,6 @@ import org.justcook.domaine.conservationA
 import org.justcook.domaine.deplacer
 import org.justcook.domaine.emballage
 import org.justcook.domaine.enPaquet
-import org.justcook.domaine.estEntame
 import org.justcook.domaine.lotRelu
 import org.justcook.domaine.paquetsDemandes
 import org.justcook.domaine.quantiteProposee
@@ -98,14 +97,19 @@ fun Stockage.noter(ecritures: List<Ecriture>, heure: Instant, fuseau: TimeZone):
 
 /**
  * Annule des mouvements, tout de suite ou plus tard : le stock, l'ouverture et
- * la confiance redeviennent ceux d'avant. Sans son ajout, un paquet n'est plus là.
+ * la confiance redeviennent ceux d'avant. Sans son ajout, un paquet n'est plus
+ * là, et n'a plus rien à relire.
  */
 fun Stockage.annuler(notes: List<MouvementNote>, heure: Instant, fuseau: TimeZone) = base.transaction {
     val auteur = auteur(heure)
     for ((lotId, mouvementId) in notes) {
         val annule = journal(lotId).single { it.mouvement.id == mouvementId }.mouvement
         ecrire(Mouvement.Annulation(Uuid.generateV7().toString(), heure, mouvementId), lotId, Source.SAISIE, auteur, heure)
-        if (annule is Mouvement.Ajout) supprimer(lotConnu(lotId), heure) else relire(lotId, heure, fuseau)
+        val lot = lotConnu(lotId)
+        when {
+            annule is Mouvement.Ajout -> supprimer(lot, heure)
+            lot.versions.supprimeLe == null -> relire(lotId, heure, fuseau)
+        }
     }
 }
 
@@ -203,7 +207,7 @@ private fun Stockage.remplacer(anciens: List<Paquet>, neufs: List<Paquet>, heure
         val reste = neuf.reste
         enregistrer(lot)
         ecrire(Mouvement.Ajout(nouvelId(), entree.mouvement.horodatage, neuf.range), lot.id, entree.source, auteur, heure)
-        if (reste != null && estEntame(neuf.range, reste)) {
+        if (reste != null && reste != neuf.range) {
             val constate = lot.ouvertLe?.atStartOfDayIn(fuseau)?.coerceIn(entree.mouvement.horodatage, lot.confirmeLe) ?: lot.confirmeLe
             ecrire(Mouvement.Ajustement(nouvelId(), constate, reste), lot.id, Source.SAISIE, auteur, heure)
         }

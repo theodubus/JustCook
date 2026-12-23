@@ -23,14 +23,16 @@ data class Paquet(
     val confiance: Confiance,
     val demiVieJours: Double,
     val cher: Boolean,
+    /** Aucun paquet de sa ligne ne se compte : une pièce, une salade, y a donc un état. */
+    val seul: Boolean = true,
 ) {
     /** Ce que vaut une de ses pièces, s'il se compte. */
-    val taille: Double? get() = tailleDUnePiece(aliment.dimension, range, produit?.unitesParPaquet)
+    val taille: Double? get() = tailleDUnePiece(aliment.dimension, range, produit?.unitesParPaquet, seule = seul && !reste.plusDUne())
 
     val entame: Boolean get() = lot.ouvertLe != null || reste != null && estEntame(range, reste)
 
     val affiche: Reste
-        get() = resteAffiche(aliment.dimension, range, checkNotNull(reste) { "paquet épuisé" }, lot.ouvertLe != null, produit?.unitesParPaquet)
+        get() = resteAffiche(aliment.dimension, range, checkNotNull(reste) { "paquet épuisé" }, lot.ouvertLe != null, produit?.unitesParPaquet, seul)
 }
 
 /** Ce qui réunit des paquets sur une ligne : le même aliment, le même produit, le même emplacement. */
@@ -99,7 +101,7 @@ private val A_FINIR = listOf(EtatDlc.PRESSE, EtatDlc.DOUTEUX)
 /** Range les paquets en lignes, nommées dans [langue]. */
 fun List<Paquet>.vueDuStock(langue: String): VueDuStock {
     val lignes = filter { it.reste != null }.groupBy { it.lot.cleDeLigne() }.values
-        .map { LigneDeStock(it.first().aliment.nom(langue), it.sortedWith(PREMIER_A_FINIR)) }
+        .map { LigneDeStock(it.first().aliment.nom(langue), it.comptesEnsemble().sortedWith(PREMIER_A_FINIR)) }
         .avecLesMarques()
     val (aFinir, autres) = lignes.partition { it.etatDlc in A_FINIR }
     return VueDuStock(
@@ -109,6 +111,9 @@ fun List<Paquet>.vueDuStock(langue: String): VueDuStock {
         }.filterValues { it.isNotEmpty() },
     )
 }
+
+/** Un avocat, puis un filet de trois : la ligne en compte quatre. */
+private fun List<Paquet>.comptesEnsemble(): List<Paquet> = if (asSequence().any { it.taille != null }) map { it.copy(seul = false) } else this
 
 private fun List<LigneDeStock>.avecLesMarques(): List<LigneDeStock> {
     val produitsParNom = groupBy({ it.nom }, { it.cle.produitId }).mapValues { it.value.distinct().size }
