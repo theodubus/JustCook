@@ -5,7 +5,8 @@
 
 Théo retient d'essayer l'app au milieu de la phase 1, sans attendre la porte 1
 (D-0047). C'est un arrêt pour l'écouter, pas une version au rabais (F-0007).
-La séance se propose par une demande (C-0009@f015ca2a).
+La séance se propose par une demande (C-0009@f015ca2a). Elle réunit la mesure des
+tickets (T-0010) et cet essai (D-0056).
 
 ## Satisfait quand
 

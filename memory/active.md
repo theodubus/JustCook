@@ -5,16 +5,16 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-Aucun lot en cours. L-0007 et L-0008 sont clos, sur une même pull request, qui ne
-se fusionne qu'une fois D-0055 répondue. Le dépôt est public.
+Aucun lot en cours. L-0007 et L-0008 sont sur la pull request 23, que l'agent
+fusionne à CI verte (D-0055 répondue). Le dépôt est public.
 
 ## Prochaines étapes
 
-- La suite du premier essai (JA-0006) attend Théo : la première suggestion de la
-  revue de cap (J-2026-12-23-C) écrirait tout de suite les spécifications de
-  l'écran de validation, du code-barres et de la vue du stock.
+- L-0009 : les spécifications de l'écran de validation, du code-barres et de la vue du
+  stock, sans attendre la mesure des tickets (D-0056). Commencer par T-0023 : demander
+  à Théo l'intention, dans la conversation, puis écrire et faire approuver.
 - T-0010 : à son retour, après le 29 décembre, Théo lance l'app d'essai et colle
-  son relevé ; le consigner au journal, puis B-0081 dit la suite. Une correction
+  son relevé, dans la même séance que le premier essai (B-0082). Une correction
   de l'app se fait sur `proto/essai-lecture`, qui ne se fusionne pas.
 - Le premier écran qui ouvre la base (B-0031) l'éprouvera sur un téléphone, et y
   mesurera le temps d'ouverture (ADR-0027).
