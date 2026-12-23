@@ -8,7 +8,9 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 - Le code du premier essai est dans main : ranger (L-0010), scanner (L-0011), voir et
   corriger son stock (L-0012), relus tous les trois.
 - La CI refuse un texte écrit en dur dans un écran (L-0014, ADR-0036).
-- Aucune tâche prête n'est à l'agent : la suite attend le premier essai.
+- La revue de cap est tenue (J-2026-12-23-AL) : ses trois suggestions attendent Théo. La
+  première décide du lot suivant : les mesures (B-0038), puis la couche d'IA (B-0030), avant
+  l'essai. Rien d'autre n'est prêt.
 
 ## Prochaines étapes
 
