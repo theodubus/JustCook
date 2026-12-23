@@ -112,7 +112,8 @@ class ProduitsLusTest {
     @Test
     fun un_produit_hesitant_se_nomme_d_un_appui() {
         lire(fiche("Tartine du matin", "Beurres doux", "Beurres demi-sel"))
-
+        // « Quel aliment ? » sert déjà de titre avant que la fiche arrive.
+        regle.attendre("Tartine du matin")
         regle.attendre(texte("fiche_quel_aliment"))
         regle.onNodeWithText("Tartine du matin").assertIsDisplayed()
         regle.onNodeWithText("Beurre demi-sel").assertIsDisplayed()
@@ -126,6 +127,8 @@ class ProduitsLusTest {
     @Test
     fun un_aliment_que_l_app_n_a_pas_se_cree_en_deux_appuis() {
         lire(fiche("Cheddar en tranches", "Cheddars"))
+        // « Quel aliment ? » sert déjà de titre avant que la fiche arrive.
+        regle.attendre("Cheddar en tranches")
         regle.attendre(texte("fiche_quel_aliment"))
         toucher(texte("recherche_aliment"))
         regle.onNode(hasSetTextAction()).performTextInput("cheddar")
