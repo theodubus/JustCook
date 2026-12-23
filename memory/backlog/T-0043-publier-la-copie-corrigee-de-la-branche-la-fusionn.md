@@ -15,7 +15,7 @@ Rien ne se pousse sur la branche neuve avant que la copie soit entière et véri
 
 ## Fait quand
 
-- [ ] `git diff` entre la copie et `claude/exciting-mccarthy-uu1qsn` est vide
-- [ ] `python3 .socle/socle ci --base origin/main --no-selftest` passe sur la copie, avant son premier push
+- [x] `git diff` entre la copie et `claude/exciting-mccarthy-uu1qsn` est vide
+- [x] `python3 .socle/socle ci --base origin/main --no-selftest` passe sur la copie, avant son premier push
 - [ ] sa pull request est fusionnée, la CI verte, et la CI de main vérifiée ensuite
 - [ ] Théo a le lien de la 26, à fermer ; la 25 s'est fermée seule, ou il a aussi le sien

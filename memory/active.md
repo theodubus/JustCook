@@ -6,13 +6,16 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 ## En cours
 
 - Le code du premier essai est complet : ranger (L-0010), scanner (L-0011), voir et corriger
-  son stock (L-0012), relus tous les trois. La pull request 26 les porte.
+  son stock (L-0012), relus tous les trois. La branche `claude/premier-essai` le porte vers
+  main, à la place de la pull request 26 (D-0066, T-0043).
 
 ## Prochaines étapes
 
-- T-0043 : la pull request 26 est bloquée par le découpage du commit add5a25ce5. Théo a
-  validé D-0066 : publier la copie corrigée sur `claude/premier-essai`, et la fusionner ; si
-  la session cloud refuse la fusion, Théo l'autorise ou la fait.
+- T-0043 : une fois la pull request de `claude/premier-essai` fusionnée et la CI de main
+  verte, la clore ; Théo ferme la 26. Plus rien ne se pousse sur
+  `claude/exciting-mccarthy-uu1qsn`, que son commit add5a25ce5 bloque.
+- L-0014, à mener sur une branche neuve partie de main : T-0044, la CI refuse un texte écrit
+  en dur dans un écran.
 - L-0013 : reste la demande de la séance (T-0042), au retour de Théo, vers le 29 décembre,
   avec l'APK et `docs/essais/premier-essai.md`. T-0010 s'y joint ; son app d'essai est sur
   `proto/essai-lecture`, jamais fusionnée.
