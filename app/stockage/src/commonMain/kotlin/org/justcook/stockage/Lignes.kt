@@ -100,6 +100,8 @@ internal fun Lot.enLigne() = LigneLot(
     ouvert_le = ouvertLe,
     confirme_le = confirmeLe,
     confirme_par = confirmePar,
+    garde_depuis = gardeDepuis,
+    question_le = questionLe,
 )
 
 internal fun LigneLot.enLot() = Lot(
@@ -114,6 +116,8 @@ internal fun LigneLot.enLot() = Lot(
     ouvertLe = ouvert_le,
     confirmeLe = confirme_le,
     confirmePar = confirme_par,
+    gardeDepuis = garde_depuis,
+    questionLe = question_le,
 )
 
 internal fun Foyer.enLigne() =

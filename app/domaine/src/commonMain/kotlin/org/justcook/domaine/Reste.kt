@@ -37,7 +37,7 @@ fun tailleDUnePiece(dimension: Dimension, range: Quantite, portions: Int?): Doub
 internal fun Precise.enPieces(taille: Double): Int = ceil(valeur / taille - NEGLIGEABLE).toInt()
 
 /** Ce [reste] est-il moins que ce qui a été [range] ? */
-internal fun estEntame(range: Quantite, reste: Quantite): Boolean = when (reste) {
+fun estEntame(range: Quantite, reste: Quantite): Boolean = when (reste) {
     is Quantite.EnNiveau -> reste.niveau != Niveau.PLEIN
     is Precise -> range is Precise && reste.valeur < range.valeur - NEGLIGEABLE
 }

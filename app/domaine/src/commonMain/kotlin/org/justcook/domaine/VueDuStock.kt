@@ -134,3 +134,33 @@ fun joursDeSortie(journaux: Collection<Set<Mouvement>>, heure: Instant, fuseau: 
     journaux.flatMap { it.passes(heure).comptes() }
         .filter { it is Mouvement.Sortie && it.horodatage > heure - USAGE_RECENT }
         .distinctBy { it.horodatage.toLocalDateTime(fuseau).date }.size
+
+/**
+ * Le paquet que ce lot fait à [heure], d'après son [journal] ; rien s'il ne se
+ * calcule pas, ou qu'aucun ajout ne compte plus.
+ */
+fun Lot.enPaquet(
+    aliment: Aliment,
+    produit: Produit?,
+    journal: Set<Mouvement>,
+    conservation: Resultat<Conservation>,
+    categories: List<Categorie>,
+    heure: Instant,
+    fuseau: TimeZone,
+): Paquet? {
+    val mode = mode(aliment, produit)
+    val range = rangeDans(mode, journal, heure) ?: return null
+    val stock = calculerStock(mode, journal, heure) as? Resultat.Valeur ?: return null
+    val demiVie = categories.demiVieJours(aliment.categorie, emplacement)
+    return Paquet(
+        lot = this,
+        aliment = aliment,
+        produit = produit,
+        range = range,
+        reste = stock.valeur.quantite,
+        peremption = (peremption(journal, conservation, heure, fuseau) as? Resultat.Valeur)?.valeur,
+        confiance = calculerConfiance(confirmeLe, confirmePar, demiVie, heure),
+        demiVieJours = demiVie,
+        cher = categories.asSequence().any { it.cle == aliment.categorie && it.chere },
+    )
+}

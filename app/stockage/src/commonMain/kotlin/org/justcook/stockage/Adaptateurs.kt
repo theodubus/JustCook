@@ -242,6 +242,8 @@ internal fun ouvrirBase(pilote: SqlDriver) = Base(
         ouvert_leAdapter = date,
         confirme_leAdapter = instant,
         confirme_parAdapter = source,
+        garde_depuisAdapter = date,
+        question_leAdapter = date,
     ),
     membreAdapter = Membre.Adapter(
         idAdapter = uuid,

@@ -21,6 +21,9 @@ CREATE TABLE lot (
     ouvert_le TEXT AS LocalDate,
     confirme_le TEXT AS Instant NOT NULL,
     confirme_par TEXT AS Source NOT NULL,
+    -- Une colonne neuve se place ici, où une base migrée l'ajoute.
+    garde_depuis TEXT AS LocalDate,
+    question_le TEXT AS LocalDate,
     CHECK ((dlc IS NULL) = (dlc_nature IS NULL))
 );
 
@@ -36,3 +39,8 @@ SELECT * FROM lot WHERE supprime_le IS NULL;
 
 parAliment:
 SELECT * FROM lot WHERE aliment_id = ? AND supprime_le IS NULL;
+
+-- Les supprimés comptent aussi : une liste ne se refait pas parce qu'un de ses
+-- produits a disparu.
+demandesLe:
+SELECT count(*) FROM lot WHERE question_le = ?;

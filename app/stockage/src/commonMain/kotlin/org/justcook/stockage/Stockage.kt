@@ -69,7 +69,9 @@ class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
         aliment.conservationA(emplacement, alimentType(aliment))
 
     /** L'aliment type de la catégorie de [aliment], dont un aliment créé prend les durées. */
-    internal fun alimentType(aliment: Aliment): Aliment? = referentiel.alimentType(aliment.categorie)?.let(::aliment)
+    internal fun alimentType(aliment: Aliment): Aliment? = idDeLAlimentType(aliment)?.let(::aliment)
+
+    internal fun idDeLAlimentType(aliment: Aliment): Uuid? = referentiel.alimentType(aliment.categorie)
 
     /** Les familles d'aliments, entre lesquelles l'utilisateur range ceux qu'il crée. */
     fun categories(): List<Categorie> = referentiel.categories

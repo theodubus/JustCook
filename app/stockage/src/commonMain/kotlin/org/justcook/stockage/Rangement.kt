@@ -93,7 +93,7 @@ private fun Stockage.rangerLigne(ligne: LigneARanger, rangement: Rangement, aute
  * autre unité qu'avant, il devient un autre produit : l'ancien, daté, reste à
  * ses lots, dont le stock se calcule avec son contenu (ADR-0028).
  */
-private fun Stockage.enregistrerProduit(emballage: Emballage, alimentId: Uuid, quantite: Quantite, versions: Versions): Uuid {
+internal fun Stockage.enregistrerProduit(emballage: Emballage, alimentId: Uuid, quantite: Quantite, versions: Versions): Uuid {
     val lu = emballage.copy(conditionnement = quantite as? Precise).enProduit(Uuid.generateV7(), versions, alimentId)
     val ancien = produitParCode(emballage.codeBarres)
     val memeUnite = ancien != null && ancien.conditionnement?.unite == lu.conditionnement?.unite
@@ -119,7 +119,7 @@ fun Stockage.annuler(fait: RangementFait, heure: Instant): ListeARanger = base.t
     listeEnCours().reprendre(fait.liste).also(::garder)
 }
 
-private fun Stockage.ecrire(mouvement: Mouvement, lotId: Uuid, source: Source, auteur: Auteur, heure: Instant) {
+internal fun Stockage.ecrire(mouvement: Mouvement, lotId: Uuid, source: Source, auteur: Auteur, heure: Instant) {
     val refus = ajouter(MouvementDuJournal(lotId, mouvement, source, auteur.membreId, auteur.appareilId, enregistreLe = heure))
     check(refus == null) { "mouvement refusé : $refus" }
 }

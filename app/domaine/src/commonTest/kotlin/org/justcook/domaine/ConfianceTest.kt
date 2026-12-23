@@ -36,6 +36,7 @@ class ConfianceTest {
         assertEquals(3.0, categories.demiVieJours("volaille", Emplacement.FRIGO))
         assertEquals(3.0, categories.demiVieJours("volaille", Emplacement.PLACARD))
         assertEquals(90.0, categories.demiVieJours("volaille", Emplacement.CONGELATEUR))
-        assertFailsWith<IllegalStateException> { categories.demiVieJours("inconnue", Emplacement.FRIGO) }
+        // Une catégorie retirée par une version plus récente ne bloque pas le stock.
+        assertEquals(3.0, categories.drop(1).demiVieJours("volaille", Emplacement.FRIGO))
     }
 }

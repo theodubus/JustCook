@@ -258,7 +258,8 @@ Leurs cas sont dans [deplacement.cas.json](deplacement.cas.json).
 | Plus là | une consommation de tout ce qui reste |
 | Un nombre plus petit | une consommation de la différence ; elle n'ouvre rien |
 | Pas entamé | un ajustement à ce qui a été rangé ; l'ouverture s'efface |
-| Un nombre plus grand, une quantité tapée | un ajustement |
+| Un nombre plus grand, une quantité tapée | un ajustement ; une quantité tapée sous ce qui a été rangé ouvre le paquet, comme « entamé » |
+| Un autre emplacement, une autre date | aucun mouvement : le lot change, et se confirme à cette heure |
 
 - La source est `saisie`, ou `reconciliation` pour ce que l'app a demandé ; le paquet est
   confirmé à cette heure.

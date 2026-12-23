@@ -1,0 +1,4 @@
+import kotlinx.datetime.LocalDate;
+
+ALTER TABLE lot ADD COLUMN garde_depuis TEXT AS LocalDate;
+ALTER TABLE lot ADD COLUMN question_le TEXT AS LocalDate;

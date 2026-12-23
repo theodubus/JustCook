@@ -133,8 +133,9 @@ paths = ["docs/specs/*.md"]
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/DateDite.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Defileurs.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Deplacement.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Ecritures.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Emplacement.kt" = { max = 0 }
-"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Entites.kt" = { max = 22, reason = "mesuré le 2026-12-23 : 22 survivant(s), des accesseurs que seuls les tests du stockage relisent" }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Entites.kt" = { max = 13, reason = "mesuré le 2026-12-23 : 13 survivant(s), des accesseurs que seuls les tests du stockage relisent" }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/LigneProposee.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/ListeARanger.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Peremption.kt" = { max = 0 }
@@ -145,6 +146,7 @@ paths = ["docs/specs/*.md"]
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Reste.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Resultat.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Stock.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/StockDuJour.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/VueDuStock.kt" = { max = 0 }
 "src/cas_essai/verificateur.py" = { max = 0 }
 "src/banc_ia/corpus.py" = { max = 0 }
