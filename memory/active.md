@@ -14,8 +14,8 @@ attendre la mesure des tickets (D-0056).
 - T-0025 : écrite, avec sa maquette (https://claude.ai/artifact/EtC9MoRMgo2PWFC4Pe1MY2) ;
   elle attend la réponse de Théo à D-0063.
 
-En attendant, le code de l'écran de validation (B-0031), dont la spécification est
-approuvée, se découpe en tâches et commence.
+L-0010, le code de l'écran de validation, est clos, sur la pull request 25, que D-0063
+retient. Ensuite, L-0011 : la saisie par code-barres, sur la même pull request.
 
 ## Prochaines étapes
 
@@ -23,8 +23,8 @@ approuvée, se découpe en tâches et commence.
 - T-0010 : après le 29 décembre, Théo lance l'app d'essai et colle son relevé, dans la
   séance du premier essai (B-0082). L'app se corrige sur `proto/essai-lecture`, jamais
   fusionnée.
-- Le premier écran qui ouvre la base (B-0031) l'éprouvera sur un téléphone, et y
-  mesurera le temps d'ouverture (ADR-0027).
+- Au premier essai : relever le temps d'ouverture que l'accueil affiche (ADR-0027), et
+  compter les gestes de l'écran de validation (B-0031).
 - B-0017 et B-0074 : Théo envoie tickets et photos, par petits lots s'il
   veut ; les masquer, les annoter, les lui faire relire avant le commit.
 - L'environnement « Default » laisse passer dl.google.com et fdc.nal.usda.gov ;

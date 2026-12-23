@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0036 — Livrer la vue du stock, la correction et les questions de réconciliation
 
-> statut : ouvert · origine : B-0011 · après : B-0028, B-0031, B-0027 · lu : backlog@4eb72722, B-0010@3c15cd69, B-0011@1d2f2202, B-0027@fa1f4c2a, B-0028@edf4bfc0, B-0031@9bec4c33
+> statut : ouvert · origine : B-0011 · après : B-0028, B-0027 · lu : backlog@4eb72722, B-0010@3c15cd69, B-0011@1d2f2202, B-0027@fa1f4c2a, B-0028@edf4bfc0, B-0031@9bec4c33
 
 Le stock par emplacement, ce qui presse, ce qui est douteux, et les petites questions.
 
