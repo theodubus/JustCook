@@ -5,10 +5,13 @@
 
 Le stock par emplacement, ce qui presse, ce qui est douteux, et les petites questions.
 
+Le code est livré par L-0012. Reste à compter ses gestes sur un téléphone, au premier essai
+(B-0082).
+
 ## Satisfait quand
 
 - [x] la spécification de la fonction, sous docs/specs, approuvée par Théo par une demande avant tout code
-- [ ] toute saisie se corrige ou s'annule, et le stock se recalcule depuis le journal
-- [ ] une liste par jour, de cinq produits au plus, à l'ouverture de l'app (D-0064@29e13595), jamais par notification (D-0023)
+- [x] toute saisie se corrige ou s'annule, et le stock se recalcule depuis le journal
+- [x] une liste par jour, de cinq produits au plus, à l'ouverture de l'app (D-0064@29e13595), jamais par notification (D-0023)
 - [ ] le parcours principal a son nombre de gestes mesuré et noté dans sa spécification (règle R1)
 - [ ] la CI est verte et la PR relue
