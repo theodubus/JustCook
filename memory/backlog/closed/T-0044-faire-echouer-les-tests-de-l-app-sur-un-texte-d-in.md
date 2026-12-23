@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # T-0044 — Faire échouer les tests de l'app sur un texte d'interface écrit hors du catalogue
 
-> statut : ouvert · origine : J-2026-12-23-AH · besoin : B-0079 · lu : backlog@f8f56ef7
+> statut : fait · origine : J-2026-12-23-AH · besoin : B-0079 · lu : backlog@f8f56ef7 · ref : J-2026-12-23-AJ
 
 ADR-0011 veut que tout texte affiché vienne du catalogue, et rien ne le vérifie. Un contrôle
 des sources du module `ecrans`, lancé par `./gradlew test` comme `verifierPurete` l'est pour
@@ -15,6 +15,6 @@ le domaine, le ferait.
 
 ## Fait quand
 
-- [ ] un texte en dur ajouté à un écran, visible ou lu par un lecteur d'écran, fait échouer `./gradlew test`, essai à l'appui
-- [ ] les écrans existants passent, sans exception qui cache un vrai texte
-- [ ] ce que le contrôle ne voit pas est écrit dans sa décision
+- [x] un texte en dur ajouté à un écran, visible ou lu par un lecteur d'écran, fait échouer `./gradlew test`, essai à l'appui
+- [x] les écrans existants passent, sans exception qui cache un vrai texte
+- [x] ce que le contrôle ne voit pas est écrit dans sa décision

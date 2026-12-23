@@ -38,6 +38,11 @@ kotlin {
     }
 }
 
+// TextesEnDurTest relit les sources des deux modules qui affichent (ADR-0036).
+tasks.withType<Test>().configureEach {
+    inputs.files(fileTree("src"), fileTree("../android/src/main")).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 compose.resources {
     packageOfResClass = "org.justcook.ecrans.ressources"
 }
