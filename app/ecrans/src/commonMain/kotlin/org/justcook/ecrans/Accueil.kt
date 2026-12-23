@@ -18,6 +18,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -31,11 +32,13 @@ import org.justcook.ecrans.ressources.accueil_ajouter
 import org.justcook.ecrans.ressources.accueil_ouverture
 import org.justcook.ecrans.ressources.accueil_question
 import org.justcook.ecrans.ressources.accueil_reprendre
+import org.justcook.ecrans.ressources.accueil_scanner
 import org.justcook.ecrans.ressources.accueil_stock_vide
 import org.justcook.ecrans.ressources.accueil_titre
 import org.justcook.ecrans.ressources.aliment_en_nombre
 import org.justcook.ecrans.ressources.annuler
 import org.justcook.ecrans.ressources.ranges
+import org.justcook.ecrans.ressources.reglages_titre
 
 /** Le premier écran. Tout texte vient du catalogue (ADR-0011). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,16 +55,25 @@ internal fun Accueil(saisie: Saisie) {
         }
     }
     Scaffold(
-        topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(Res.string.accueil_titre)) }) },
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(Res.string.accueil_titre)) },
+                actions = { TextButton(onClick = saisie::ouvrirReglages) { Text(stringResource(Res.string.reglages_titre)) } },
+            )
+        },
         snackbarHost = { SnackbarHost(messages) },
         bottomBar = {
             val enCours = saisie.liste.lignes.size
-            Button(
-                onClick = saisie::ajouter,
-                enabled = saisie.ouverture != null,
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-            ) {
-                Text(if (enCours == 0) stringResource(Res.string.accueil_ajouter) else pluralStringResource(Res.plurals.accueil_reprendre, enCours, enCours))
+            val ouverte = saisie.ouverture != null
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
+                Button(onClick = saisie::scanner, enabled = ouverte, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (enCours == 0) stringResource(Res.string.accueil_scanner) else pluralStringResource(Res.plurals.accueil_reprendre, enCours, enCours))
+                }
+                if (enCours == 0) {
+                    TextButton(onClick = saisie::ajouter, enabled = ouverte, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(Res.string.accueil_ajouter))
+                    }
+                }
             }
         },
     ) { marges ->

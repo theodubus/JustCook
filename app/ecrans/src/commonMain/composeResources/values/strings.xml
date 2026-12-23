@@ -8,7 +8,8 @@
     <string name="accueil_titre">JustCook</string>
     <string name="accueil_question">Qu’est-ce qu’on mange ce soir ?</string>
     <string name="accueil_stock_vide">Ton stock est vide pour l’instant.</string>
-    <string name="accueil_ajouter">Ajouter des produits</string>
+    <string name="accueil_scanner">Scanner</string>
+    <string name="accueil_ajouter">Ajouter sans code-barres</string>
     <plurals name="accueil_reprendre">
         <item quantity="one">Reprendre la liste, %1$d ligne</item>
         <item quantity="other">Reprendre la liste, %1$d lignes</item>
@@ -29,7 +30,9 @@
 
     <string name="liste_titre">À ranger</string>
     <string name="liste_sans_code_barres">Sans code-barres</string>
-    <string name="liste_vide">La liste est vide.</string>
+    <string name="liste_vide">Passe un produit devant la caméra.</string>
+    <string name="camera_refusee">L’app n’a pas accès à la caméra. Tu peux quand même ajouter tes produits sans code-barres.</string>
+    <string name="camera_autoriser">Autoriser la caméra</string>
     <string name="liste_vider">Vider</string>
     <string name="liste_vider_question">Vider la liste ?</string>
     <string name="liste_vider_effet">Rien de ce qu’elle contient ne sera rangé.</string>
@@ -40,6 +43,7 @@
 
     <string name="fiche_corriger">Corriger</string>
     <string name="fiche_quel_aliment">Quel aliment ?</string>
+    <string name="fiche_autre_aliment">Un autre aliment</string>
     <string name="fiche_changer_aliment">Changer l’aliment</string>
     <string name="fiche_retirer">Retirer</string>
     <string name="fiche_contenu_inconnu">Ajouter le contenu</string>
@@ -53,8 +57,22 @@
     <string name="fiche_pas_d_estimation">pas d’estimation</string>
     <string name="fiche_revenir_a_l_estimation">Revenir à l’estimation</string>
 
+    <string name="fiche_recherche">Recherche du produit…</string>
+    <string name="fiche_attente_du_reseau">En attente du réseau</string>
+    <string name="open_food_facts">Open Food Facts</string>
+    <string name="fiche_source">Produit lu dans Open Food Facts, sous licence ODbL.</string>
+    <string name="fiche_source_page">Voir sa page</string>
+    <string name="fiche_source_licence">Lire la licence</string>
+
+    <string name="reglages_titre">Réglages</string>
+    <string name="reglages_sorties">Ce qui sort du téléphone</string>
+    <string name="reglages_open_food_facts_envoi">Quand tu scannes un produit que l’app ne connaît pas, son code-barres part vers cette base libre, qui rend son nom, sa marque et son contenu. L’app donne aussi son propre nom, sa version et l’adresse de son code. Rien d’autre ne part : ni compte, ni identifiant.</string>
+    <string name="reglages_open_food_facts_coupe">Si tu le coupes, l’app te demande l’aliment de chaque produit nouveau.</string>
+
     <string name="recherche_aliment">Chercher un aliment</string>
     <string name="recherche_rien">Aucun aliment de ce nom.</string>
+    <string name="recherche_creer">Créer « %1$s »</string>
+    <string name="creation_titre">« %1$s », c’est quoi ?</string>
 
     <string name="deux_details">%1$s · %2$s</string>
     <string name="nombre_virgule">,</string>

@@ -110,6 +110,101 @@ class ListeARangerTest {
     }
 
     @Test
+    fun deux_codes_propres_au_magasin_font_deux_lignes_a_nommer() {
+        fun pesee(rang: Int) = LigneARanger(id(rang), alimentId = null, acheteLe = aujourdhui)
+
+        assertEquals(listOf(id(11) to 1, id(10) to 1), ListeARanger().lire(pesee(10)).lire(pesee(11)).enBref())
+    }
+
+    private fun neuve(rang: Int, code: String) =
+        LigneARanger(id(rang), alimentId = null, emballage = Emballage(code), acheteLe = aujourdhui, aChercher = true)
+
+    private val fiche = ReponseSurUnProduit.Trouve(
+        Emballage("1", "Une marque", "Beurre de baratte", Precise(250.0, gramme), off = FicheOpenFoodFacts("1", hier)),
+        ProduitNomme("Beurre de baratte"),
+    )
+
+    @Test
+    fun les_codes_se_cherchent_une_fois_chacun_le_plus_ancien_d_abord() {
+        val datee = neuve(12, "2").copy(dateCorrigee = aujourdhui)
+        val liste = ListeARanger(listOf(neuve(13, "3"), neuve(14, "2"), plaquette(15, "4"), datee, neuve(11, "1")))
+
+        assertEquals(listOf("1", "2", "3"), liste.codesAChercher)
+        assertEquals(listOf("1", "3"), liste.sansFiche("2").codesAChercher)
+        assertEquals(liste.lignes.map { it.id }, liste.sansFiche("2").lignes.map { it.id })
+    }
+
+    @Test
+    fun une_fiche_trouvee_complete_ses_lignes_et_elles_seules() {
+        val datee = neuve(12, "1").copy(dateCorrigee = aujourdhui)
+        val liste = ListeARanger(listOf(neuve(11, "1"), datee, neuve(13, "2")))
+
+        val certaine = liste.completer(fiche, AlimentsProposes(listOf(beurre.aliment.id), certain = true))
+        assertEquals(listOf(beurre.aliment.id, beurre.aliment.id, null), certaine.lignes.map { it.alimentId })
+        assertEquals(listOf(fiche.emballage, fiche.emballage, Emballage("2")), certaine.lignes.map { it.emballage })
+        assertEquals(listOf("2"), certaine.codesAChercher)
+        assertEquals(aujourdhui, certaine.lignes[1].dateCorrigee)
+
+        val choix = listOf(beurre.aliment.id, lait.aliment.id)
+        val hesitante = liste.completer(fiche, AlimentsProposes(choix, certain = false)).lignes.first()
+        assertEquals(null to choix, hesitante.alimentId to hesitante.choix)
+        assertEquals("Beurre de baratte", fiche.noms.nom)
+    }
+
+    @Test
+    fun une_fiche_trouvee_ne_change_pas_l_aliment_donne_par_l_utilisateur() {
+        val nommee = ListeARanger(listOf(neuve(11, "1").copy(alimentId = lait.aliment.id)))
+        val proposes = AlimentsProposes(listOf(beurre.aliment.id), certain = true)
+
+        val completee = nommee.completer(fiche, proposes)
+        assertEquals(lait.aliment.id to fiche.emballage, completee.lignes.single().let { it.alimentId to it.emballage })
+
+        // Une réponse arrivée deux fois, ou après une autre, ne change plus rien.
+        assertEquals(completee, completee.completer(fiche.copy(emballage = Emballage("1")), proposes))
+    }
+
+    @Test
+    fun un_paquet_de_plus_prend_le_nom_que_la_liste_connait_deja() {
+        val nommee = plaquette(10).copy(dateCorrigee = LocalDate(2027, 1, 5), choix = listOf(lait.aliment.id))
+
+        val seconde = ListeARanger(listOf(nommee)).lire(neuve(11, "1")).lignes.first()
+        assertEquals(plaquette(11).copy(choix = listOf(lait.aliment.id)), seconde)
+    }
+
+    @Test
+    fun nommer_une_ligne_nomme_celles_du_meme_code_qui_attendent() {
+        val pesee = LigneARanger(id(14), alimentId = null, acheteLe = aujourdhui)
+        val liste = ListeARanger(listOf(neuve(11, "1"), neuve(12, "1"), plaquette(13, "1"), neuve(15, "2"), pesee, pesee.copy(id = id(16))))
+
+        fun nommes(id: Int) = liste.nommer(id(id), lait.aliment.id).lignes.map { it.alimentId }
+        val (l, b) = lait.aliment.id to beurre.aliment.id
+        assertEquals(listOf(l, l, b, null, null, null), nommes(11))
+        assertEquals(listOf(l, l, l, null, null, null), nommes(13))
+        assertEquals(listOf(null, null, b, null, l, null), nommes(14))
+        assertEquals(liste, liste.nommer(id(99), lait.aliment.id))
+    }
+
+    @Test
+    fun annuler_garde_le_nom_donne_entre_temps_et_ne_rend_pas_une_ligne_retiree() {
+        val rangee = plaquette(10)
+        val avant = ListeARanger(listOf(neuve(11, "1"), rangee, neuve(12, "2")), ouverte = id(10))
+        val depuis = avant.rangee().nommer(id(11), lait.aliment.id).retirer(id(12)).lire(neuve(13, "3"))
+
+        val rendue = depuis.reprendre(avant)
+
+        assertEquals(listOf(neuve(13, "3"), neuve(11, "1").copy(alimentId = lait.aliment.id), rangee), rendue.lignes)
+        assertEquals(id(10), rendue.ouverte)
+    }
+
+    @Test
+    fun un_produit_range_rend_son_emballage() {
+        val versions = Versions(hier, hier)
+
+        assertEquals(fiche.emballage, fiche.emballage.enProduit(id(20), versions, beurre.aliment.id).emballage())
+        assertEquals(null, Produit(id(21), versions, beurre.aliment.id).emballage())
+    }
+
+    @Test
     fun a_un_moins_ne_fait_rien() {
         val ligne = plaquette(10)
 

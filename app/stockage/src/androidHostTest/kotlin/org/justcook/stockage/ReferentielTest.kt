@@ -133,6 +133,25 @@ class ReferentielTest {
     }
 
     @Test
+    fun un_aliment_cree_se_garde_et_se_conserve_comme_ceux_de_sa_categorie() {
+        val cree = ouvrirStockage(contexte, lundi).run {
+            assertEquals(27, categories().size)
+            val fromage = categories().single { it.cle == "fromage" }
+            assertEquals("fromages", fromage.noms["fr"])
+            creerAliment("cheddar", "fr", fromage, Precise(200.0, UniteDeBase.GRAMME), mardi)
+        }
+
+        // Une ouverture de plus remet le référentiel à jour, et ne touche pas à cet aliment.
+        ouvrirStockage(contexte, mardiSoir).run {
+            assertEquals(cree, aliment(cree.id))
+            assertEquals(Versions(mardi, mardi), cree.versions)
+            val type = duReferentiel("camembert")
+            assertEquals(conservation(type, Emplacement.FRIGO), conservation(cree, Emplacement.FRIGO))
+            assertEquals(type.conservation, alimentARanger(cree.id)?.durees)
+        }
+    }
+
+    @Test
     fun une_version_plus_recente_change_ses_aliments_et_pas_ceux_de_l_utilisateur() {
         avecStockage(referentiel("tomate" to "tomate", "radis" to "radis")) {
             chargerReferentiel(lundi)

@@ -1,0 +1,15 @@
+import org.justcook.domaine.Reglages;
+
+-- Ce que l'utilisateur a réglé sur cet appareil : une seule ligne, qui ne se
+-- synchronisera pas. Un réglage de plus est une clé de plus dans son JSON, sans
+-- migration.
+CREATE TABLE reglages (
+    seuls INTEGER NOT NULL PRIMARY KEY CHECK (seuls = 1),
+    valeurs TEXT AS Reglages NOT NULL
+);
+
+regler:
+INSERT OR REPLACE INTO reglages VALUES (1, ?);
+
+enVigueur:
+SELECT valeurs FROM reglages;

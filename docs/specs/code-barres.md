@@ -24,12 +24,13 @@ produit :
 | sans code-barres | 2, et quelques lettres : « Sans code-barres », choisir l'aliment |
 
 La première fois, Android demande l'accès à la caméra : un geste de plus. Refusé,
-l'écran garde « Sans code-barres ».
+l'écran garde « Sans code-barres », et propose de l'autoriser dans les réglages
+d'Android. L'accueil a aussi « Ajouter sans code-barres », qui ouvre la recherche.
 
 ## Lire un code
 
-1. L'app lit les codes du commerce, à 13 ou 8 chiffres ; un code américain se ramène
-   à 13. Un code dont le dernier chiffre, qui contrôle les autres, est faux ne compte
+1. L'app lit les codes du commerce, à 13 ou 8 chiffres ; un code américain à 12
+   chiffres se ramène à 13. Un code dont le dernier chiffre, qui contrôle les autres, est faux ne compte
    pas.
 2. Chaque lecture fait vibrer le téléphone et affiche le nom du produit.
 3. **Le même code compte de nouveau** une fois sorti de l'image depuis une seconde :
@@ -45,10 +46,12 @@ l'écran garde « Sans code-barres ».
 6. Sinon Open Food Facts, quinze fois par minute au plus : c'est sa limite pour un
    téléphone. Au-delà, les lignes attendent leur tour, et la caméra continue.
 7. **Sans réseau**, ou sans réponse en dix secondes, la ligne dit « En attente du
-   réseau » et se complète seule à son retour. L'utilisateur peut aussi nommer
-   l'aliment sans attendre.
+   réseau » et se complète seule à son retour : l'app redemande toutes les trente
+   secondes, et dès qu'un autre produit est lu. L'utilisateur peut aussi nommer
+   l'aliment sans attendre, et la fiche qui arrive ensuite ne le change pas.
 8. **Inconnu**, sans fiche ou avec une fiche vide : la ligne demande « Quel
    aliment ? ». L'app retient la réponse avec le code, et le prochain scan est direct.
+   Dans la liste, elle vaut aussitôt pour les autres lignes du même code.
 9. Une ligne sans aliment ne se range pas (règle 6 de l'écran). Elle garde le jour de
    sa lecture comme date d'achat, même rangée plus tard, et l'accueil dit combien
    attendent.
@@ -67,14 +70,16 @@ Ses cas sont dans [aliment-propose.cas.json](aliment-propose.cas.json).
 Elle rend `aliments`, trois au plus, et `certain`.
 
 10. Deux textes se comparent par leurs mots : sans accent, sans chiffre, sans article
-    ni préposition, sans la marque du pluriel.
+    ni préposition, sans la marque du pluriel. « Sans » compte, lui : il dit le
+    contraire.
 11. Un aliment **convient** si l'un de ses noms a exactement les mots d'une catégorie
     ou du nom du produit, ou si un nom d'au moins deux mots ouvre celui du produit.
 12. Un nom contenu dans un autre qui convient s'efface : « riz basmati » l'emporte sur
     « riz ».
 13. S'il reste un seul aliment, il est certain : la ligne le porte. S'il en reste
     plusieurs, l'app les montre, le nom le plus long d'abord ; à égalité, celui du
-    texte le plus précis.
+    texte le plus précis, le nom du produit passant pour plus précis que ses
+    catégories.
 14. Si aucun ne convient, l'app montre ceux dont le nom ouvre une catégorie ou le nom
     du produit : « pesto » pour « pestos au basilic ». Sinon, elle demande « Quel
     aliment ? ».
@@ -127,8 +132,9 @@ lue, s'il y en a une. Un ajout « Sans code-barres » porte la source `saisie`.
   l'app demande alors l'aliment de chaque produit nouveau.
 - La fiche d'un produit venu d'Open Food Facts le cite, avec un lien vers sa page et la
   licence de la base (ODbL).
-- La lecture de l'image se fait sur l'appareil, par une bibliothèque qui n'envoie
-  aucune mesure d'usage : elle se choisit avec le code.
+- La lecture de l'image se fait sur l'appareil, par zxing-cpp, une bibliothèque libre
+  qui n'envoie aucune mesure d'usage
+  ([ADR-0033](../../memory/decisions/ADR-0033-les-codes-barres-se-lisent-par-zxing-cpp-sur-les-i.md)).
 
 ## Critères d'acceptation
 

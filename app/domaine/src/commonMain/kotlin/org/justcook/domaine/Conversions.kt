@@ -28,7 +28,7 @@ data class MesuresDeLAliment(
     }
 }
 
-private val UNITES_COURANTES = mapOf(
+internal val UNITES_COURANTES = mapOf(
     "mg" to Precise(0.001, UniteDeBase.GRAMME),
     "g" to Precise(1.0, UniteDeBase.GRAMME),
     "kg" to Precise(1000.0, UniteDeBase.GRAMME),

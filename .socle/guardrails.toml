@@ -122,8 +122,12 @@ paths = ["docs/specs/*.md"]
 # hebdomadaire l'imprime, à recopier) ;
 # un plafond non nul écrit sans sa raison de mesure assouplit le cliquet.
 # "src/lib.rs" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentCree.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/AlimentPropose.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/CodeBarres.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Confiance.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Conservation.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/ContenuLu.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Conversions.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Defileurs.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Emplacement.kt" = { max = 0 }
@@ -134,6 +138,7 @@ paths = ["docs/specs/*.md"]
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Quantite.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/QuestionsDuJour.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Recherche.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Reglages.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Resultat.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Stock.kt" = { max = 0 }
 "src/cas_essai/verificateur.py" = { max = 0 }

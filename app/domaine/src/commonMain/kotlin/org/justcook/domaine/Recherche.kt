@@ -42,4 +42,4 @@ internal fun String.sansAccent(): String = buildString {
 private val MOT = Regex("[a-z0-9]+")
 
 /** Ses mots, sans accent ; l'apostrophe et le tiret les séparent. */
-private fun String.mots(): Sequence<String> = MOT.findAll(sansAccent()).map { it.value }
+internal fun String.mots(): Sequence<String> = MOT.findAll(sansAccent()).map { it.value }

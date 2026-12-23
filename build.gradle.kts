@@ -47,6 +47,7 @@ tasks.register("testClasses") {
     dependsOn(
         ":app:domaine:jvmTestClasses",
         ":app:stockage:compileAndroidHostTest",
+        ":app:connecteurs:compileAndroidHostTest",
         ":app:ecrans:compileAndroidHostTest",
         ":app:android:assembleDebugUnitTest",
     )
@@ -57,12 +58,13 @@ tasks.register("test") {
     dependsOn(
         ":app:domaine:jvmTest",
         ":app:stockage:testAndroidHostTest",
+        ":app:connecteurs:testAndroidHostTest",
         ":app:ecrans:testAndroidHostTest",
         ":app:android:testDebugUnitTest",
     )
     // Un rejeu ne juge que la classe demandée : un contrôle rouge sur le code
     // d'avant y passerait pour l'échec attendu du test, et prouverait à tort.
     if (classesRejouees.isEmpty()) {
-        dependsOn(":app:domaine:check", ":app:stockage:verifySqlDelightMigration")
+        dependsOn(":app:domaine:check", ":app:stockage:verifySqlDelightMigration", ":app:android:verifierTelemetrie")
     }
 }

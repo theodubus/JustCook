@@ -1,18 +1,29 @@
 package org.justcook.ecrans
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
 import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
+import org.justcook.domaine.Categorie
 import org.justcook.domaine.Conservation
 import org.justcook.domaine.Dimension
+import org.justcook.domaine.Emballage
 import org.justcook.domaine.Emplacement
+import org.justcook.domaine.FicheOpenFoodFacts
 import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.Origine
+import org.justcook.domaine.Produit
+import org.justcook.domaine.ProduitNomme
+import org.justcook.domaine.Quantite.Precise
+import org.justcook.domaine.Reglages
+import org.justcook.domaine.ReponseSurUnProduit
+import org.justcook.domaine.UniteDeBase
 import org.justcook.domaine.Versions
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,6 +31,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -41,15 +56,33 @@ class SaisieTest {
 
     private val beurre = aliment("beurre")
     private val creme = aliment("crème")
+    private val fromages = Categorie("fromage", mapOf("fr" to "fromage"))
 
     /** Une réserve en mémoire, qui note ce qu'on lui demande d'écrire. */
     private inner class Memoire(var gardee: ListeARanger = ListeARanger()) : Reserve {
         val ecrits = mutableListOf<ListeARanger>()
         var rangements = 0
+        val produits = mutableMapOf<String, Produit>()
+        var regles = Reglages()
 
-        override fun aliments() = listOf(beurre, creme)
+        val crees = mutableListOf<Aliment>()
+
+        override fun aliments() = listOf(beurre, creme) + crees
+
+        override fun categories() = listOf(fromages)
+
+        override fun creerAliment(nom: String, langue: String, categorie: Categorie, contenu: Precise?) =
+            aliment(nom).copy(categorie = categorie.cle, dimension = if (contenu == null) Dimension.PIECE else Dimension.MASSE).also { crees += it }
 
         override fun alimentARanger(id: Uuid) = aliments().firstOrNull { it.id == id }?.let { AlimentARanger(it, it.conservation) }
+
+        override fun produitParCode(code: String) = produits[code]
+
+        override fun reglages() = regles
+
+        override fun regler(reglages: Reglages) {
+            regles = reglages
+        }
 
         override fun stock() = List(rangements) { EnStock(beurre, Emplacement.FRIGO, 1) }
 
@@ -74,11 +107,24 @@ class SaisieTest {
         }
     }
 
-    private fun TestScope.saisie(reserve: Reserve): Saisie {
-        val horloge = object : Clock {
-            override fun now() = maintenant
+    /** Une base de produits qui note ce qu'on lui demande, et répond ce qu'on lui a dit. */
+    private class Base : BaseDeProduits {
+        val demandes = mutableListOf<String>()
+        val reponses = mutableMapOf<String, ReponseSurUnProduit>()
+
+        override suspend fun chercher(code: String, langue: String): ReponseSurUnProduit {
+            demandes += code
+            return reponses[code] ?: ReponseSurUnProduit.SansReponse
         }
-        return Saisie({ reserve }, this, StandardTestDispatcher(testScheduler), horloge) { TimeZone.of("Europe/Paris") }
+    }
+
+    /** L'heure du téléphone avance avec le temps de l'essai. */
+    private fun TestScope.saisie(reserve: Reserve, base: BaseDeProduits = Base()): Saisie {
+        val horloge = object : Clock {
+            override fun now() = maintenant + currentTime.milliseconds
+        }
+        // Une recherche sans réponse recommence sans fin : l'essai ne l'attend pas.
+        return Saisie({ reserve }, base, backgroundScope, StandardTestDispatcher(testScheduler), { "fr" }, horloge) { TimeZone.of("Europe/Paris") }
             .apply { demarrer() }
             .also { runCurrent() }
     }
@@ -243,6 +289,356 @@ class SaisieTest {
 
             advanceTimeBy(2)
             assertNull(saisie.rangee)
+        }
+    }
+
+    private val code = "3017620422003"
+    private val autre = "96385074"
+
+    private fun trouve(code: String, nom: String) =
+        ReponseSurUnProduit.Trouve(Emballage(code, "Une marque", nom, off = FicheOpenFoodFacts(code, maintenant)), ProduitNomme(nom))
+
+    private fun TestScope.lire(saisie: Saisie, vararg codes: String) {
+        codes.forEach(saisie::lire)
+        runCurrent()
+    }
+
+    private val Saisie.lignes get() = liste.lignes
+
+    @Test
+    fun un_produit_deja_range_entre_sans_reseau_avec_son_aliment() {
+        runTest {
+            val base = Base()
+            val emballage = Emballage(code, "Une marque", "Plaquette")
+            val reserve = Memoire().apply { produits[code] = emballage.enProduit(Uuid.generateV7(), beurre.versions, beurre.id) }
+            val saisie = saisie(reserve, base)
+
+            lire(saisie, code, code)
+
+            assertEquals(beurre.id to emballage, saisie.lignes.single().let { it.alimentId to it.emballage })
+            assertEquals(2, saisie.paquetsPrets)
+            assertEquals(emptyList(), base.demandes)
+        }
+    }
+
+    @Test
+    fun un_code_faux_ne_compte_pas_et_un_code_du_magasin_ne_se_cherche_pas() {
+        runTest {
+            val base = Base()
+            val saisie = saisie(Memoire(), base)
+
+            lire(saisie, "3017620422004", "2123456012347", "2123456012347")
+
+            assertEquals(listOf(null, null), saisie.lignes.map { it.emballage })
+            assertEquals(listOf(null, null), saisie.lignes.map { saisie.attente(it) })
+            assertEquals(emptyList(), base.demandes)
+        }
+    }
+
+    @Test
+    fun un_produit_neuf_prend_sa_fiche_et_son_aliment() {
+        runTest {
+            val base = Base().apply { reponses += mapOf(code to trouve(code, "Beurre"), autre to ReponseSurUnProduit.Inconnu) }
+            val saisie = saisie(Memoire(), base)
+
+            lire(saisie, code, autre)
+
+            assertEquals(listOf(null, beurre.id), saisie.lignes.map { it.alimentId })
+            assertEquals(listOf(null, "Beurre"), saisie.lignes.map { it.emballage?.libelle })
+            assertEquals(1, saisie.paquetsPrets)
+            assertEquals(listOf(code, autre), base.demandes)
+            assertEquals(listOf(null, null), saisie.lignes.map { saisie.attente(it) })
+        }
+    }
+
+    @Test
+    fun sans_reseau_la_ligne_attend_se_complete_seule_et_garde_son_jour() {
+        runTest {
+            val base = Base()
+            val reserve = Memoire()
+            val saisie = saisie(reserve, base)
+            saisie.lire(code)
+            assertEquals(emptyList(), saisie.lignes)
+            runCurrent()
+            assertEquals(Attente.RESEAU, saisie.attente(saisie.lignes.single()))
+
+            // Le lendemain, dans une app rouverte.
+            advanceTimeBy(24.hours)
+            assertTrue(reserve.gardee.lignes.single().aChercher)
+            base.reponses[code] = trouve(code, "Beurre")
+            advanceTimeBy(30.seconds)
+
+            val ligne = saisie.lignes.single()
+            assertEquals(beurre.id to "2026-12-24", ligne.alimentId to ligne.acheteLe.toString())
+            assertEquals("2026-12-25", saisie.aujourdhui.toString())
+            assertEquals(saisie.liste, reserve.gardee)
+        }
+    }
+
+    @Test
+    fun une_recherche_laissee_en_cours_reprend_a_l_ouverture() {
+        runTest {
+            val reserve = Memoire()
+            lire(saisie(reserve), code)
+            val base = Base().apply { reponses[code] = trouve(code, "Beurre") }
+
+            val reprise = saisie(Memoire(reserve.gardee), base)
+
+            assertEquals(beurre.id, reprise.lignes.single().alimentId)
+            assertEquals(1, reprise.paquetsPrets)
+        }
+    }
+
+    @Test
+    fun une_fiche_sans_reponse_laisse_passer_les_autres() {
+        runTest {
+            val base = Base().apply { reponses[autre] = trouve(autre, "Crème") }
+            val saisie = saisie(Memoire(), base)
+
+            lire(saisie, code)
+            advanceTimeBy(1.seconds)
+            assertEquals(listOf(code), base.demandes)
+
+            // Un produit de plus n'attend pas les trente secondes, et l'autre se retente aussitôt.
+            lire(saisie, autre)
+            assertEquals(listOf(code, autre, code), base.demandes)
+            assertEquals(creme.id, saisie.lignes.first().alimentId)
+
+            advanceTimeBy(29.seconds)
+            assertEquals(3, base.demandes.size)
+            advanceTimeBy(2.seconds)
+            assertEquals(4, base.demandes.size)
+        }
+    }
+
+    @Test
+    fun un_aliment_donne_sans_attendre_reste_quand_la_fiche_arrive() {
+        runTest {
+            val base = Base()
+            val saisie = saisie(Memoire(), base)
+            lire(saisie, code)
+
+            saisie.chercher(saisie.lignes.single().id)
+            saisie.choisir(creme)
+            runCurrent()
+            assertEquals(1, saisie.paquetsPrets)
+            base.reponses[code] = trouve(code, "Beurre")
+            advanceTimeBy(31.seconds)
+
+            assertEquals(creme.id to "Beurre", saisie.lignes.single().let { it.alimentId to it.emballage?.libelle })
+        }
+    }
+
+    @Test
+    fun coupee_la_base_ne_recoit_rien_et_reprend_quand_on_la_rend() {
+        runTest {
+            val base = Base().apply { reponses[code] = trouve(code, "Beurre") }
+            val reserve = Memoire().apply { regles = Reglages(openFoodFacts = false) }
+            val saisie = saisie(reserve, base)
+            lire(saisie, code)
+            advanceTimeBy(60.seconds)
+            assertEquals(emptyList(), base.demandes)
+            assertNull(saisie.attente(saisie.lignes.single()))
+
+            saisie.ouvrirReglages()
+            assertEquals(Ecran.Reglages, saisie.ecran)
+            saisie.regler(Reglages(openFoodFacts = true))
+            runCurrent()
+
+            assertEquals(Reglages(openFoodFacts = true), reserve.regles)
+            assertEquals(beurre.id, saisie.lignes.single().alimentId)
+            saisie.revenir()
+            assertEquals(Ecran.Accueil, saisie.ecran)
+        }
+    }
+
+    @Test
+    fun coupee_pendant_une_attente_la_base_ne_recoit_plus_rien() {
+        runTest {
+            val envoyes = mutableListOf<String>()
+            val base = BaseDeProduits { code, _ ->
+                delay(1.minutes)
+                envoyes += code
+                trouve(code, "Beurre")
+            }
+            val saisie = saisie(Memoire(), base)
+            lire(saisie, code)
+            advanceTimeBy(20.seconds)
+
+            saisie.regler(Reglages(openFoodFacts = false))
+            advanceTimeBy(5.minutes)
+            assertEquals(emptyList<String>(), envoyes)
+
+            // Rendue, la base reçoit la demande restée en attente, une seule fois.
+            saisie.regler(Reglages(openFoodFacts = true))
+            advanceTimeBy(5.minutes)
+            assertEquals(listOf(code), envoyes)
+            assertEquals(beurre.id, saisie.lignes.single().alimentId)
+        }
+    }
+
+    @Test
+    fun vider_la_liste_arrete_les_recherches() {
+        runTest {
+            val base = Base()
+            val saisie = saisie(Memoire(), base)
+            lire(saisie, code)
+
+            saisie.vider()
+            advanceTimeBy(5.minutes)
+
+            assertEquals(listOf(code), base.demandes)
+        }
+    }
+
+    @Test
+    fun un_appui_tranche_entre_les_aliments_proposes() {
+        runTest {
+            val base = Base().apply {
+                reponses[code] = ReponseSurUnProduit.Trouve(Emballage(code, libelle = "Tartine"), ProduitNomme(categories = listOf("Beurre", "Crème")))
+            }
+            val saisie = saisie(Memoire(), base)
+            lire(saisie, code)
+            val ligne = saisie.lignes.single()
+            assertEquals(null to listOf(creme.id, beurre.id), ligne.alimentId to ligne.choix)
+            assertEquals(0, saisie.paquetsPrets)
+
+            saisie.trancher(ligne.id, creme)
+            runCurrent()
+
+            // Un second paquet ne redemande rien.
+            lire(saisie, code)
+            assertEquals(creme.id, saisie.lignes.single().alimentId)
+            assertEquals(2, saisie.paquetsPrets)
+        }
+    }
+
+    @Test
+    fun un_aliment_absent_se_cree_en_disant_sa_famille() {
+        runTest {
+            val base = Base().apply {
+                reponses[code] = ReponseSurUnProduit.Trouve(
+                    Emballage(code, libelle = "Cheddar", conditionnement = Precise(200.0, UniteDeBase.GRAMME)),
+                    ProduitNomme("Cheddar"),
+                )
+            }
+            val reserve = Memoire()
+            val saisie = saisie(reserve, base)
+            lire(saisie, code)
+            saisie.chercher(saisie.lignes.single().id)
+
+            saisie.creer("cheddar")
+            assertEquals(Ecran.Creation("cheddar", Ecran.Recherche(saisie.lignes.single().id, "cheddar")), saisie.ecran)
+            saisie.revenir()
+            assertEquals(Ecran.Recherche(saisie.lignes.single().id, "cheddar"), saisie.ecran)
+            saisie.creer("cheddar")
+            saisie.creerDans(saisie.categories.single())
+            assertEquals(Ecran.Liste, saisie.ecran)
+            runCurrent()
+
+            val cheddar = reserve.crees.single()
+            assertEquals("fromage" to Dimension.MASSE, cheddar.categorie to cheddar.dimension)
+            assertEquals(cheddar.id, saisie.lignes.single().alimentId)
+            assertEquals(1, saisie.paquetsPrets)
+            assertTrue(cheddar in saisie.aliments)
+        }
+    }
+
+    @Test
+    fun un_aliment_se_cree_aussi_sans_code_barres() {
+        runTest {
+            val reserve = Memoire()
+            val saisie = saisie(reserve)
+            saisie.chercher()
+            saisie.creer("panais")
+            saisie.creerDans(fromages)
+            runCurrent()
+
+            assertEquals(reserve.crees.single().id, saisie.lignes.single().alimentId)
+            assertNull(saisie.lignes.single().emballage)
+        }
+    }
+
+    @Test
+    fun une_fiche_arrivee_pendant_l_annulation_ne_se_perd_pas() {
+        runTest {
+            val base = Base()
+            val reserve = Memoire()
+            val saisie = saisie(reserve, base)
+            ajouter(saisie, beurre)
+            lire(saisie, code)
+            saisie.ranger()
+            runCurrent()
+            val inconnue = saisie.lignes.single().id
+
+            // Nommée pendant que l'annulation s'écrit.
+            saisie.annuler(checkNotNull(saisie.rangee))
+            saisie.corriger(inconnue) { it.copy(alimentId = creme.id) }
+            runCurrent()
+
+            assertEquals(setOf(beurre.id, creme.id), saisie.lignes.map { it.alimentId }.toSet())
+            assertEquals(saisie.liste, reserve.gardee)
+        }
+    }
+
+    @Test
+    fun un_code_tenu_devant_la_camera_ne_compte_qu_une_fois() {
+        runTest {
+            val saisie = saisie(Memoire())
+            saisie.scanner()
+            assertEquals(Ecran.Liste, saisie.ecran)
+
+            // Quatre images par seconde pendant deux secondes, une seule floue.
+            val comptes = List(8) { rang ->
+                advanceTimeBy(250.milliseconds)
+                saisie.voir(if (rang == 4) emptySet() else setOf(code, "illisible"))
+            }
+            assertEquals(listOf(1, 0, 0, 0, 0, 0, 0, 0), comptes)
+
+            // Un second paquet du même produit, une seconde après.
+            advanceTimeBy(1.seconds)
+            assertEquals(1, saisie.voir(setOf(code)))
+            runCurrent()
+            assertEquals(2, saisie.lignes.single().nombre)
+        }
+    }
+
+    @Test
+    fun une_lecture_ne_referme_pas_la_fiche_touchee_depuis_moins_de_trois_secondes() {
+        runTest {
+            val saisie = saisie(Memoire())
+            lire(saisie, code)
+            val premiere = saisie.lignes.single().id
+
+            saisie.toucherLaFiche()
+            advanceTimeBy(2_999.milliseconds)
+            lire(saisie, autre)
+            assertEquals(premiere, saisie.liste.ouverte)
+            assertEquals(listOf(code, autre), saisie.lignes.map { it.emballage?.codeBarres })
+
+            saisie.corriger(premiere) { it.compter(1) }
+            advanceTimeBy(1.seconds)
+            lire(saisie, "2123456012347")
+            assertEquals(premiere, saisie.liste.ouverte)
+
+            advanceTimeBy(2.seconds)
+            lire(saisie, "4006381333931")
+            assertEquals("4006381333931", saisie.lignes.first().emballage?.codeBarres)
+            assertEquals(saisie.lignes.first().id, saisie.liste.ouverte)
+        }
+    }
+
+    @Test
+    fun sans_code_barres_se_referme_sur_la_camera() {
+        runTest {
+            val saisie = saisie(Memoire())
+            saisie.scanner()
+            saisie.chercher()
+            saisie.creer("panais")
+            saisie.revenir()
+            saisie.revenir()
+
+            assertEquals(Ecran.Liste, saisie.ecran)
         }
     }
 }

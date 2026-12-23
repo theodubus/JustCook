@@ -78,6 +78,9 @@ data class Aliment(
     }
 }
 
+/** Une famille d'aliments du référentiel, par sa clé et ses noms par code de langue. */
+data class Categorie(val cle: String, val noms: Map<String, String>)
+
 /** Le lien vers une fiche d'Open Food Facts, pour l'attribution. */
 data class FicheOpenFoodFacts(val code: String, val luLe: Instant)
 

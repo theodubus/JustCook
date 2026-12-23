@@ -10,6 +10,7 @@ import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.Niveau
 import org.justcook.domaine.Quantite
 import org.justcook.domaine.Quantite.Precise
+import org.justcook.domaine.Reglages
 import org.justcook.domaine.Resultat
 import org.justcook.domaine.Stock
 import org.justcook.stockage.base.Base
@@ -21,7 +22,8 @@ import kotlin.test.assertEquals
  * Une base écrite par une version passée de l'app s'ouvre avec la suivante, et
  * garde tout. `base-v1.sql` est une base de la version 1, remplie par
  * [remplir] puis figée : elle ne se régénère pas. Une version neuve du schéma
- * ajoute la sienne à côté : `base-v2.sql` porte en plus [listeDEssai].
+ * ajoute la sienne à côté : `base-v2.sql` porte en plus [listeDEssai], et
+ * `base-v3.sql` [listeEnRecherche] et un réglage changé.
  */
 @RunWith(RobolectricTestRunner::class)
 class MigrationTest {
@@ -79,6 +81,28 @@ class MigrationTest {
         avecPilote(Suivant) { pilote ->
             assertRienDePerdu(pilote)
             assertEquals(listeDEssai, Stockage(pilote, sansAliment).listeEnCours())
+        }
+    }
+
+    @Test
+    fun une_base_de_la_version_2_prend_les_reglages_de_l_app() {
+        poserBase(2)
+        avecStockage {
+            assertEquals(Reglages(), reglages())
+            regler(Reglages(openFoodFacts = false))
+        }
+        avecStockage { assertEquals(Reglages(openFoodFacts = false), reglages()) }
+    }
+
+    @Test
+    fun une_base_de_la_version_3_garde_aussi_les_reglages_et_les_recherches() {
+        poserBase(3)
+        avecPilote(Suivant) { pilote ->
+            assertRienDePerdu(pilote)
+            Stockage(pilote, sansAliment).run {
+                assertEquals(listeEnRecherche, listeEnCours())
+                assertEquals(Reglages(openFoodFacts = false), reglages())
+            }
         }
     }
 
