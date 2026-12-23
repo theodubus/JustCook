@@ -13,5 +13,5 @@ De quoi mener l'essai en une fois, avec la mesure des tickets (T-0010, D-0056) :
 
 ## Fait quand
 
-- [ ] le mode d'emploi fait passer par chaque parcours à mesurer : ranger, scanner, « Il en reste ? », « J'ai utilisé », corriger, annuler
+- [x] le mode d'emploi fait passer par chaque parcours à mesurer : ranger, scanner, « Il en reste ? », « J'ai utilisé », corriger, annuler
 - [ ] la séance est proposée à Théo par une demande, avec l'app à installer

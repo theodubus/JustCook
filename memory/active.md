@@ -10,13 +10,12 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## Prochaines étapes
 
-- La pull request 26 : la fusionner une fois sa CI verte. Une session d'avant a vu cette
-  fusion refusée par la protection de la session cloud : si cela se répète, Théo l'autorise
-  ou la fait. La 25, qu'elle contient, se ferme avec elle.
-- L-0013 : la clé de signature des versions de développement (T-0041), pour qu'une correction
-  n'efface pas le stock, puis la séance du premier essai (T-0042) : mode d'emploi, APK et
-  demande (C-0009@f015ca2a). Théo rentre vers le 29 décembre. T-0010 s'y joint ; son app
-  d'essai est sur `proto/essai-lecture`, jamais fusionnée.
+- La pull request 26 est bloquée par le découpage du commit add5a25ce5. Si Théo valide D-0066 : le
+  refaire en deux, sur `claude/premier-essai` (J-2026-12-23-AE), et fusionner ; si la session
+  cloud refuse la fusion, Théo l'autorise ou la fait.
+- L-0013 : reste la demande de la séance (T-0042), au retour de Théo, vers le 29 décembre,
+  avec l'APK et `docs/essais/premier-essai.md`. T-0010 s'y joint ; son app d'essai est sur
+  `proto/essai-lecture`, jamais fusionnée.
 - À y regarder : le temps d'ouverture (ADR-0027), les gestes (B-0031, B-0032, B-0036), la
   lecture des codes, les vraies réponses d'Open Food Facts, un produit inconnu compté deux
   fois (J-2026-12-23-R), la part des réponses probables que Théo corrige, et ce que la revue

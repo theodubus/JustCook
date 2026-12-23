@@ -5,3 +5,12 @@
 
 Ce qui manque entre le code du premier essai, livré par L-0012, et l'essai lui-même
 (B-0082) : une app qui se corrige sans rien effacer, puis la séance.
+
+## Revues
+
+### Passe 1 — 2026-12-23
+
+Commits : 8aaceed..70ab673
+
+- Bloquant : la recette de la version de passage ne donnait la clé neuve qu'à Android 13 et plus
+- Ouvre : rien
