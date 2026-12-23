@@ -36,7 +36,7 @@ fun Lot.peremption(
         NatureDlc.REELLE -> Resultat.Valeur(Echeance(dlc, dlc.date))
         NatureDlc.ESTIMEE, null -> conservation.transformer { duree ->
             val achat = acheteLe ?: entreLe(journal, heure).toLocalDateTime(fuseau).date
-            Echeance(estimee(achat.apres(duree.fermeJoursMin)), achat.apres(duree.fermeJoursMax))
+            Echeance(duree.dlcEstimee(achat), achat.apres(duree.fermeJoursMax))
         }
     }
     val ouvertJours = (conservation as? Resultat.Valeur)?.valeur?.ouvertJours
@@ -60,6 +60,9 @@ private fun Echeance.etat(aujourdhui: LocalDate): EtatDlc = when {
     aujourdhui >= dlc.date.minus(JOURS_DE_PRESSE, DateTimeUnit.DAY) -> EtatDlc.PRESSE
     else -> EtatDlc.OK
 }
+
+/** La date estimée d'un lot fermé, acheté le jour d'[achat]. */
+internal fun Conservation.dlcEstimee(achat: LocalDate) = estimee(achat.apres(fermeJoursMin))
 
 private fun estimee(date: LocalDate) = Dlc(date, NatureDlc.ESTIMEE)
 
