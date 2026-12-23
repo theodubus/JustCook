@@ -145,8 +145,8 @@ L'app est sous app, un projet Gradle dont la commande est à la racine
 | --- | --- | --- |
 | `app/domaine` | les règles et les entités, en code pur ; ses tests rejouent les cas de docs/specs | la bibliothèque standard de Kotlin et ses dates civiles, rien d'autre : la CI le vérifie |
 | `app/stockage` | la base de l'appareil : le journal, les entités, les migrations, les aliments livrés avec l'app | le domaine, SQLDelight |
-| `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes | le domaine, Compose |
-| `app/android` | l'activité et l'APK | les écrans, Android |
+| `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes ; elle demande ses données par une interface, `Reserve` | le domaine, Compose |
+| `app/android` | l'activité, l'APK, et la `Reserve` prise dans la base de l'appareil | les écrans, le stockage, Android |
 
 Le serveur optionnel viendra en phase 4 (ADR-0019).
 

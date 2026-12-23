@@ -133,6 +133,7 @@ paths = ["docs/specs/*.md"]
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Peremption.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Quantite.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/QuestionsDuJour.kt" = { max = 0 }
+"app/domaine/src/commonMain/kotlin/org/justcook/domaine/Recherche.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Resultat.kt" = { max = 0 }
 "app/domaine/src/commonMain/kotlin/org/justcook/domaine/Stock.kt" = { max = 0 }
 "src/cas_essai/verificateur.py" = { max = 0 }

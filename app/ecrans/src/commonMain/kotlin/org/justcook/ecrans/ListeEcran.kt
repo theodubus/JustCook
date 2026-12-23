@@ -1,0 +1,272 @@
+package org.justcook.ecrans
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.justcook.domaine.AlimentARanger
+import org.justcook.domaine.Dimension
+import org.justcook.domaine.Emplacement
+import org.justcook.domaine.LigneARanger
+import org.justcook.domaine.Quantite.Precise
+import org.justcook.domaine.UniteDeBase
+import org.justcook.domaine.rangement
+import org.justcook.ecrans.ressources.Res
+import org.justcook.ecrans.ressources.aliment_en_nombre
+import org.justcook.ecrans.ressources.annuler
+import org.justcook.ecrans.ressources.deux_details
+import org.justcook.ecrans.ressources.fermer
+import org.justcook.ecrans.ressources.fiche_changer_aliment
+import org.justcook.ecrans.ressources.fiche_contenu
+import org.justcook.ecrans.ressources.fiche_contenu_inconnu
+import org.justcook.ecrans.ressources.fiche_corriger
+import org.justcook.ecrans.ressources.fiche_moins
+import org.justcook.ecrans.ressources.fiche_nombre
+import org.justcook.ecrans.ressources.fiche_plus
+import org.justcook.ecrans.ressources.fiche_quel_aliment
+import org.justcook.ecrans.ressources.fiche_retirer
+import org.justcook.ecrans.ressources.fiche_revenir_a_l_estimation
+import org.justcook.ecrans.ressources.fiche_un_de_moins
+import org.justcook.ecrans.ressources.fiche_un_de_plus
+import org.justcook.ecrans.ressources.liste_ranger
+import org.justcook.ecrans.ressources.liste_sans_code_barres
+import org.justcook.ecrans.ressources.liste_titre
+import org.justcook.ecrans.ressources.liste_vide
+import org.justcook.ecrans.ressources.liste_vider
+import org.justcook.ecrans.ressources.liste_vider_effet
+import org.justcook.ecrans.ressources.liste_vider_question
+import org.justcook.ecrans.ressources.unite_g
+import org.justcook.ecrans.ressources.unite_ml
+import org.justcook.ecrans.ressources.unite_piece
+import org.justcook.ecrans.ressources.valider
+
+/** L'écran de validation (docs/specs/ecran-de-validation.md) : des lignes à corriger, et un appui qui range tout. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ListeEcran(saisie: Saisie) {
+    val liste = saisie.liste
+    val defilement = rememberLazyListState()
+    var vider by remember { mutableStateOf(false) }
+    // Une ligne neuve s'ouvre en tête : la montrer.
+    LaunchedEffect(liste.lignes.firstOrNull()?.id) { defilement.animateScrollToItem(0) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(Res.string.liste_titre)) },
+                actions = {
+                    if (liste.lignes.isNotEmpty()) TextButton(onClick = { vider = true }) { Text(stringResource(Res.string.liste_vider)) }
+                    TextButton(onClick = saisie::revenir) { Text(stringResource(Res.string.fermer)) }
+                },
+            )
+        },
+        bottomBar = {
+            Button(
+                onClick = saisie::ranger,
+                enabled = liste.pretes.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+            ) {
+                Text(pluralStringResource(Res.plurals.liste_ranger, saisie.paquetsPrets, saisie.paquetsPrets))
+            }
+        },
+    ) { marges ->
+        Column(Modifier.fillMaxSize().padding(marges)) {
+            FilledTonalButton(onClick = { saisie.chercher() }, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                Text(stringResource(Res.string.liste_sans_code_barres))
+            }
+            if (liste.lignes.isEmpty()) Text(stringResource(Res.string.liste_vide), Modifier.padding(16.dp))
+            LazyColumn(state = defilement, modifier = Modifier.fillMaxSize()) {
+                items(liste.lignes, key = { it.id.toString() }) { ligne ->
+                    val connu = saisie.connus[ligne.alimentId]
+                    if (ligne.id == liste.ouverte) Fiche(ligne, connu, saisie) else LigneFermee(ligne, connu) { saisie.ouvrir(ligne.id) }
+                }
+            }
+        }
+    }
+    if (vider) {
+        AlertDialog(
+            onDismissRequest = { vider = false },
+            title = { Text(stringResource(Res.string.liste_vider_question)) },
+            text = { Text(stringResource(Res.string.liste_vider_effet)) },
+            confirmButton = { TextButton(onClick = saisie::vider) { Text(stringResource(Res.string.liste_vider)) } },
+            dismissButton = { TextButton(onClick = { vider = false }) { Text(stringResource(Res.string.annuler)) } },
+        )
+    }
+}
+
+@Composable
+private fun LigneARanger.titre(connu: AlimentARanger?): String =
+    connu?.aliment?.titre() ?: emballage?.libelle ?: stringResource(Res.string.fiche_quel_aliment)
+
+/** Un ou deux détails sous un titre ; rien quand ils manquent tous les deux. */
+@Composable
+private fun Details(premier: String?, second: String?) {
+    val texte = if (premier != null && second != null) stringResource(Res.string.deux_details, premier, second) else premier ?: second
+    if (texte != null) Text(texte, style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun LigneFermee(ligne: LigneARanger, connu: AlimentARanger?, ouvrir: () -> Unit) {
+    val titre = ligne.titre(connu)
+    val rangement = connu?.let(ligne::rangement)
+    ListItem(
+        headlineContent = {
+            Text(if (rangement != null && rangement.paquets > 1) stringResource(Res.string.aliment_en_nombre, titre, rangement.paquets) else titre)
+        },
+        supportingContent = rangement?.let {
+            { Details(it.quantite.texte(), stringResource(it.emplacement.nom())) }
+        },
+        modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.fiche_corriger), onClick = ouvrir),
+    )
+}
+
+/** Une ligne dépliée : tout s'y corrige. */
+@Composable
+private fun Fiche(ligne: LigneARanger, connu: AlimentARanger?, saisie: Saisie) {
+    fun corriger(correction: (LigneARanger) -> LigneARanger) = saisie.corriger(ligne.id, correction)
+
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    ligne.titre(connu),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f).clickable(onClickLabel = stringResource(Res.string.fiche_changer_aliment)) {
+                        saisie.chercher(ligne.id)
+                    }.padding(vertical = 8.dp),
+                )
+                TextButton(onClick = { saisie.retirer(ligne.id) }) { Text(stringResource(Res.string.fiche_retirer)) }
+            }
+            ligne.emballage?.let { emballage ->
+                // Sans aliment, le libellé sert déjà de titre.
+                Details(emballage.libelle.takeIf { connu != null }, emballage.marque)
+            }
+            if (connu == null) return@Column
+
+            val rangement = ligne.rangement(connu)
+            // Des pièces sans code-barres se comptent par le nombre : elles n'ont pas de contenu à dire.
+            if (ligne.emballage != null || connu.aliment.dimension != Dimension.PIECE) {
+                Contenu(rangement.quantite as? Precise, connu.aliment.dimension.unite) { contenu -> corriger { it.copy(contenuCorrige = contenu) } }
+            }
+            Nombre(ligne.nombre) { deplus -> corriger { it.compter(deplus) } }
+            Emplacements(rangement.emplacement) { choisi -> corriger { it.copy(emplacementCorrige = choisi) } }
+            DateParDefileurs(rangement.dlc, saisie.aujourdhui) { date -> corriger { it.copy(dateCorrigee = date) } }
+            if (ligne.dateCorrigee != null) {
+                TextButton(onClick = { corriger { it.copy(dateCorrigee = null) } }) {
+                    Text(stringResource(Res.string.fiche_revenir_a_l_estimation))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Nombre(nombre: Int, compter: (Int) -> Unit) {
+    val moins = stringResource(Res.string.fiche_un_de_moins)
+    val plus = stringResource(Res.string.fiche_un_de_plus)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(Res.string.fiche_nombre), Modifier.weight(1f))
+        FilledTonalButton(onClick = { compter(-1) }, Modifier.semantics { contentDescription = moins }) { Text(stringResource(Res.string.fiche_moins)) }
+        Text(nombre.toString(), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, modifier = Modifier.widthIn(min = 56.dp))
+        FilledTonalButton(onClick = { compter(1) }, Modifier.semantics { contentDescription = plus }) { Text(stringResource(Res.string.fiche_plus)) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Emplacements(choisi: Emplacement, choisir: (Emplacement) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        Emplacement.entries.forEachIndexed { rang, emplacement ->
+            SegmentedButton(
+                selected = emplacement == choisi,
+                onClick = { choisir(emplacement) },
+                shape = SegmentedButtonDefaults.itemShape(rang, Emplacement.entries.size),
+                icon = {},
+                label = { Text(stringResource(emplacement.nom()), maxLines = 1) },
+            )
+        }
+    }
+}
+
+/** Le contenu d'un paquet, dans l'unité de son aliment ; le toucher ouvre le clavier des chiffres, sur place. */
+@Composable
+private fun Contenu(contenu: Precise?, unite: UniteDeBase, changer: (Precise) -> Unit) {
+    var ouvert by remember { mutableStateOf(false) }
+    if (!ouvert) {
+        TextButton(onClick = { ouvert = true }) {
+            Text(contenu?.texte() ?: stringResource(Res.string.fiche_contenu_inconnu))
+        }
+        return
+    }
+    var chiffres by remember { mutableStateOf("") }
+    val clavier = remember { FocusRequester() }
+    LaunchedEffect(Unit) { clavier.requestFocus() }
+    // Un paquet vide ne se range pas.
+    val valeur = chiffres.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
+    fun valider() {
+        valeur?.let { changer(Precise(it, unite)) }
+        ouvert = false
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = chiffres,
+            onValueChange = { chiffres = it },
+            singleLine = true,
+            label = { Text(stringResource(Res.string.fiche_contenu)) },
+            suffix = { Text(stringResource(unite.nom())) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { valider() }),
+            modifier = Modifier.weight(1f).focusRequester(clavier),
+        )
+        TextButton(onClick = ::valider) { Text(stringResource(if (valeur == null) Res.string.annuler else Res.string.valider)) }
+    }
+}
+
+private fun UniteDeBase.nom() = when (this) {
+    UniteDeBase.GRAMME -> Res.string.unite_g
+    UniteDeBase.MILLILITRE -> Res.string.unite_ml
+    UniteDeBase.PIECE -> Res.string.unite_piece
+}

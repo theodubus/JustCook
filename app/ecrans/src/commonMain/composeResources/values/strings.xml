@@ -2,10 +2,115 @@
 <!-- Le catalogue des textes de l'app. Le français est la langue de
      référence (ADR-0011) : une autre langue s'ajoute dans values-xx. -->
 <resources>
+    <!-- Le code de la langue de ce catalogue : celle des noms d’aliments. -->
+    <string name="langue">fr</string>
+
     <string name="accueil_titre">JustCook</string>
     <string name="accueil_question">Qu’est-ce qu’on mange ce soir ?</string>
     <string name="accueil_stock_vide">Ton stock est vide pour l’instant.</string>
+    <string name="accueil_ajouter">Ajouter des produits</string>
+    <plurals name="accueil_reprendre">
+        <item quantity="one">Reprendre la liste, %1$d ligne</item>
+        <item quantity="other">Reprendre la liste, %1$d lignes</item>
+    </plurals>
+    <string name="accueil_ouverture">Stock ouvert en %1$d ms</string>
+    <string name="aliment_en_nombre">%1$s ×%2$d</string>
+    <plurals name="ranges">
+        <item quantity="one">%1$d produit rangé</item>
+        <item quantity="other">%1$d produits rangés</item>
+    </plurals>
+    <string name="annuler">Annuler</string>
+    <string name="fermer">Fermer</string>
+    <string name="valider">Valider</string>
+
     <string name="emplacement_congelateur">Congélateur</string>
     <string name="emplacement_frigo">Frigo</string>
     <string name="emplacement_placard">Placard</string>
+
+    <string name="liste_titre">À ranger</string>
+    <string name="liste_sans_code_barres">Sans code-barres</string>
+    <string name="liste_vide">La liste est vide.</string>
+    <string name="liste_vider">Vider</string>
+    <string name="liste_vider_question">Vider la liste ?</string>
+    <string name="liste_vider_effet">Rien de ce qu’elle contient ne sera rangé.</string>
+    <plurals name="liste_ranger">
+        <item quantity="one">Ranger %1$d produit</item>
+        <item quantity="other">Ranger %1$d produits</item>
+    </plurals>
+
+    <string name="fiche_corriger">Corriger</string>
+    <string name="fiche_quel_aliment">Quel aliment ?</string>
+    <string name="fiche_changer_aliment">Changer l’aliment</string>
+    <string name="fiche_retirer">Retirer</string>
+    <string name="fiche_contenu_inconnu">Ajouter le contenu</string>
+    <string name="fiche_contenu">Contenu d’un paquet</string>
+    <string name="fiche_nombre">Nombre</string>
+    <string name="fiche_moins">–</string>
+    <string name="fiche_plus">+</string>
+    <string name="fiche_un_de_moins">Un de moins</string>
+    <string name="fiche_un_de_plus">Un de plus</string>
+    <string name="fiche_estime">estimé, %1$s</string>
+    <string name="fiche_pas_d_estimation">pas d’estimation</string>
+    <string name="fiche_revenir_a_l_estimation">Revenir à l’estimation</string>
+
+    <string name="recherche_aliment">Chercher un aliment</string>
+    <string name="recherche_rien">Aucun aliment de ce nom.</string>
+
+    <string name="deux_details">%1$s · %2$s</string>
+    <string name="nombre_virgule">,</string>
+    <string name="quantite_g">%1$s g</string>
+    <string name="quantite_kg">%1$s kg</string>
+    <string name="quantite_ml">%1$s ml</string>
+    <string name="quantite_l">%1$s l</string>
+    <plurals name="quantites_pieces">
+        <item quantity="one">%1$s pièce</item>
+        <item quantity="other">%1$s pièces</item>
+    </plurals>
+    <string name="unite_g">grammes</string>
+    <string name="unite_ml">millilitres</string>
+    <string name="unite_piece">pièces</string>
+
+    <string name="date_aujourd_hui">aujourd’hui</string>
+    <string name="date_demain">demain</string>
+    <string name="date_hier">hier</string>
+    <plurals name="dates_dans">
+        <item quantity="one">dans %1$d jour</item>
+        <item quantity="other">dans %1$d jours</item>
+    </plurals>
+    <plurals name="dates_il_y_a">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <string-array name="jours">
+        <item>lundi</item>
+        <item>mardi</item>
+        <item>mercredi</item>
+        <item>jeudi</item>
+        <item>vendredi</item>
+        <item>samedi</item>
+        <item>dimanche</item>
+    </string-array>
+    <string-array name="mois">
+        <item>janvier</item>
+        <item>février</item>
+        <item>mars</item>
+        <item>avril</item>
+        <item>mai</item>
+        <item>juin</item>
+        <item>juillet</item>
+        <item>août</item>
+        <item>septembre</item>
+        <item>octobre</item>
+        <item>novembre</item>
+        <item>décembre</item>
+    </string-array>
+    <string name="defileur_jour">Jour</string>
+    <string name="defileur_jour_avant">Jour précédent, %1$s</string>
+    <string name="defileur_jour_apres">Jour suivant, %1$s</string>
+    <string name="defileur_mois">Mois</string>
+    <string name="defileur_mois_avant">Mois précédent, %1$s</string>
+    <string name="defileur_mois_apres">Mois suivant, %1$s</string>
+    <string name="defileur_annee">Année</string>
+    <string name="defileur_annee_avant">Année précédente, %1$s</string>
+    <string name="defileur_annee_apres">Année suivante, %1$s</string>
 </resources>

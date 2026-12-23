@@ -27,6 +27,7 @@ android {
 
 dependencies {
     implementation(project(":app:ecrans"))
+    implementation(project(":app:stockage"))
     implementation(libs.androidx.activity.compose)
 
     testImplementation(libs.junit4)
