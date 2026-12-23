@@ -1,33 +1,37 @@
 # Spécification : la vue du stock, et dire ce qu'on a utilisé
 
 L'accueil de l'app : ce qu'il y a à la maison, ce qui périme bientôt, et de quoi dire en
-quelques appuis ce qu'on a mangé ou jeté. Théo en a donné l'intention :
+quelques appuis ce qu'il en reste. Théo en a donné l'intention :
 
 - d'abord ce qui périme bientôt, puis le frigo, le placard et le congélateur ; les
   paquets d'un même produit sur une ligne ; « pas de date » quand rien ne l'estime
   ([D-0061](../../memory/requests/D-0061-pour-la-vue-du-stock-montrer-d-abord-ce-qui-perime.md)) ;
 - trois chemins pour dire ce qu'on a utilisé
   ([D-0062](../../memory/requests/D-0062-dire-ce-qu-on-a-utilise-se-pense-de-facon-plus-com.md)) ;
+- un seul bouton pour ce qui n'est plus là, mangé ou jeté ; ce que l'app demande, sur un
+  seul écran, une réponse par ligne déjà choisie, un seul appui pour tout valider, et
+  seulement ce qui presse le plus
+  ([D-0063](../../memory/requests/D-0063-approuver-la-specification-de-la-vue-du-stock-et-d.md)) ;
 - des questions rares et utiles, à l'ouverture, jamais par notification
   ([D-0023](../../memory/requests/D-0023-choisir-comment-l-app-sollicite-l-utilisateur.md)).
 
-## L'écran
+## L'accueil
 
 ```text
 ┌──────────────────────────────────┐
 │ Mon stock           Chercher  ⋮  │
 │ ┌──────────────────────────────┐ │
-│ │ Salade verte : il en reste ? │ │
-│ │ [Encore là]  [Fini]  [Jeté]  │ │
+│ │ Il en reste ?              › │ │
+│ │ Salade, poulet, crème, yaourt│ │
 │ └──────────────────────────────┘ │
 │ À finir bientôt                  │
 │ Crème fraîche                    │
-│   frigo · entamé · demain        │
+│   frigo · probablement entamé ·… │
 │ Yaourt nature                 6  │
-│   frigo · environ 2 jours        │
+│   frigo · dans 2 jours           │
 │ Frigo                            │
 │ Beurre doux                      │
-│   probablement entamé · vers le… │
+│   entamé · vers le 14 janvier    │
 │ Placard                          │
 │ Lait demi-écrémé              ×3 │
 │   un entamé · vers le 20 février │
@@ -40,37 +44,60 @@ En bas, ce qui entre et ce qui sort. Quand des produits scannés attendent encor
 aliment, une ligne le dit en haut et y ramène ([code-barres](code-barres.md), règle 9).
 En phase 2, la demande du soir prendra le haut de l'accueil ; le stock restera dessous.
 
-## Les trois chemins
+## Un seul écran pour dire ce qu'il reste
 
-Une seule liste, « J'ai utilisé », reçoit toute sortie : quelques produits, chacun avec
-ce qu'il en reste, et un appui pour tout noter. Seul change ce qui la remplit.
+« Il en reste ? » et « J'ai utilisé » ouvrent le même écran : une ligne par produit, sa
+réponse à droite, et un appui pour tout valider.
 
-| Le repas | Qui remplit la liste | Quand |
+```text
+┌──────────────────────────────────┐
+│ ‹ Ce qu'il reste                 │
+│ Il en reste ?                    │
+│ Salade verte   Encore là [Plus là]│
+│   achetée il y a 6 jours         │
+│ Crème fraîche [Encore là] Plus là│
+│   ouverte il y a 4 jours         │
+│ Yaourt nature     –  reste 4  +  │
+│   6 il y a 4 jours               │
+│ J'ai aussi utilisé               │
+│ ( Chercher un produit          ) │
+│ Beurre doux       Entamé  Plus là│
+│ Œufs                 –   8   +   │
+│ …                                │
+├──────────────────────────────────┤
+│ Sort du stock : salade verte     │
+│       Valider les 3 réponses     │
+└──────────────────────────────────┘
+```
+
+Les trois chemins y mènent ; seul change ce qui remplit les réponses.
+
+| Le repas | Qui remplit | Quand |
 | --- | --- | --- |
 | Une recette de l'app | l'app, avec ses ingrédients et leurs quantités | phase 2 (B-0047) |
-| Fait sans l'app | l'app demande si ce qui périme est encore là ; un seul appui répond, sans passer par la liste | ici ; en phase 2, elle demandera aussi des nouvelles du repas non saisi (B-0048) |
-| Tout le reste | l'utilisateur, en touchant des noms, les plus probables d'abord | ici ; puis la voix (B-0033) et le widget (B-0037) |
+| Fait sans l'app | l'app demande « Il en reste ? » de ce qui presse, la réponse probable déjà choisie | ici ; en phase 2, elle demandera aussi des nouvelles du repas non saisi (B-0048) |
+| Tout le reste | l'utilisateur, d'un appui par produit, les plus probables d'abord | ici ; puis la voix (B-0033) et le widget (B-0037) |
 
 ## Le parcours principal, et ses gestes
 
 | Ce qu'on fait | Gestes |
 | --- | --- |
 | Voir ce qui périme bientôt | 0 |
-| Répondre à une question | 1 |
-| Dire ce qu'on a utilisé pour un repas | 2, plus 1 par produit : « J'ai utilisé », chaque nom, « Noter » |
-| Changer ce que l'app propose pour l'un d'eux | 1 de plus |
-| Dire d'un seul produit, visible à l'écran, qu'il est fini, entamé ou jeté | 2 : sa ligne, sa réponse |
+| Répondre à tout ce que l'app demande, quand elle a deviné juste | 2 : « Il en reste ? », « Valider » |
+| Changer une réponse | 1 de plus |
+| Dire ce qu'on a utilisé pour un repas | 2, plus 1 par produit : « J'ai utilisé », chaque réponse, « Valider » |
+| Dire d'un seul produit, visible à l'écran, qu'il n'est plus là | 2 : sa ligne, « Plus là » |
 | Corriger une quantité ou un emplacement | 2 |
 | Annuler dans les dix secondes | 1 |
 | Annuler plus tard | 3 |
 
-Trois produits demandent cinq gestes. « Chercher » ajoute un geste et quelques lettres,
-quand le nom n'est pas à l'écran.
+Un repas de trois produits demande cinq gestes. Un produit qui n'est pas à l'écran en
+demande un de plus : faire défiler, ou chercher en quelques lettres.
 
 ## Ce que montre la vue
 
 Les règles 1 à 4 ont leurs cas dans [vue-du-stock.cas.json](vue-du-stock.cas.json) ;
-la règle 5, dans [sortie-proposee.cas.json](sortie-proposee.cas.json).
+la règle 5, dans [reste-affiche.cas.json](reste-affiche.cas.json).
 
 1. **Une ligne** réunit les paquets d'un même aliment, du même produit, au même
    emplacement. Un paquet épuisé disparaît, et la ligne avec le dernier.
@@ -103,56 +130,48 @@ la règle 5, dans [sortie-proposee.cas.json](sortie-proposee.cas.json).
    | douteuse | « date passée » |
    | inconnue, comme pour 129 aliments sur 241 au congélateur | « pas de date » : le produit n'alerte jamais, et la fiche permet d'en mettre une |
 
-## Les questions du jour
+## « Il en reste ? » : ce que l'app demande
 
 La [règle des questions](confiance.md) choisit déjà les produits : frais, entamés ou
-chers, et peu sûrs ; deux par jour au plus, et trois jours avant de redemander. Au
-congélateur, un paquet perd sa confiance à la vitesse des surgelés, quel que soit son
-aliment : un poulet congelé ne se demande pas tous les trois jours.
+chers, et peu sûrs ; trois jours avant de redemander. Son plafond passe de deux questions
+par jour à cinq, puisqu'un seul appui répond à toutes. Au congélateur, un paquet perd sa
+confiance à la vitesse des surgelés, quel que soit son aliment : un poulet congelé ne se
+demande pas tous les trois jours.
 
-8. Elles se posent une à la fois, en haut de la vue, sans rien bloquer. La question porte
-   sur le premier à finir d'une ligne, et la remplace : elle ne se répète pas dessous.
-9. « Encore là » confirme les paquets de la ligne. « Fini » et « Jeté » sortent toutes les
-   pièces de ce qui se compte, sinon le premier à finir, que la question nomme quand il y
-   en a plusieurs (« Lait, le paquet entamé : il en reste ? »). Toucher le nom ouvre la
-   fiche, pour en dire plus.
-10. La seconde ne vient qu'après la réponse à la première. Une question compte dès qu'elle
-    s'affiche ; sans réponse, elle reste jusqu'au lendemain, même si l'app se rouvre. Si
-    son produit change autrement, elle s'efface.
+8. La liste se fait une fois par jour, à la première ouverture : cinq produits au plus,
+   ceux qui pressent le plus. L'accueil la montre en une carte, qui les nomme et ne bloque
+   rien. Sans produit à demander, pas de carte.
+9. Chaque ligne dit pourquoi l'app demande (« achetée il y a 6 jours », « à finir
+   aujourd'hui »), et attend « Encore là » ou « Plus là » ; ce qui se compte attend un
+   nombre. Elle parle de toutes les pièces de ce qui se compte, sinon du premier à finir,
+   qu'elle nomme quand il y a plusieurs paquets (« le paquet entamé »).
+10. **La réponse probable** est déjà choisie ([ses cas](reponse-probable.cas.json)) :
+    - un paquet est « encore là » quand sa confiance est d'au moins 0,5, sinon « plus là » ;
+    - ce qui se compte propose ce qu'il en reste au stock, multiplié par la confiance,
+      paquets ajoutés, puis arrondi à l'unité, la demie au-dessus.
+11. Un produit compte comme demandé dès que la carte s'affiche. Sans réponse, la liste
+    reste jusqu'au lendemain, même si l'app se rouvre. Un produit qui change autrement en
+    sort.
 
-## « J'ai utilisé »
+## « J'ai utilisé » : tout le reste
 
-```text
-┌──────────────────────────────────┐
-│ J'ai utilisé            Chercher │
-│ Beurre doux                      │
-│ [Entamé] Presque fini Fini  Jeté │
-│ Œufs           –  2  +     Jeté  │
-├──────────────────────────────────┤
-│ (Crème fraîche) (Yaourt nature)  │
-│ (Lait) (Oignon) (Pâtes) (Riz)    │
-│ (Emmental) (Tomates pelées) …    │
-├──────────────────────────────────┤
-│        Noter 2 produits          │
-└──────────────────────────────────┘
-```
-
-Toucher un nom le fait monter dans la liste, avec la réponse la plus probable, qu'un
-appui corrige. Le toucher dans la liste l'en retire.
-
-11. **L'ordre des noms** : ce qui presse et ce qui est douteux, dans l'ordre de la vue ;
-    puis les plus utilisés, par le nombre de jours où l'aliment est sorti depuis soixante
-    jours ; à égalité, l'entamé, puis l'ordre alphabétique. Les cas sont dans
+12. **Les autres produits du stock** viennent dessous, sans réponse choisie : ce qui presse
+    et ce qui est douteux, dans l'ordre de la vue ; puis les plus utilisés, par le nombre
+    de jours où l'aliment est sorti depuis soixante jours ; à égalité, l'entamé, puis
+    l'ordre alphabétique. Les cas sont dans
     [ordre-des-sorties.cas.json](ordre-des-sorties.cas.json).
-12. **La réponse proposée** ([ses cas](sortie-proposee.cas.json)) :
-    - pour ce qui se compte, un de moins ;
-    - pour un paquet entamé, « presque fini » ; presque fini, « fini » ;
-    - pour un paquet fermé, ce que l'utilisateur en a fait la dernière fois. La première
-      fois, « fini » pour une viande, une volaille, un poisson, un plat frais ou une
-      conserve, qui se mangent en une fois, et « entamé » pour le reste.
-13. Quand la ligne a plusieurs paquets, « Fini » et « Jeté » montrent « – 1 paquet + ».
-    Des pièces retirées en plus de celles du premier paquet sortent du suivant.
-14. Quitter sans noter garde la liste jusqu'à la fermeture de l'app.
+13. **Un appui répond** : « Entamé » ou « Plus là » ; ce qui se compte dit ce qu'il en
+    reste, « – » en ôtant un. Toucher de nouveau la réponse choisie l'enlève.
+14. Quand la ligne a plusieurs paquets, « Plus là » en ôte un, et montre « – 1 sur 3 + »
+    pour en ôter d'autres. Des pièces retirées en plus de celles du premier paquet sortent
+    du suivant.
+
+## « Valider »
+
+15. Le bouton compte les réponses, et la ligne du dessus nomme ce qui sort du stock : une
+    réponse probable fausse se voit avant de valider. Un nom qui sort est aussi barré.
+16. Tout s'écrit ensemble, ou rien. Un produit sans réponse ne change pas.
+17. Quitter sans valider n'écrit rien, et garde les réponses jusqu'à la fermeture de l'app.
 
 ## La fiche, et corriger
 
@@ -160,26 +179,24 @@ Toucher une ligne l'ouvre en fiche, sur place, comme dans
 l'[écran de validation](ecran-de-validation.md). Chaque correction s'écrit aussitôt ; des
 appuis répétés sur « – » n'en font qu'une.
 
-- **Ce qu'il en reste** : les mêmes réponses que dans la liste, plus « Fermé », ou, pour ce
-  qui se compte, « – », et « Fini » et « Jeté » pour tout. Toucher la quantité, quand elle
-  est connue, ouvre le clavier des chiffres, dans son unité.
+- **Ce qu'il en reste** : « Fermé », « Entamé », « Presque fini » ou « Plus là » ; pour ce
+  qui se compte, « – », « + » et « Plus là ». Toucher la quantité, quand elle est connue,
+  ouvre le clavier des chiffres, dans son unité.
 - **L'emplacement**, et **la date**, par les trois défileurs, avec « Revenir à
   l'estimation ». Avec plusieurs paquets, chacun a sa ligne dans la fiche.
 - **Ce n'est pas le bon aliment** : des paquets neufs remplacent ceux de la ligne, dont
   l'ajout s'annule. Ils gardent leur emplacement, leurs dates et ce qu'il en reste,
   converti dans l'unité du nouvel aliment, sinon par leur état. Le produit retient le
   nouvel aliment pour le prochain scan.
-- **Je ne l'ai pas** : l'ajout s'annule, et le paquet disparaît sans compter ni comme
-  mangé, ni comme jeté.
 - **Ce qui s'est passé** : ses mouvements, du dernier au premier, qui expliquent ce que la
-  ligne affiche ; chacun s'annule.
+  ligne affiche ; chacun s'annule. Annuler son ajout ôte un paquet rangé par erreur.
 
 L'unité d'un aliment ou d'un produit ne se change nulle part : les paquets déjà rangés ne
 se compteraient plus
 ([ADR-0028](../../memory/decisions/ADR-0028-un-aliment-livre-garde-sur-l-appareil-sa-dimension.md)).
 Choisir un autre aliment le permet sans rien bloquer.
 
-**Annuler.** Toute saisie affiche dix secondes « 3 produits notés · Annuler ». Ensuite,
+**Annuler.** Toute saisie affiche dix secondes « 3 réponses notées · Annuler ». Ensuite,
 « Derniers changements », dans le menu ⋮, liste les mouvements des trente derniers jours,
 ceux des produits finis compris, et chacun s'y annule. Annuler rend le stock, l'ouverture
 et la confiance d'avant. Une annulation ne s'annule pas : on note de nouveau. Un
@@ -190,11 +207,11 @@ emplacement ou une date se corrige dans la fiche.
 Congeler une viande la veille de sa date est le geste qui évite de la jeter. Sa date ne
 vaut alors plus rien, et celle estimée depuis l'achat serait fausse.
 
-15. **Entrer au congélateur ou en sortir** fait repartir la durée de ce jour-là, à
+18. **Entrer au congélateur ou en sortir** fait repartir la durée de ce jour-là, à
     l'emplacement nouveau. La date lue s'efface ; l'ouverture, s'il était entamé, compte
     aussi de ce jour.
-16. **Passer du frigo au placard**, ou l'inverse, garde la date lue et le jour d'achat.
-17. **Le jour de l'achat**, changer d'emplacement corrige une erreur : rien ne s'efface.
+19. **Passer du frigo au placard**, ou l'inverse, garde la date lue et le jour d'achat.
+20. **Le jour de l'achat**, changer d'emplacement corrige une erreur : rien ne s'efface.
 
 Leurs cas sont dans [deplacement.cas.json](deplacement.cas.json).
 
@@ -203,17 +220,20 @@ Leurs cas sont dans [deplacement.cas.json](deplacement.cas.json).
 | Ce qu'on dit | Ce qui s'écrit, sur le premier à finir |
 | --- | --- |
 | Entamé, presque fini | un ajustement : le niveau, ou, pour un lot précis, 50 % ou 15 % de ce qui a été rangé ; le jour de l'ouverture, s'il était fermé |
-| L'état qu'il a déjà, « Encore là » | une confirmation |
-| Fini | une consommation de tout ce qui reste |
-| Jeté | une perte de tout ce qui reste, ou des pièces dites |
-| Des pièces ou des portions | une consommation de cette quantité ; elle n'ouvre rien |
+| L'état qu'il a déjà, « Encore là », le nombre qu'il a déjà | une confirmation |
+| Plus là | une consommation de tout ce qui reste |
+| Un nombre plus petit | une consommation de la différence ; elle n'ouvre rien |
 | Fermé | un ajustement à ce qui a été rangé ; l'ouverture s'efface |
-| Une quantité tapée | un ajustement |
+| Un nombre plus grand, une quantité tapée | un ajustement |
 
-- La source est `saisie`, ou `reconciliation` pour la réponse à une question ; le paquet
-  est confirmé à cette heure. Ce qu'un « Noter » écrit s'écrit ensemble, ou pas du tout.
+- La source est `saisie`, ou `reconciliation` pour ce que l'app a demandé ; le paquet est
+  confirmé à cette heure.
+- **« Plus là » ne dit pas si le produit a été mangé ou jeté.** Moins jeter reste un
+  objectif, que l'app mesure ([O4](../specification.md)) : elle comptera comme jeté ce qui
+  sort une fois sa date passée, et ce que la voix dit jeté. C'est une estimation : ce qui
+  se jette avant sa date lui échappe, et ce qui se mange après y compte à tort.
 - **Le lot gagne deux champs** au [modèle de données](modele-de-donnees.md) :
-  `garde_depuis` ?, le jour de la règle 15, qui remplace alors le jour d'achat dans la
+  `garde_depuis` ?, le jour de la règle 18, qui remplace alors le jour d'achat dans la
   règle de la péremption, et `question_le` ?, le jour de sa dernière question.
 - **Les portions** se lisent au début du même texte que le contenu
   ([ses cas](portions-lues.cas.json)), et se gardent dans `unites_par_paquet`, que le
@@ -221,16 +241,18 @@ Leurs cas sont dans [deplacement.cas.json](deplacement.cas.json).
 
 ## Critères d'acceptation
 
-- Noter un repas de trois produits prend cinq gestes et moins de dix secondes, mesurés
-  sur un téléphone et notés ici.
+- Noter un repas de trois produits prend cinq gestes et moins de dix secondes, et répondre
+  à ce que l'app demande, deux gestes quand elle a deviné juste, mesurés sur un téléphone
+  et notés ici.
 - Les règles qui ont des cas les passent ; les autres ont chacune un test.
-- Jamais plus de deux questions par jour, même en rouvrant l'app ; aucune notification.
+- Jamais plus d'une liste par jour, ni de cinq produits, même en rouvrant l'app ; aucune
+  notification.
 - Tout mouvement s'annule, tout de suite et depuis « Derniers changements », et le stock
   se recalcule depuis le journal ; toute autre saisie se corrige dans la fiche.
 - Un produit au congélateur sans durée connue dit « pas de date », et n'alerte jamais.
 - Aucune correction ne rend un stock incalculable.
 - Tout se fait sans glisser le doigt, et se lit à voix haute par le lecteur d'écran.
-- Au premier essai, la part des réponses proposées que Théo corrige est notée ici.
+- Au premier essai, la part des réponses probables que Théo corrige est notée ici.
 
 ## Ce que cette spécification laisse de côté
 

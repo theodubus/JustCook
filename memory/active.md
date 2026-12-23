@@ -5,15 +5,17 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 
 ## En cours
 
-- L-0009 : Théo a refusé la maquette de T-0025 (D-0063). L'écran se redessine : une seule
-  liste, « Encore là » ou « Plus là » par ligne, des réponses probables déjà choisies, et
-  un seul appui pour tout valider. Spécification et maquette neuves, puis une demande.
+- L-0009 : T-0025 attend la réponse de Théo à D-0064 : l'écran redessiné, « Ce qu'il
+  reste », avec sa maquette (https://claude.ai/artifact/6eBs3WHH6ZGtNxvbp6nGc7). D-0064
+  retient la fusion de la pull request.
 - L-0011, la saisie par code-barres : codée, pas relue. Ses quatre commits, sortis de la
   passation, se relisent dans une copie à part, puis s'ajoutent à la branche.
 
 ## Prochaines étapes
 
-- La vue du stock approuvée : clore T-0025, puis L-0009, et découper B-0036.
+- D-0064 répondue : clore T-0025, puis L-0009, et découper B-0036. Sa première tâche passe
+  le plafond des questions à cinq, avec les sept cas et le test que D-0064 nomme, et retire
+  `docs/specs/sortie-proposee.cas.json`.
 - T-0010 : après le 29 décembre, Théo lance l'app d'essai (`proto/essai-lecture`, jamais
   fusionnée) et colle son relevé, dans la séance du premier essai (B-0082).
 - Au premier essai : le temps d'ouverture (ADR-0027), les gestes (B-0031, B-0032), la

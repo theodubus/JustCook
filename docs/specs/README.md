@@ -45,5 +45,5 @@ Les spécifications écrites :
 - [la saisie par code-barres](code-barres.md), en phase 1 (B-0032) : trouver le produit,
   proposer son aliment et son contenu, sans réseau et sans code-barres compris, approuvée
   par D-0060 ;
-- [la vue du stock](vue-du-stock.md), en phase 1 (B-0036) : ce qui périme, les questions
-  du jour, « J'ai utilisé », la correction et l'annulation, soumise à Théo.
+- [la vue du stock](vue-du-stock.md), en phase 1 (B-0036) : ce qui périme, un seul
+  écran pour dire ce qu'il reste, la correction et l'annulation, soumise à Théo.
