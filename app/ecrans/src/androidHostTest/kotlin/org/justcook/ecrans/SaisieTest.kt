@@ -1,5 +1,6 @@
 package org.justcook.ecrans
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -448,6 +449,31 @@ class SaisieTest {
             assertEquals(beurre.id, saisie.lignes.single().alimentId)
             saisie.revenir()
             assertEquals(Ecran.Accueil, saisie.ecran)
+        }
+    }
+
+    @Test
+    fun coupee_pendant_une_attente_la_base_ne_recoit_plus_rien() {
+        runTest {
+            val envoyes = mutableListOf<String>()
+            val base = BaseDeProduits { code, _ ->
+                delay(1.minutes)
+                envoyes += code
+                trouve(code, "Beurre")
+            }
+            val saisie = saisie(Memoire(), base)
+            lire(saisie, code)
+            advanceTimeBy(20.seconds)
+
+            saisie.regler(Reglages(openFoodFacts = false))
+            advanceTimeBy(5.minutes)
+            assertEquals(emptyList<String>(), envoyes)
+
+            // Rendue, la base reçoit la demande restée en attente, une seule fois.
+            saisie.regler(Reglages(openFoodFacts = true))
+            advanceTimeBy(5.minutes)
+            assertEquals(listOf(code), envoyes)
+            assertEquals(beurre.id, saisie.lignes.single().alimentId)
         }
     }
 

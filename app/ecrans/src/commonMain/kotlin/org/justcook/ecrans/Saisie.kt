@@ -175,6 +175,8 @@ class Saisie(
     internal fun regler(nouveaux: Reglages) {
         reglages = nouveaux
         enFond({ regler(nouveaux) }) {}
+        // Une demande qui attend son tour ne part plus, une fois la base coupée.
+        if (!nouveaux.openFoodFacts) recherche?.cancel()
         chercherLesProduits()
     }
 

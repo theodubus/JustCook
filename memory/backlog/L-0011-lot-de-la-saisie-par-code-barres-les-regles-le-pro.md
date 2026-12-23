@@ -5,3 +5,11 @@
 
 Le code de la saisie par code-barres (B-0032), dont la spécification est approuvée. Il
 remplit la liste que L-0010 a livrée, du domaine à la caméra, une tâche par commit.
+
+## Revues
+
+### Passe 1 — 2026-12-23
+
+Commits : a833dea..f8f6f39
+- Bloquant : couper Open Food Facts n'arrêtait pas la demande qui attendait son tour : un code-barres partait encore.
+- Ouvre : rien
