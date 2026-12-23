@@ -196,3 +196,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0027](../memory/decisions/ADR-0027-la-base-suit-le-referentiel-a-chaque-ouverture-de.md) | La base suit le référentiel à chaque ouverture de l'app, par comparaison, et un aliment retiré garde sa ligne |
 | [ADR-0028](../memory/decisions/ADR-0028-un-aliment-livre-garde-sur-l-appareil-sa-dimension.md) | Un aliment livré garde sur l'appareil sa dimension et son conditionnement type ; en changer la dimension demande une autre clé |
 | [ADR-0029](../memory/decisions/ADR-0029-l-aliment-d-un-produit-scanne-se-devine-par-une-re.md) | L'aliment d'un produit scanné se devine par une règle, en comparant les mots de sa fiche Open Food Facts aux noms du référentiel |
+| [ADR-0030](../memory/decisions/ADR-0030-l-age-d-un-lot-repart-du-jour-ou-il-entre-au-conge.md) | L'âge d'un lot repart du jour où il entre au congélateur ou en sort |
