@@ -26,6 +26,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 
 /** L'accueil montre le stock, et la fiche le corrige (docs/specs/vue-du-stock.md), sur la vraie base. */
 @RunWith(RobolectricTestRunner::class)
@@ -108,6 +109,26 @@ class AccueilTest {
         repeat(2) { regle.onNodeWithContentDescription(texte("fiche_un_de_moins")).performScrollTo().performClick() }
         regle.attendre(texte("mises_a_jour_notees.one", 1))
         regle.onNodeWithContentDescription(texte("changement_annuler", texte("changement_de_moins", "2"))).assertExists()
+    }
+
+    @Test
+    fun oter_un_paquet_dans_son_histoire_retire_aussi_le_message_de_la_saisie() {
+        ouvrir(beurre)
+        regle.attendre("Beurre doux")
+        toucher("Beurre doux")
+        toucher(texte("etat_entame"))
+        regle.attendre(texte("mises_a_jour_notees.one", 1))
+        regle.onNodeWithContentDescription(texte("changement_annuler", texte("changement_range"))).performScrollTo().performClick()
+        regle.attendre(texte("accueil_stock_vide"))
+        regle.onAllNodesWithText(texte("annuler")).assertCountEquals(0)
+    }
+
+    @Test
+    fun un_avocat_puis_un_filet_de_trois_en_font_quatre() {
+        remplirLeStock(ARanger("avocat", Emplacement.FRIGO), depuis = 1.hours)
+        ouvrir(ARanger("avocat", Emplacement.FRIGO, nombre = 3))
+        regle.attendre("Avocat")
+        regle.onNodeWithText("4").assertIsDisplayed()
     }
 
     /** `onStop` écrit ce qui se réglait encore, `onStart` relit le stock. */

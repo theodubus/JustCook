@@ -47,6 +47,24 @@ class VueDuStockTest {
     }
 
     @Test
+    fun une_piece_seule_a_un_etat_et_se_compte_a_cote_de_celles_d_un_filet() {
+        fun avocats(rang: Int, range: Double, reste: Double = range) = paquet(rang, aliment("avocat", Dimension.PIECE), range = pieces(range), reste = pieces(reste))
+        val quatre = ligne(avocats(1, 1.0), avocats(2, 3.0))
+        assertEquals(true to Reste.Compte(4), quatre.seCompte to quatre.reste)
+        assertEquals(listOf(Reste.Compte(1), Reste.Compte(3)), quatre.paquets.map { it.affiche })
+        // Entamé, il compte encore pour un, et part le premier.
+        val entame = ligne(avocats(1, 1.0, reste = 0.5), avocats(2, 3.0))
+        assertEquals(Reste.Compte(4), entame.reste)
+        assertEquals(listOf(Geste.Consommer(), Geste.Confirmer), entame.ecritures(Reponse.IlEnReste(3)).map { it.geste })
+
+        // Deux salades achetées une à une restent deux paquets, chacun son état.
+        val salades = ligne(avocats(1, 1.0), avocats(2, 1.0))
+        assertEquals(false to Reste.EnEtat(EtatDuPaquet.FERME), salades.seCompte to salades.reste)
+        // Une seule, corrigée à deux dans sa fiche, se compte aussi.
+        assertEquals(true to Reste.Compte(2), ligne(avocats(1, 1.0, reste = 2.0)).let { it.seCompte to it.reste })
+    }
+
+    @Test
     fun le_doute_est_celui_de_ce_que_la_ligne_montre() {
         // Règle 6 : « probablement entamé », « peut-être 3 ».
         assertEquals(Degre.SUR, ligne(paquet(1, confiance = 0.8)).degre)

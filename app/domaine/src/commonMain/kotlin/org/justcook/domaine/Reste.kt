@@ -19,16 +19,17 @@ sealed interface Reste {
     data class EnEtat(val etat: EtatDuPaquet) : Reste
 }
 
-/** Au-delà, un paquet ne se compte plus de tête ; une pièce seule, une salade, s'entame plutôt. */
+/** Au-delà, un paquet ne se compte plus de tête. */
 private const val PIECES_AU_PLUS = 12
 
 /**
  * Ce que vaut une pièce d'un paquet qui se compte, un œuf ou un pot de yaourt,
- * dans l'unité de son lot ; rien s'il ne se compte pas.
+ * dans l'unité de son lot ; rien s'il ne se compte pas. Une pièce [seule], une
+ * salade, s'entame plutôt.
  */
-fun tailleDUnePiece(dimension: Dimension, range: Quantite, portions: Int?): Double? = when {
+fun tailleDUnePiece(dimension: Dimension, range: Quantite, portions: Int?, seule: Boolean = true): Double? = when {
     range !is Precise -> null
-    dimension == Dimension.PIECE -> 1.0.takeIf { range.valeur > 1 && range.valeur <= PIECES_AU_PLUS }
+    dimension == Dimension.PIECE -> 1.0.takeIf { (range.valeur > 1 || !seule) && range.valeur <= PIECES_AU_PLUS }
     portions != null && portions in 2..PIECES_AU_PLUS -> range.valeur / portions
     else -> null
 }
@@ -42,9 +43,12 @@ fun estEntame(range: Quantite, reste: Quantite): Boolean = when (reste) {
     is Precise -> range is Precise && reste.valeur < range.valeur - NEGLIGEABLE
 }
 
-/** Ce que l'app dit d'un paquet dont il reste [reste] sur [range], déjà [ouvert] ou non. */
-fun resteAffiche(dimension: Dimension, range: Quantite, reste: Quantite, ouvert: Boolean, portions: Int? = null): Reste {
-    val taille = tailleDUnePiece(dimension, range, portions)
+/** Reste-t-il plus d'une pièce ? Rangée seule, puis corrigée à deux, elle se compte. */
+internal fun Quantite?.plusDUne(): Boolean = this is Precise && valeur > 1
+
+/** Ce que l'app dit d'un paquet dont il reste [reste] sur [range], déjà [ouvert] ou non, et [seul] sur sa ligne. */
+fun resteAffiche(dimension: Dimension, range: Quantite, reste: Quantite, ouvert: Boolean, portions: Int? = null, seul: Boolean = true): Reste {
+    val taille = tailleDUnePiece(dimension, range, portions, seule = seul && !reste.plusDUne())
     if (taille != null && reste is Precise) return Reste.Compte(reste.enPieces(taille))
     val presqueFini = when (reste) {
         is Quantite.EnNiveau -> reste.niveau == Niveau.PRESQUE_FINI

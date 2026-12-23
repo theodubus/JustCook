@@ -18,6 +18,7 @@ import org.justcook.domaine.LigneDeStock
 import org.justcook.domaine.ListeARanger
 import org.justcook.domaine.Lot
 import org.justcook.domaine.MesuresDeLAliment
+import org.justcook.domaine.Mouvement
 import org.justcook.domaine.NatureDlc
 import org.justcook.domaine.Quantite.Precise
 import org.justcook.domaine.Reponse
@@ -143,6 +144,19 @@ class VueDuStockTest {
     }
 
     @Test
+    fun une_saisie_s_annule_encore_quand_son_paquet_vient_d_etre_ote() {
+        stockage {
+            val lot = ranger(pots(1)).single()
+            val note = dire(mardi, Reponse.Entame)
+            val ajout = journal(lot).single { it.mouvement is Mouvement.Ajout }.mouvement.id
+            annuler(listOf(MouvementNote(lot, ajout)), mardi, fuseau)
+            annuler(note, mardi, fuseau)
+            assertEquals(emptyList(), vue(mardi).vue.lignes)
+            assertEquals(mardi, lot(lot)?.versions?.supprimeLe)
+        }
+    }
+
+    @Test
     fun la_liste_du_jour_se_fait_une_fois_et_ce_qui_change_en_sort() {
         stockage {
             ranger(pots(1), oeufs(6))
@@ -240,6 +254,21 @@ class VueDuStockTest {
 
             val paquet = ligne(jeudi).premier
             assertEquals(Precise(200.0, ml) to Precise(30.0, ml), paquet.range to paquet.reste)
+        }
+    }
+
+    @Test
+    fun un_autre_aliment_garde_ce_qui_depasse_ce_qui_a_ete_range_et_l_annuler_aussi() {
+        stockage {
+            enregistrer(oeuf.copy(id = uuid(63), noms = mapOf("fr" to "œuf de caille")))
+            val lots = ranger(oeufs(3))
+            dire(mardi, Reponse.IlEnReste(5))
+
+            val remplaces = changerAliment(lots, uuid(63), jeudi, fuseau)
+            assertEquals("œuf de caille" to Reste.Compte(5), ligne(jeudi).let { it.nom to it.reste })
+
+            annuler(remplaces, jeudi, fuseau)
+            assertEquals("œuf" to Reste.Compte(5), ligne(jeudi).let { it.nom to it.reste })
         }
     }
 

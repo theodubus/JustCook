@@ -10,6 +10,7 @@ import org.justcook.domaine.Aliment
 import org.justcook.domaine.AlimentARanger
 import org.justcook.domaine.Categorie
 import org.justcook.domaine.Changement
+import org.justcook.domaine.ChangementDit
 import org.justcook.domaine.Confiance
 import org.justcook.domaine.Dimension
 import org.justcook.domaine.Ecriture
@@ -185,6 +186,43 @@ class MonStockTest {
         saisie.monStock.toucher(saisie.ligne(beurre))
         runCurrent()
         assertEquals(2, reserve.faits.size)
+    }
+
+    @Test
+    fun le_nombre_et_la_date_regles_dans_la_meme_seconde_s_ecrivent_tous_les_deux() = essai { saisie, reserve ->
+        val nombre = listOf(Ecriture(oeufs.lot.id, Geste.Consommer(Precise(1.0, UniteDeBase.PIECE))))
+        val date = LocalDate(2027, 1, 3)
+        saisie.monStock.compter(oeufs, -1)
+        advanceTimeBy(500.milliseconds)
+        saisie.monStock.dater(oeufs, date)
+        advanceTimeBy(5.seconds)
+        assertEquals(listOf<Any?>(nombre, listOf(oeufs.lot.id) to date), reserve.faits)
+
+        saisie.monStock.dater(oeufs, date)
+        advanceTimeBy(500.milliseconds)
+        saisie.monStock.compter(oeufs, -1)
+        advanceTimeBy(5.seconds)
+        assertEquals(listOf<Any?>(listOf(oeufs.lot.id) to date, nombre), reserve.faits.drop(2))
+    }
+
+    /** Ce que le message rendrait n'est plus ce qui vient d'être annulé. */
+    @Test
+    fun annuler_dans_l_histoire_retire_le_message_de_la_derniere_saisie() = essai { saisie, reserve ->
+        saisie.monStock.dire(beurre, EtatDuPaquet.ENTAME)
+        runCurrent()
+        assertEquals(1, saisie.monStock.note?.nombre)
+        val ajout = Changement(beurre.lot.id, "ajout", "beurre", hier, ChangementDit.EncoreLa)
+        saisie.monStock.annuler(ajout)
+        assertNull(saisie.monStock.note)
+        runCurrent()
+        assertEquals(ajout, reserve.faits.last())
+
+        // De même pour ce qui se réglait encore : écrit, puis annulé avec le reste.
+        saisie.monStock.compter(oeufs, -1)
+        saisie.monStock.annuler(ajout)
+        runCurrent()
+        assertEquals(4 to ajout, reserve.faits.size to reserve.faits.last())
+        assertNull(saisie.monStock.note)
     }
 
     @Test

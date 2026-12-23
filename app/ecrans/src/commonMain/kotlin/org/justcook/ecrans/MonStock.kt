@@ -132,6 +132,8 @@ class MonStock internal constructor(private val atelier: Atelier, private val pr
     private var ecrireLeReglage: (() -> Unit)? = null
 
     private fun <R : Reglage> regler(nouveau: R, ecrire: (R) -> Unit) {
+        // Le nombre, puis la date : le premier s'écrit avant que l'autre se règle.
+        if (reglage?.let { it::class } != nouveau::class) finirDeRegler()
         reglage = nouveau
         ecrireLeReglage = { ecrire(nouveau) }
         aEcrire?.cancel()
@@ -201,13 +203,21 @@ class MonStock internal constructor(private val atelier: Atelier, private val pr
         }, ::montrer)
     }
 
-    /** Annule un mouvement passé, depuis la fiche ou « Derniers changements ». */
+    /**
+     * Annule un mouvement passé, depuis la fiche ou « Derniers changements ». Le
+     * message de la dernière saisie s'en va : il rendrait un état d'avant.
+     */
     internal fun annuler(changement: Changement) {
         finirDeRegler()
+        oublier()
         atelier.faire({
             annuler(changement)
             stock(langue)
-        }, ::montrer)
+        }) { nouveau ->
+            // Ce qui se réglait encore vient de s'écrire, et de se dire.
+            oublier()
+            montrer(nouveau)
+        }
     }
 
     /** Le temps d'annuler est passé. */
