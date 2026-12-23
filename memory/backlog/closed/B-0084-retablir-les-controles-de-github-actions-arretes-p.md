@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0084 — Rétablir les contrôles de GitHub Actions, arrêtés par la facturation du compte
 
-> statut : ouvert · origine : J-2026-12-22-AL · pour : humain · lu : backlog@dcd76ded
+> statut : fait · origine : J-2026-12-22-AL · pour : humain · lu : backlog@dcd76ded · ref : J-2026-12-23-A
 
 Le 22 décembre à 20 h 54 UTC, GitHub n'a pas lancé les contrôles de `main`,
 après la fusion de la pull request 21. Son message : « The job was not started
@@ -17,4 +17,4 @@ Deux voies, au choix de Théo : régler la facturation, ou rendre le dépôt pub
 
 ## Satisfait quand
 
-- [ ] les contrôles de la dernière tête de `main` se lancent et sont verts
+- [x] les contrôles de la dernière tête de `main` se lancent et sont verts

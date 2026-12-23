@@ -2,18 +2,22 @@ package org.justcook.stockage
 
 import app.cash.sqldelight.db.SqlDriver
 import org.justcook.domaine.Aliment
+import org.justcook.domaine.Conservation
+import org.justcook.domaine.Emplacement
 import org.justcook.domaine.Foyer
 import org.justcook.domaine.Lot
 import org.justcook.domaine.Membre
 import org.justcook.domaine.ModeDuLot
 import org.justcook.domaine.Mouvement
 import org.justcook.domaine.MouvementDuJournal
+import org.justcook.domaine.Origine
 import org.justcook.domaine.Produit
 import org.justcook.domaine.Refus
 import org.justcook.domaine.Resultat
 import org.justcook.domaine.Stock
 import org.justcook.domaine.Versions
 import org.justcook.domaine.calculerStock
+import org.justcook.domaine.conservationA
 import org.justcook.domaine.mode
 import org.justcook.stockage.base.Appareil
 import kotlin.time.Instant
@@ -27,8 +31,31 @@ data class Auteur(val membreId: Uuid, val appareilId: Uuid)
  * neuve ou modifiée ; supprimée, elle garde sa ligne, datée. Un mouvement ne
  * fait que s'ajouter. Les appels bloquent : ils se font hors du fil de l'écran.
  */
-class Stockage(pilote: SqlDriver) {
+class Stockage(pilote: SqlDriver, private val referentiel: Referentiel) {
     private val base = ouvrirBase(pilote)
+
+    /**
+     * Met la base au référentiel livré avec l'app (ADR-0027) : un aliment neuf
+     * ou changé s'écrit, un aliment retiré garde sa ligne, datée, pour les lots
+     * qui le citent. Ceux de l'utilisateur ne bougent pas.
+     */
+    internal fun chargerReferentiel(heure: Instant) = base.transaction {
+        val connus = base.alimentQueries.parOrigine(Origine.REFERENTIEL).executeAsList()
+            .map { it.enAliment() }.associateBy { it.id }
+        val livres = referentiel.aliments.associateBy { it.id }
+        for ((id, livre) in livres) {
+            val connu = connus[id]
+            val aliment = livre.enAliment(connu?.versions?.copy(supprimeLe = null) ?: Versions(heure, heure))
+            if (aliment != connu) enregistrer(aliment.copy(versions = aliment.versions.copy(modifieLe = heure)))
+        }
+        for (retire in (connus - livres.keys).values.filter { it.versions.supprimeLe == null }) {
+            enregistrer(retire.copy(versions = retire.versions.copy(modifieLe = heure, supprimeLe = heure)))
+        }
+    }
+
+    /** La conservation d'un aliment à [emplacement], par la règle du domaine ; un refus là où rien ne la dit. */
+    fun conservation(aliment: Aliment, emplacement: Emplacement): Resultat<Conservation> =
+        aliment.conservationA(emplacement, referentiel.alimentType(aliment.categorie)?.let(::aliment))
 
     /** L'auteur des saisies de cet appareil ; le premier appel crée son foyer, son membre et l'appareil. */
     fun auteur(heure: Instant): Auteur = base.transactionWithResult {

@@ -163,8 +163,8 @@ class StockageTest {
 
     @Test
     fun l_app_rouvre_sa_propre_base() {
-        val auteur = ouvrirStockage(contexte).remplir()
-        val rouvert = ouvrirStockage(contexte)
+        val auteur = ouvrirStockage(contexte, lundi).remplir()
+        val rouvert = ouvrirStockage(contexte, mardi)
 
         assertEquals(auteur, rouvert.auteur(mardi))
         assertEquals(setOf(lotPrecis, lotEnNiveau), rouvert.lots().toSet())

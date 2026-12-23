@@ -4,6 +4,7 @@ package org.justcook.domaine
 enum class Refus(val cle: String) {
     ANNULATION_INVALIDE("annulation-invalide"),
     CONDITIONNEMENT_INCONNU("conditionnement-inconnu"),
+    CONSERVATION_INCONNUE("conservation-inconnue"),
     CONVERSION_IMPOSSIBLE("conversion-impossible"),
     FORME_INCOMPATIBLE("forme-incompatible"),
     QUANTITE_INVALIDE("quantite-invalide"),

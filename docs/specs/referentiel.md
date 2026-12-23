@@ -97,6 +97,21 @@ halal ou casher sur un aliment transformé, un champ absent ou inconnu, un nom p
 sans demi-vie, sans marque ou sans aliment type. Ajouter un aliment est une
 ligne : le contrôle dit ce qui lui manque.
 
+## Le chargement dans l'app
+
+L'app porte `aliments.json` et `categories.json`, pas les extraits des sources.
+À chaque ouverture, elle met sa base au référentiel
+([ADR-0027](../../memory/decisions/ADR-0027-la-base-suit-le-referentiel-a-chaque-ouverture-de.md)) :
+
+- un aliment neuf ou changé s'écrit, sous l'identifiant tiré de sa clé ; une clé
+  ne se renomme donc pas ;
+- un aliment retiré n'est plus proposé, et les lots qui le citent gardent son nom ;
+- un aliment que l'utilisateur a créé ne bouge pas.
+
+La durée d'un aliment à un emplacement suit la règle 6, et se refuse
+(`conservation-inconnue`) là où rien ne la dit. Un aliment de l'utilisateur prend
+toutes les durées de l'aliment type de sa catégorie, ou aucune s'il en a donné une.
+
 ## Critères d'acceptation
 
 - Chaque aliment des photos du corpus du banc est au référentiel, par son nom
@@ -104,10 +119,11 @@ ligne : le contrôle dit ce qui lui manque.
 - Le contrôle passe, et chaque règle ci-dessus qu'il porte a un test qui la
   casse.
 - Théo a vu les durées que le projet écrit lui-même, et les catégories.
+- Une base neuve porte chaque aliment ; une version plus récente ne change que
+  les siens ; un lot garde le nom d'un aliment retiré.
 
 ## Ce que cette spécification laisse de côté
 
-- Le chargement dans la base de l'appareil (T-0017).
 - Les aliments des tickets du corpus (B-0078).
 - L'emplacement où l'app range d'elle-même un aliment qu'on vient de scanner.
 - Le lait cru, les conserves maison et les restes, dont la durée dépend de la

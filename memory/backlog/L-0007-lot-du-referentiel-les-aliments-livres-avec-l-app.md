@@ -18,3 +18,7 @@ Commits : 655f904..bf8d0c2
 - Bloquant : les conseils de FoodKeeper perdus, qui restreignent des durées
 - Bloquant : l'achat type sans source ni mention dans la spécification
 - Ouvre : rien
+
+### Passe 2 — 2026-12-23
+
+Commits : 1029ff7..1029ff7 + arbre de travail 951b9fde0c88

@@ -144,7 +144,7 @@ L'app est sous app, un projet Gradle dont la commande est à la racine
 | Module | Ce qu'il porte | Ce qu'il voit |
 | --- | --- | --- |
 | `app/domaine` | les règles et les entités, en code pur ; ses tests rejouent les cas de docs/specs | la bibliothèque standard de Kotlin et ses dates civiles, rien d'autre : la CI le vérifie |
-| `app/stockage` | la base de l'appareil : le journal, les entités, les migrations | le domaine, SQLDelight |
+| `app/stockage` | la base de l'appareil : le journal, les entités, les migrations, les aliments livrés avec l'app | le domaine, SQLDelight |
 | `app/ecrans` | l'interface, commune à toutes les plateformes, et le catalogue des textes | le domaine, Compose |
 | `app/android` | l'activité et l'APK | les écrans, Android |
 
@@ -193,3 +193,4 @@ Coûteux à défaire, ils reviennent à Théo, chacun par une demande.
 | [ADR-0024](../memory/decisions/ADR-0024-le-referentiel-d-aliments-part-de-donnees-libres-d.md) | Le référentiel d'aliments part de données libres de tout droit : FoodKeeper pour les durées, FoodData Central pour les masses, et le projet écrit le reste |
 | [ADR-0025](../memory/decisions/ADR-0025-le-referentiel-d-aliments-est-un-fichier-d-une-lig.md) | Le référentiel d'aliments est un fichier d'une ligne par aliment, dont chaque chiffre se recalcule depuis un extrait de sa source gardé au dépôt |
 | [ADR-0026](../memory/decisions/ADR-0026-le-code-de-justcook-est-sous-agpl-v3.md) | Le code de JustCook est sous AGPL v3 |
+| [ADR-0027](../memory/decisions/ADR-0027-la-base-suit-le-referentiel-a-chaque-ouverture-de.md) | La base suit le référentiel à chaque ouverture de l'app, par comparaison, et un aliment retiré garde sa ligne |

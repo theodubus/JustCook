@@ -18,6 +18,11 @@ kotlin {
         }
         minSdk = libs.versions.android.min.get().toInt()
         withHostTest { isIncludeAndroidResources = true }
+        // Le référentiel livré avec l'app, sans les extraits de ses sources.
+        androidResources {
+            enable = true
+            ignoreAssetsPatterns += "!<dir>sources"
+        }
     }
     sourceSets {
         commonMain.dependencies {
@@ -47,4 +52,8 @@ sqldelight {
             verifyMigrations = true
         }
     }
+}
+
+androidComponents {
+    onVariants { it.sources.assets?.addStaticSourceDirectory(rootProject.file("referentiel").path) }
 }

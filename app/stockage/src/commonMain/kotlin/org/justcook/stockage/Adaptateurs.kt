@@ -50,7 +50,7 @@ private inline fun <T : Any, reified J> enJson(
     crossinline depuisJson: (J) -> T,
 ) = enTexte<T>({ json.encodeToString(versJson(it)) }, { depuisJson(json.decodeFromString<J>(it)) })
 
-private inline fun <reified E : Enum<E>> parCle(texte: String, cle: (E) -> String): E =
+internal inline fun <reified E : Enum<E>> parCle(texte: String, cle: (E) -> String): E =
     enumValues<E>().firstOrNull { cle(it) == texte } ?: error("clé inconnue de ${E::class.simpleName} : $texte")
 
 private inline fun <reified E : Enum<E>> enCle(crossinline cle: (E) -> String) =
@@ -60,7 +60,7 @@ private inline fun <reified E : Enum<E>> enCles(crossinline cle: (E) -> String) 
     enJson<Set<E>, List<String>>({ ens -> ens.map { cle(it) } }, { cles -> cles.map { texte -> parCle<E>(texte) { cle(it) } }.toSet() })
 
 @Serializable
-private data class QuantiteEnBase(val valeur: Double? = null, val unite: String? = null, val niveau: String? = null) {
+internal data class QuantiteEnBase(val valeur: Double? = null, val unite: String? = null, val niveau: String? = null) {
     constructor(precise: Quantite.Precise) : this(valeur = precise.valeur, unite = precise.unite.cle)
 
     internal fun precise() = Quantite.Precise(
@@ -73,11 +73,17 @@ private data class QuantiteEnBase(val valeur: Double? = null, val unite: String?
 private data class EquivalenceEnBase(val mesure: String, val quantite: QuantiteEnBase)
 
 @Serializable
-private data class ConservationEnBase(
+internal data class ConservationEnBase(
     @SerialName("ferme_jours_min") val fermeJoursMin: Int,
     @SerialName("ferme_jours_max") val fermeJoursMax: Int,
     @SerialName("ouvert_jours") val ouvertJours: Int? = null,
 )
+
+/** Les durées par emplacement, depuis leur forme en JSON. */
+internal fun Map<String, ConservationEnBase>.enConservation(): Map<Emplacement, Conservation> =
+    entries.associate { (lieu, duree) ->
+        parCle<Emplacement>(lieu) { it.cle } to Conservation(duree.fermeJoursMin, duree.fermeJoursMax, duree.ouvertJours)
+    }
 
 private val uuid = enTexte(Uuid::toString, Uuid::parse)
 private val instant = enTexte(Instant::toString, Instant::parse)
@@ -106,12 +112,7 @@ private val conservation = enJson<Map<Emplacement, Conservation>, Map<String, Co
             lieu.cle to ConservationEnBase(duree.fermeJoursMin, duree.fermeJoursMax, duree.ouvertJours)
         }
     },
-    { lues ->
-        lues.entries.associate { (lieu, duree) ->
-            parCle<Emplacement>(lieu) { it.cle } to
-                Conservation(duree.fermeJoursMin, duree.fermeJoursMax, duree.ouvertJours)
-        }
-    },
+    { it.enConservation() },
 )
 
 /** La base générée depuis le schéma, avec la forme de chaque colonne. */

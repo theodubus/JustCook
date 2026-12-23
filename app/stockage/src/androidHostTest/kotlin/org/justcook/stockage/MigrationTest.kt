@@ -51,7 +51,7 @@ class MigrationTest {
         }
     }
 
-    private fun assertRienDePerdu(pilote: SqlDriver) = Stockage(pilote).run {
+    private fun assertRienDePerdu(pilote: SqlDriver) = Stockage(pilote, sansAliment).run {
         assertEquals(Resultat.Valeur(Stock(Precise(170.0, ml))), stock(lotPrecis.id, mardiSoir))
         assertEquals(Resultat.Valeur(Stock(Quantite.EnNiveau(Niveau.PRESQUE_FINI))), stock(lotEnNiveau.id, mardiSoir))
         assertEquals(mouvementsDuLotPrecis.toSet(), journal(lotPrecis.id).map { it.mouvement }.toSet())

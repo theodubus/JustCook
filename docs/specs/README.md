@@ -37,4 +37,5 @@ Les spécifications écrites :
   [les conversions](conversions.md), [la date de péremption](dlc.md),
   [la confiance et les questions du jour](confiance.md) ;
 - [le référentiel d'aliments](referentiel.md), en phase 1 (B-0026) : la forme
-  des données livrées avec l'app, leurs sources et leur contrôle.
+  des données livrées avec l'app, leurs sources et leur contrôle,
+  approuvés par D-0054, et leur chargement, ajouté depuis (ADR-0027).
