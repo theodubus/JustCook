@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0092 — Aucun contrôle ne voit disparaître le marqueur socle:debut des instructions, et la mise à jour suivante y pose la section une seconde fois
 
-> statut : ouvert · origine : J-2026-12-22-N · pour : socle · lu : backlog@c56ae06d
+> statut : fait · origine : J-2026-12-22-N · pour : socle · lu : backlog@c56ae06d · ref : ce commit
 
 En réécrivant le haut d'`AGENTS.md`, sa partie propre au projet, un agent a effacé la ligne
 `<!-- socle:debut … -->` qui ouvre la section du socle. Attendu : un contrôle le dit avant le
@@ -20,4 +20,4 @@ Vu avec le socle 0.5.0.
 
 ## Satisfait quand
 
-- [ ] l'humain a envoyé l'issue
+- [x] l'humain a envoyé l'issue

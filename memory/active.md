@@ -10,9 +10,8 @@ Réécrit au fil du travail et borné. Ce qui en sort s'archive dans le journal.
 - La CI refuse un texte écrit en dur dans un écran (L-0014, ADR-0036).
 - **Développement en pause jusqu'au retour de Théo**, vers le 29 décembre (D-0067) : aucun
   besoin de l'app ne commence d'ici là, même prêt.
-- Le socle passe à la version 0.5.0 : D-0070 attend la réponse de Théo, puis la fusion.
-- Un défaut du socle se note par `socle new defect` ; quatre (B-0091 à B-0094) attendent que
-  Théo envoie le lien de `socle defects`.
+- Le socle est à la version 0.5.0 (D-0070). Un défaut du socle se note par
+  `socle new defect`, et Théo l'envoie ; les quatre premiers le sont.
 
 ## Prochaines étapes
 

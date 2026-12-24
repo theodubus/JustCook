@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0093 — Ranger une consigne levée change son empreinte, et la décision qui la lève en la citant est alors refusée
 
-> statut : ouvert · origine : J-2026-12-24-D · pour : socle · lu : backlog@c56ae06d
+> statut : fait · origine : J-2026-12-24-D · pour : socle · lu : backlog@c56ae06d · ref : ce commit
 
 L'humain lève une consigne dans la conversation. L'agent suit le skill `socle-request` : une
 décision en séance, la consigne passée `levée`, puis `python3 .socle/socle archive`, qui la
@@ -25,4 +25,4 @@ Vu avec le socle 0.5.0.
 
 ## Satisfait quand
 
-- [ ] l'humain a envoyé l'issue
+- [x] l'humain a envoyé l'issue

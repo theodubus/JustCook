@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0094 — L'installeur avertit que les tests Kotlin seraient sautés, alors que la racine de Gradle définit test et testClasses pour tous les modules
 
-> statut : ouvert · origine : J-2026-12-22-AE · pour : socle · lu : backlog@c56ae06d
+> statut : fait · origine : J-2026-12-22-AE · pour : socle · lu : backlog@c56ae06d · ref : ce commit
 
 Un projet Android et multiplateforme garde les commandes JVM de l'adaptateur Kotlin,
 `./gradlew -q testClasses` et `./gradlew -q test`, et définit ces deux tâches à la racine de
@@ -30,4 +30,4 @@ Vu avec le socle 0.5.0.
 
 ## Satisfait quand
 
-- [ ] l'humain a envoyé l'issue
+- [x] l'humain a envoyé l'issue

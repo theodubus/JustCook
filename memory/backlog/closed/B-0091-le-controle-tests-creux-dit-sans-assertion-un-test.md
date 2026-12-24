@@ -1,7 +1,7 @@
 <!-- socle: couche=backlog zone=publique -->
 # B-0091 — Le contrôle tests.creux dit sans assertion un test Kotlin qui en a une, après une chaîne brute commencée sur la ligne de son accolade
 
-> statut : ouvert · origine : J-2026-12-23-B, J-2026-12-23-O · pour : socle · lu : backlog@c56ae06d
+> statut : fait · origine : J-2026-12-23-B, J-2026-12-23-O · pour : socle · lu : backlog@c56ae06d · ref : ce commit
 
 Un test Kotlin lit une réponse JSON écrite en chaîne brute, dont la première accolade est sur
 la ligne qui ouvre les triples guillemets, puis finit par une assertion :
@@ -32,4 +32,4 @@ Vu avec le socle 0.5.0.
 
 ## Satisfait quand
 
-- [ ] l'humain a envoyé l'issue
+- [x] l'humain a envoyé l'issue
