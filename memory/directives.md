@@ -58,17 +58,6 @@ La part « une pull request par lot » est remplacée depuis par C-0006
 Consignée aussi en décision de séance (D-0025) : chaque lot s'ajoute à la
 pull request ouverte.
 
-## C-0007 — Ne supprimer aucune branche distante : lister à Théo celles qui peuvent l'être
-
-> statut : en vigueur · source : J-2026-11-01-A, J-2026-11-02-A · date : 2026-11-01
-
-> « Ne supprime rien toi-même. »
->
-> « 5. Liste-moi les branches qui peuvent se supprimer, sans en supprimer
-> aucune. »
-
-`socle prune-branches`, venu depuis, ne se lance donc pas.
-
 ## C-0008 — Ne rien régler sur les habitudes de Théo : l'outil doit convenir à tout le monde
 
 > statut : en vigueur · source : J-2026-11-01-C · date : 2026-11-01
