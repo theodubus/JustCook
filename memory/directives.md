@@ -25,15 +25,6 @@ Une demande se pose quand l'entrée qui l'attend devient prête ; D-0007 à
 D-0015, retirées ce jour-là, se reprennent alors, empreintes relues. Une
 entrée qui revient à Théo prend « pour : humain » quand elle devient prête.
 
-## C-0004 — N'ajouter aucun autre dépôt à la session
-
-> statut : en vigueur · source : J-2026-10-31-O · date : 2026-10-31
-
-> « N'ajoute aucun autre dépôt à cette session. »
-
-Donnée pour la session du jour, puis gardée au chantier actif comme
-durable. Un dépôt public se clone à part.
-
 ## C-0005 — Enchaîner le travail prêt sans attendre de feu vert ; s'arrêter sur une décision de Théo
 
 > statut : en vigueur · source : J-2026-10-31-R · date : 2026-10-31
